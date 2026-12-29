@@ -1,0 +1,120 @@
+{% extends "public/base_public.html" %}
+
+{% block content %}
+<section class="cv-section">
+  <div class="container-xl">
+    <div class="row g-4 align-items-center mb-5">
+      <div class="col-12 col-lg-7">
+        <h1 class="display-6 fw-bold mb-3">About Curevita Research</h1>
+        <p class="text-body-secondary mb-3">
+          Curevita Research is a multidisciplinary research, academic publishing, laboratory
+          services, education, and innovation platform dedicated to empowering scientists,
+          scholars, students, and institutions worldwide.
+        </p>
+        <p class="small text-body-secondary mb-0">
+          Through integrated R&amp;D capabilities, training programs, editorial support,
+          international conferences, awards, and translational incubation, Curevita bridges
+          fundamental discovery and real-world impact.
+        </p>
+      </div>
+      <div class="col-12 col-lg-5">
+        <div class="cv-card p-4 bg-white">
+          <h2 class="h5 fw-bold mb-2">History &amp; Background</h2>
+          <p class="small text-body-secondary mb-0">
+            Founded to address the gap between academic research and accessible publishing,
+            laboratory, and innovation infrastructure, Curevita Research has expanded into a
+            collaborative ecosystem connecting universities, hospitals, labs, and industry partners.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Vision, Mission & Values -->
+    <div class="row g-4 mb-5">
+      <div class="col-12 col-md-4">
+        <div class="cv-card p-4 h-100">
+          <i class="bi bi-eye fs-3 text-cv-primary mb-2 d-block"></i>
+          <h2 class="h5 fw-bold">Our Vision</h2>
+          <p class="small text-body-secondary mb-0">
+            To build a globally respected research and knowledge ecosystem advancing ethical
+            science, healthcare, sustainability, and translational innovation.
+          </p>
+        </div>
+      </div>
+      <div class="col-12 col-md-4">
+        <div class="cv-card p-4 h-100">
+          <i class="bi bi-bullseye fs-3 text-cv-primary mb-2 d-block"></i>
+          <h2 class="h5 fw-bold">Our Mission</h2>
+          <p class="small text-body-secondary mb-0">
+            To deliver high-integrity laboratory services, skill development, academic publishing
+            support, and collaborative platforms for scholars and institutions.
+          </p>
+        </div>
+      </div>
+      <div class="col-12 col-md-4">
+        <div class="cv-card p-4 h-100">
+          <i class="bi bi-shield-check fs-3 text-cv-primary mb-2 d-block"></i>
+          <h2 class="h5 fw-bold">Core Values</h2>
+          <ul class="small text-body-secondary mb-0 ps-3">
+            <li>Scientific integrity &amp; transparency</li>
+            <li>Collaborative multidisciplinary research</li>
+            <li>Quality, rigor &amp; mentorship</li>
+            <li>Accessible education &amp; open innovation</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- Achievements -->
+    {% if achievements %}
+      <section class="mb-5">
+        <h2 class="h3 fw-bold mb-3">Key Achievements</h2>
+        <div class="row g-3">
+          {% for ach in achievements %}
+            <div class="col-6 col-lg-3">
+              <div class="cv-card p-3 p-md-4 text-center h-100">
+                <div class="fs-2 fw-bold text-cv-primary">{{ ach.metric_value }}</div>
+                <div class="fw-semibold small">{{ ach.title }}</div>
+                {% if ach.description %}<p class="small text-muted mb-0 mt-1">{{ ach.description }}</p>{% endif %}
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+      </section>
+    {% endif %}
+
+    <!-- Leadership & Advisory Councils -->
+    {% set council_sections = [
+      ("founder", "Founder & Leadership"),
+      ("executive_board", "Executive Board"),
+      ("national_advisory", "National Advisory Council"),
+      ("international_advisory", "International Advisory Council"),
+    ] %}
+    {% for key, heading in council_sections %}
+      {% set members = leadership[key] %}
+      {% if members %}
+        <section class="mb-5">
+          <h2 class="h4 fw-bold mb-3">{{ heading }}</h2>
+          <div class="row g-3">
+            {% for m in members %}
+              <div class="col-12 col-md-6 col-lg-4">
+                <article class="cv-card p-4 h-100">
+                  <div class="d-flex align-items-center gap-3 mb-2">
+                    <div class="cv-brand-mark">{{ m.name[0] | upper }}</div>
+                    <div>
+                      <h3 class="h6 fw-bold mb-0">{{ m.name }}</h3>
+                      {% if m.role_title %}<div class="small text-cv-primary">{{ m.role_title }}</div>{% endif %}
+                    </div>
+                  </div>
+                  {% if m.affiliation %}<div class="small text-muted mb-2">{{ m.affiliation }}</div>{% endif %}
+                  {% if m.bio %}<p class="small text-body-secondary mb-0">{{ m.bio }}</p>{% endif %}
+                </article>
+              </div>
+            {% endfor %}
+          </div>
+        </section>
+      {% endif %}
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

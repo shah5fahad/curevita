@@ -1,0 +1,138 @@
+{% extends "admin/base_admin.html" %}
+{% import "components/_forms.html" as forms %}
+{% import "components/_status_badge.html" as badges %}
+{% import "components/_admin_crud.html" as crud %}
+
+{% block title %}Nominations Review – {{ app_name }}{% endblock %}
+
+{% block content %}
+{{ crud.crud_header(
+  "Nomination Review (ADM15)",
+  "Verify nomination documents, approve or reject nominations, and publish award winners.",
+  export_url="/admin/nominations/export",
+  badge_text="Reviewer"
+) }}
+
+{{ crud.crud_filter_bar(
+  "/admin/nominations",
+  q=filter_q,
+  placeholder="Search ref no, nominee, email, or organization...",
+  filters=[
+    {
+      "name": "status",
+      "label": "Status",
+      "value": selected_status,
+      "all_label": "All",
+      "options": [
+        {"value": "submitted", "label": "Submitted"},
+        {"value": "under_review", "label": "Under Review"},
+        {"value": "needs_changes", "label": "Needs Changes"},
+        {"value": "approved", "label": "Approved"},
+        {"value": "rejected", "label": "Rejected"},
+      ],
+    },
+  ],
+  shown=(nominations | length),
+  total=(nominations | length)
+) }}
+
+<div class="row g-4">
+  <div class="col-12 col-lg-7">
+    <div class="cv-card p-4 h-100">
+      <h2 class="h5 fw-bold mb-3">Nominations ({{ nominations | length }})</h2>
+      <div class="table-responsive">
+        <table class="table table-sm table-hover align-middle mb-0">
+          <thead><tr><th>Nominee / Ref</th><th>Award</th><th>Status</th><th class="text-end">Action</th></tr></thead>
+          <tbody>
+            {% for n in nominations %}
+              <tr class="{% if selected_nomination and selected_nomination.id == n.id %}table-active{% endif %}">
+                <td>
+                  <div class="fw-semibold">{{ n.nominee_name }}</div>
+                  <div class="small text-muted"><code>{{ n.reference_no }}</code> &middot; {{ n.nominee_type | title }}</div>
+                </td>
+                <td class="small">{{ n.award.title if n.award else '—' }}</td>
+                <td>{{ badges.status_badge(n.status) }}</td>
+                <td class="text-end">
+                  <a href="/admin/nominations?view={{ n.id }}" class="btn btn-sm btn-outline-primary">Review</a>
+                </td>
+              </tr>
+            {% else %}
+              {{ crud.empty_row(4, "No nominations match the selected filters.") }}
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-12 col-lg-5">
+    <div class="cv-card p-4 h-100">
+      {% if selected_nomination %}
+        <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+          <h2 class="h5 fw-bold mb-0">{{ selected_nomination.nominee_name }}</h2>
+          {{ badges.status_badge(selected_nomination.status) }}
+        </div>
+        <div class="small text-body-secondary mb-3">
+          <code>{{ selected_nomination.reference_no }}</code> &middot; {{ selected_nomination.nominee_email }}<br>
+          {{ selected_nomination.award.title if selected_nomination.award else '' }}
+          {% if selected_nomination.organization %}<br>{{ selected_nomination.organization }}{% endif %}
+        </div>
+        {% if selected_nomination.statement %}
+          <div class="p-2 bg-light rounded border small mb-3" style="white-space: pre-wrap;">{{ selected_nomination.statement }}</div>
+        {% endif %}
+
+        <!-- Document Verification -->
+        <h3 class="h6 fw-bold mb-2">Supporting Documents ({{ nomination_docs | length }})</h3>
+        <div class="mb-3">
+          {% for doc in nomination_docs %}
+            <form method="post" action="/admin/nominations/documents/{{ doc.id }}/verify" class="border rounded p-2 mb-2 small">
+              {{ forms.csrf_input(csrf_token) }}
+              <input type="hidden" name="nomination_id" value="{{ selected_nomination.id }}">
+              <div class="d-flex justify-content-between align-items-center mb-1">
+                <span><strong>{{ doc.field_key }}</strong> (File #{{ doc.file_id }})</span>
+                <span class="badge {% if doc.is_verified %}text-bg-success{% else %}text-bg-secondary{% endif %}">{{ "Verified" if doc.is_verified else "Pending" }}</span>
+              </div>
+              <div class="d-flex gap-1">
+                <input name="note" value="{{ doc.verification_note }}" class="form-control form-control-sm" placeholder="Verification note">
+                <button type="submit" name="is_verified" value="{{ '0' if doc.is_verified else '1' }}" class="btn btn-sm btn-outline-primary text-nowrap">
+                  {{ "Unverify" if doc.is_verified else "Verify" }}
+                </button>
+              </div>
+            </form>
+          {% else %}
+            <p class="small text-body-secondary">No linked application documents.</p>
+          {% endfor %}
+        </div>
+
+        <!-- Status Decision -->
+        <h3 class="h6 fw-bold mb-2">Review Decision</h3>
+        <form method="post" action="/admin/nominations/{{ selected_nomination.id }}/status" class="mb-4">
+          {{ forms.csrf_input(csrf_token) }}
+          <select name="status" class="form-select form-select-sm mb-2">
+            {% for st in statuses %}
+              <option value="{{ st }}" {% if selected_nomination.status == st %}selected{% endif %}>{{ st | replace('_', ' ') | title }}</option>
+            {% endfor %}
+          </select>
+          <textarea name="note" rows="2" class="form-control form-control-sm mb-2" placeholder="Reviewer decision note (audit-logged)"></textarea>
+          <button type="submit" class="btn btn-sm btn-cv-primary">Save Decision</button>
+        </form>
+
+        <!-- Publish Winner -->
+        <h3 class="h6 fw-bold mb-2">Publish as Winner (P74)</h3>
+        <form method="post" action="/admin/nominations/{{ selected_nomination.id }}/publish-winner" class="border rounded p-3 bg-light-subtle">
+          {{ forms.csrf_input(csrf_token) }}
+          <textarea name="citation" rows="2" class="form-control form-control-sm mb-2" placeholder="Winner citation text"></textarea>
+          <button type="submit" class="btn btn-sm btn-success" data-confirm="Approve this nomination and publish as award winner?">
+            <i class="bi bi-trophy me-1"></i>Publish Winner
+          </button>
+        </form>
+      {% else %}
+        <div class="text-center text-body-secondary py-5">
+          <i class="bi bi-patch-check fs-1 d-block mb-2 opacity-50"></i>
+          <p class="small mb-0">Select a nomination to verify documents, decide status, or publish as a winner.</p>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

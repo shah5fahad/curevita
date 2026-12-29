@@ -1,0 +1,149 @@
+{% extends "admin/base_admin.html" %}
+{% import "components/_forms.html" as forms %}
+{% import "components/_admin_crud.html" as crud %}
+
+{% block title %}Awards &amp; Categories – {{ app_name }}{% endblock %}
+
+{% block content %}
+{{ crud.crud_header(
+  "Awards & Categories (ADM14)",
+  "Manage awards, subject tracks, eligibility guidelines, and published winners.",
+  create_url="/admin/awards?new=1",
+  create_label="New Award",
+  badge_text="Editor"
+) }}
+
+<div class="row g-4">
+  <div class="col-12 col-xl-4">
+    <div class="cv-card p-3 mb-4">
+      <h2 class="h6 fw-bold mb-3">All Awards ({{ awards | length }})</h2>
+      <div class="list-group">
+        {% for a in awards %}
+          <a href="/admin/awards?award_id={{ a.id }}" class="list-group-item list-group-item-action {% if selected_award and selected_award.id == a.id and not show_create_form %}active{% endif %}">
+            <div class="d-flex justify-content-between align-items-center gap-2">
+              <span class="fw-semibold text-truncate">{{ a.title }}</span>
+              <span class="badge text-bg-light text-dark">{{ a.year }}</span>
+            </div>
+            <div class="small opacity-75">{{ a.award_type | replace('_', ' ') | title }} &middot; {{ a.status | title }}</div>
+          </a>
+        {% else %}
+          <div class="small text-body-secondary text-center py-3">No awards created yet.</div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="cv-card p-3">
+      <h2 class="h6 fw-bold mb-2">Published Winners ({{ winners | length }})</h2>
+      <ul class="list-group list-group-flush small">
+        {% for w in winners[:8] %}
+          <li class="list-group-item px-0">
+            <div class="fw-semibold">{{ w.winner_name }} ({{ w.year }})</div>
+            <div class="text-muted">{{ w.award.title if w.award else '' }}</div>
+          </li>
+        {% else %}
+          <li class="list-group-item px-0 text-body-secondary">No winners published yet.</li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+
+  <div class="col-12 col-xl-8 d-grid gap-4">
+    {% if show_create_form or editing %}
+      <div class="cv-card p-4">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h2 class="h5 fw-bold mb-0">{{ "Edit Award" if editing else "Create Award" }}</h2>
+          <a href="/admin/awards" class="btn btn-sm btn-outline-secondary">Cancel</a>
+        </div>
+        <form method="post" action="/admin/awards">
+          {{ forms.csrf_input(csrf_token) }}
+          <input type="hidden" name="award_id" value="{{ editing.id if editing else '' }}">
+          <div class="row g-2">
+            <div class="col-12 col-md-7">{{ forms.text_input("title", "Title", value=(editing.title if editing else ""), required=True) }}</div>
+            <div class="col-6 col-md-3">{{ forms.text_input("slug", "Slug", value=(editing.slug if editing else ""), placeholder="auto") }}</div>
+            <div class="col-6 col-md-2">{{ forms.text_input("year", "Year", type="number", value=(editing.year if editing else 2026), required=True) }}</div>
+          </div>
+          <div class="row g-2 mb-3">
+            <div class="col-4">
+              <label class="form-label small fw-semibold">Type</label>
+              <select name="award_type" class="form-select form-select-sm">
+                {% for t in award_types %}
+                  <option value="{{ t }}" {% if editing and editing.award_type == t %}selected{% endif %}>{{ t | replace('_', ' ') | title }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="col-4">
+              <label class="form-label small fw-semibold">Status</label>
+              <select name="status" class="form-select form-select-sm">
+                {% for st in award_statuses %}
+                  <option value="{{ st }}" {% if editing and editing.status == st %}selected{% elif not editing and st == 'open' %}selected{% endif %}>{{ st | title }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="col-4">
+              <label class="form-label small fw-semibold">Deadline</label>
+              <input name="nomination_deadline" type="date" value="{{ editing.nomination_deadline.isoformat() if editing and editing.nomination_deadline else '' }}" class="form-control form-control-sm">
+            </div>
+          </div>
+          <div class="row g-2">
+            <div class="col-4">{{ forms.text_input("fee_amount", "Fee (info)", type="number", value=(editing.fee_amount if editing and editing.fee_amount is not none else "")) }}</div>
+            <div class="col-3">{{ forms.text_input("fee_currency", "Currency", value=(editing.fee_currency if editing else "INR")) }}</div>
+            <div class="col-5">{{ forms.text_input("fee_note", "Fee Note", value=(editing.fee_note if editing else "")) }}</div>
+          </div>
+          {{ forms.textarea_field("summary", "Summary", value=(editing.summary if editing else ""), rows=2) }}
+          {{ forms.textarea_field("eligibility_html", "Eligibility HTML (sanitized)", value=(editing.eligibility_html if editing else ""), rows=3) }}
+          {{ forms.checkbox_field("is_featured", "Featured", checked=(editing.is_featured if editing else False)) }}
+          {{ forms.submit_button("Save Award") }}
+        </form>
+      </div>
+    {% endif %}
+
+    {% if selected_award and not show_create_form %}
+      <div class="cv-card p-4">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+          <div>
+            <h2 class="h5 fw-bold mb-0">{{ selected_award.title }} ({{ selected_award.year }})</h2>
+            <div class="small text-muted"><code>/awards/{{ selected_award.slug }}</code> &middot; {{ selected_award.status | title }}</div>
+          </div>
+          <div class="d-flex gap-2">
+            <a href="/admin/awards?edit={{ selected_award.id }}" class="btn btn-sm btn-outline-primary">Edit Award</a>
+            <a href="/admin/nominations" class="btn btn-sm btn-outline-secondary">Review Nominations</a>
+            <form method="post" action="/admin/awards/{{ selected_award.id }}/delete" class="d-inline" data-confirm="Delete this award?">
+              {{ forms.csrf_input(csrf_token) }}
+              <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+            </form>
+          </div>
+        </div>
+
+        <h3 class="h6 fw-bold mb-2">Categories &amp; Subject Tracks ({{ selected_award.categories | length }})</h3>
+        <div class="table-responsive mb-3">
+          <table class="table table-sm align-middle mb-0">
+            <thead><tr><th>Name</th><th>Subject Track</th><th class="text-end">Action</th></tr></thead>
+            <tbody>
+              {% for cat in selected_award.categories %}
+                <tr>
+                  <td class="fw-semibold small">{{ cat.name }}</td>
+                  <td class="small text-muted">{{ cat.subject_track or '—' }}</td>
+                  <td class="text-end">
+                    <form method="post" action="/admin/awards/categories/{{ cat.id }}/delete" class="m-0">
+                      {{ forms.csrf_input(csrf_token) }}
+                      <button type="submit" class="btn btn-sm btn-outline-danger py-0 px-2">&times;</button>
+                    </form>
+                  </td>
+                </tr>
+              {% else %}
+                {{ crud.empty_row(3, "No categories added yet.") }}
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        <form method="post" action="/admin/awards/{{ selected_award.id }}/categories" class="row g-2 align-items-end border-top pt-3">
+          {{ forms.csrf_input(csrf_token) }}
+          <div class="col-12 col-md-5"><input name="name" class="form-control form-control-sm" placeholder="Category name" required></div>
+          <div class="col-8 col-md-5"><input name="subject_track" class="form-control form-control-sm" placeholder="Subject track"></div>
+          <div class="col-4 col-md-2 d-grid"><button type="submit" class="btn btn-sm btn-outline-primary">Add</button></div>
+        </form>
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,82 @@
+{% extends "public/base_public.html" %}
+{% import "components/_forms.html" as forms %}
+
+{% block content %}
+<section class="cv-section">
+  <div class="container-xl">
+    <div class="row justify-content-center">
+      <div class="col-12 col-lg-9">
+        <div class="mb-4">
+          <h1 class="h2 fw-bold mb-1">Laboratory Service Enquiry &amp; Quotation</h1>
+          <p class="text-body-secondary mb-0">
+            Submit technical requirements, sample details, and supporting documents (PDF, DOC/DOCX, JPG, PNG &middot; max 20 MB).
+          </p>
+        </div>
+
+        {% if reference_no %}
+          <div class="alert alert-success border mb-4" role="status">
+            <h2 class="h6 fw-bold mb-1">Reference Number: <code>{{ reference_no }}</code></h2>
+            <p class="small mb-2">Keep this reference number along with your email to track status and quotations.</p>
+            <a href="/laboratory/track?ref={{ reference_no }}" class="btn btn-sm btn-success">Track Status</a>
+          </div>
+        {% endif %}
+
+        <div class="cv-card p-4 p-md-5">
+          <form method="post" action="/laboratory/enquiry" enctype="multipart/form-data" data-prevent-double-submit>
+            {{ forms.csrf_input(csrf_token) }}
+            <div class="d-none" aria-hidden="true">
+              <label for="lab-website">Leave blank</label>
+              <input id="lab-website" type="text" name="website" tabindex="-1" autocomplete="off">
+            </div>
+
+            <div class="row g-3">
+              <div class="col-12 col-md-8">
+                {{ forms.select_field("service_id", "Laboratory Service", service_options, selected=form.service_id or "") }}
+              </div>
+              <div class="col-12 col-md-4">
+                {{ forms.select_field("request_type", "Request Type", [{"value": "enquiry", "label": "General Enquiry"}, {"value": "quotation", "label": "Quotation Request"}], selected=form.request_type or "enquiry", required=True) }}
+              </div>
+            </div>
+
+            <div class="row g-3">
+              <div class="col-12 col-md-6">
+                {{ forms.text_input("full_name", "Full Name", value=form.full_name or "", required=True, maxlength="150") }}
+              </div>
+              <div class="col-12 col-md-6">
+                {{ forms.text_input("organization", "Organization / Institution", value=form.organization or "", maxlength="200") }}
+              </div>
+            </div>
+
+            <div class="row g-3">
+              <div class="col-12 col-md-6">
+                {{ forms.text_input("email", "Email Address", value=form.email or "", type="email", required=True) }}
+              </div>
+              <div class="col-12 col-md-6">
+                {{ forms.text_input("mobile", "Mobile Number", value=form.mobile or "", maxlength="30") }}
+              </div>
+            </div>
+
+            <div class="row g-3">
+              <div class="col-12 col-md-8">
+                {{ forms.text_input("sample_type", "Sample Type (optional)", value=form.sample_type or "", placeholder="e.g., Serum, Plasma, Powder, Tissue", maxlength="120") }}
+              </div>
+              <div class="col-12 col-md-4">
+                {{ forms.text_input("sample_count", "Sample Count (optional)", value=form.sample_count or "", type="number") }}
+              </div>
+            </div>
+
+            {{ forms.textarea_field("description", "Project Description & Requirements", value=form.description or "", rows=5, required=True, placeholder="Describe assay goals, timelines, standards, or equipment requirements (min 10 chars).") }}
+
+            {{ forms.file_input("document", "Supporting Document (optional)", help_text="PDF, DOC, DOCX, JPG, or PNG. Stored securely outside the web root.") }}
+
+            <div class="d-flex flex-wrap gap-2">
+              {{ forms.submit_button("Submit Enquiry") }}
+              <a href="/laboratory/track" class="btn btn-outline-secondary">Track Existing Enquiry</a>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

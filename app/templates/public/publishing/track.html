@@ -1,0 +1,53 @@
+{% extends "public/base_public.html" %}
+{% import "components/_status_badge.html" as badges %}
+
+{% block content %}
+<section class="py-4 bg-white border-bottom">
+  <div class="container-xl">
+    <h1 class="h2 fw-bold mb-2">Track Publishing Enquiry or Book Registration</h1>
+    <p class="text-body-secondary small mb-0">Enter your <code>CRN-PUB-*</code> or <code>CRN-BKR-*</code> reference number and email address.</p>
+  </div>
+</section>
+
+<section class="cv-section">
+  <div class="container-xl" style="max-width: 720px;">
+    <div class="cv-card p-4 mb-4">
+      <form method="get" action="/publishing/track" class="row g-3 align-items-end">
+        <div class="col-12 col-md-5">
+          <label for="trk-ref" class="form-label small fw-semibold">Reference Number</label>
+          <input id="trk-ref" name="ref" value="{{ ref }}" class="form-control" placeholder="CRN-PUB-2026-00001" required>
+        </div>
+        <div class="col-12 col-md-5">
+          <label for="trk-email" class="form-label small fw-semibold">Email Address</label>
+          <input id="trk-email" name="email" type="email" value="{{ email }}" class="form-control" placeholder="you@example.org" required>
+        </div>
+        <div class="col-12 col-md-2 d-grid">
+          <button type="submit" class="btn btn-cv-primary">Track</button>
+        </div>
+      </form>
+    </div>
+
+    {% if result %}
+      <div class="cv-card p-4">
+        <div class="d-flex justify-content-between align-items-start gap-2 mb-3">
+          <div>
+            <span class="badge text-bg-light border mb-1">{{ result.record_type_label }}</span>
+            <h2 class="h5 fw-bold mb-0">{{ result.title }}</h2>
+          </div>
+          {{ badges.status_badge(result.status) }}
+        </div>
+        <dl class="row small mb-0">
+          <dt class="col-sm-4 text-muted">Reference No.</dt>
+          <dd class="col-sm-8"><code>{{ result.reference_no }}</code></dd>
+          <dt class="col-sm-4 text-muted">Details</dt>
+          <dd class="col-sm-8">{{ result.detail }}</dd>
+          <dt class="col-sm-4 text-muted">Documents Uploaded</dt>
+          <dd class="col-sm-8">{{ result.attachments_count }}</dd>
+          <dt class="col-sm-4 text-muted">Submitted On</dt>
+          <dd class="col-sm-8">{{ result.submitted_at }}</dd>
+        </dl>
+      </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

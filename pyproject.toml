@@ -1,0 +1,58 @@
+[project]
+name = "curevita-research"
+version = "0.1.0"
+description = "Curevita Research web platform (FastAPI + SQLite + Jinja2)"
+requires-python = ">=3.11"
+
+[tool.ruff]
+target-version = "py311"
+line-length = 100
+extend-exclude = ["migrations/versions", ".venv", "venv", "db", "uploads"]
+
+[tool.ruff.lint]
+select = [
+    "E",   # pycodestyle errors
+    "W",   # pycodestyle warnings
+    "F",   # pyflakes
+    "I",   # isort
+    "B",   # flake8-bugbear
+    "UP",  # pyupgrade
+    "S",   # flake8-bandit (security)
+    "SIM", # flake8-simplify
+]
+ignore = [
+    "B008", # FastAPI Depends() in default arguments
+    "S101", # assert allowed in tests (per-file override below too)
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**/*.py" = ["S101", "S105", "S106"]
+"app/core/config.py" = ["S105"]
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"
+
+[tool.black]
+line-length = 100
+target-version = ["py311", "py312"]
+extend-exclude = '''
+/(
+    migrations/versions
+  | \.venv
+  | venv
+  | db
+  | uploads
+)/
+'''
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra -q"
+markers = [
+    "external: tests that make live outbound HTTP requests (e.g., curevitajournals.com)",
+    "slow: slow integration, migration, or concurrency tests",
+]
+filterwarnings = [
+    "ignore::DeprecationWarning:passlib.*",
+]

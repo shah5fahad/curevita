@@ -1,0 +1,106 @@
+{% extends "user/base_user.html" %}
+{% import "components/_status_badge.html" as badges %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-4">
+  <div>
+    <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+      <h1 class="h3 fw-bold mb-0">{{ application.form_title }}</h1>
+      {{ badges.status_badge(application.status) }}
+    </div>
+    <p class="small text-body-secondary mb-0">
+      Reference: <code>{{ application.reference_no }}</code> &middot; Submitted {{ application.submitted_label }}
+    </p>
+  </div>
+  <a href="/dashboard/applications" class="btn btn-sm btn-outline-secondary">&larr; Back to Applications</a>
+</div>
+
+<div class="row g-4">
+  <div class="col-12 col-xl-8 d-grid gap-4">
+    {% if application.decision_note %}
+      <div class="alert alert-light border small mb-0">
+        <strong>Reviewer / Decision Note:</strong> {{ application.decision_note }}
+      </div>
+    {% endif %}
+
+    <!-- Submitted Answers -->
+    <div class="cv-card p-4">
+      <h2 class="h5 fw-bold mb-3">Submitted Details</h2>
+      {% if application.answers %}
+        <dl class="row small mb-0">
+          {% for ans in application.answers %}
+            <dt class="col-sm-4 text-muted mb-2">{{ ans.key }}</dt>
+            <dd class="col-sm-8 mb-2" style="white-space: pre-wrap;">{{ ans.value }}</dd>
+          {% endfor %}
+        </dl>
+      {% else %}
+        <p class="small text-body-secondary mb-0">No additional fields recorded.</p>
+      {% endif %}
+    </div>
+
+    <!-- Documents -->
+    <div class="cv-card p-4">
+      <h2 class="h5 fw-bold mb-3">Attached Documents</h2>
+      {% if application.documents %}
+        <div class="list-group list-group-flush">
+          {% for doc in application.documents %}
+            <div class="list-group-item px-0 d-flex flex-wrap justify-content-between align-items-center gap-2">
+              <div>
+                <div class="fw-semibold small">{{ doc.original_name }}</div>
+                <div class="small text-muted">
+                  {{ doc.field_key }}
+                  {% if doc.is_verified %}&middot; <span class="text-success"><i class="bi bi-check-circle me-1"></i>Verified</span>{% endif %}
+                </div>
+              </div>
+              <a href="{{ doc.download_url }}" class="btn btn-sm btn-outline-primary">
+                <i class="bi bi-download me-1"></i>Download
+              </a>
+            </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <p class="small text-body-secondary mb-0">No documents attached to this application.</p>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- Status Timeline & Payment Summary -->
+  <div class="col-12 col-xl-4 d-grid gap-4 align-content-start">
+    <div class="cv-card p-4">
+      <h2 class="h6 fw-bold mb-3">Status Timeline</h2>
+      {% if application.history %}
+        <ol class="list-unstyled d-grid gap-3 mb-0 border-start border-2 ps-3">
+          {% for h in application.history %}
+            <li>
+              <div class="d-flex justify-content-between align-items-center gap-2 mb-1">
+                {{ badges.status_badge(h.to_status) }}
+                <span class="small text-muted">{{ h.date_label }}</span>
+              </div>
+              {% if h.note %}
+                <div class="small text-body-secondary">{{ h.note }}</div>
+              {% endif %}
+            </li>
+          {% endfor %}
+        </ol>
+      {% else %}
+        <p class="small text-body-secondary mb-0">No status updates recorded yet.</p>
+      {% endif %}
+    </div>
+
+    {% if application.payment %}
+      <div class="cv-card p-4">
+        <h2 class="h6 fw-bold mb-2">Fee Record</h2>
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <span class="fw-bold">{{ application.payment.amount_display }}</span>
+          {{ badges.status_badge(application.payment.status) }}
+        </div>
+        <div class="small text-muted mb-1">Ref: <code>{{ application.payment.reference_no }}</code></div>
+        {% if application.payment.reference_note %}
+          <div class="small text-body-secondary">{{ application.payment.reference_note }}</div>
+        {% endif %}
+        <a href="/dashboard/payments" class="small fw-semibold d-inline-block mt-2">View My Payments &rarr;</a>
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

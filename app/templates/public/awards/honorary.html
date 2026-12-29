@@ -1,0 +1,37 @@
+{% extends "public/base_public.html" %}
+{% import "components/_fee_info.html" as fees %}
+
+{% block content %}
+<section class="py-5 text-white" style="background: linear-gradient(135deg, #0f172a 0%, #0f766e 100%);">
+  <div class="container-xl">
+    <span class="badge text-bg-light text-dark mb-2">Distinguished Recognition</span>
+    <h1 class="display-6 fw-bold mb-2">Honorary Doctorate Nominations (P69)</h1>
+    <p class="lead opacity-90 mb-0">
+      Honoring lifelong scholarly impact, institutional leadership, and transformative contributions to science and society.
+    </p>
+  </div>
+</section>
+
+<section class="cv-section">
+  <div class="container-xl" style="max-width: 860px;">
+    {% if award %}
+      <div class="cv-card p-4 p-md-5">
+        <h2 class="h4 fw-bold mb-2">{{ award.title }}</h2>
+        <p class="text-body-secondary mb-3">{{ award.summary }}</p>
+        {{ fees.fee_info_box(award.fee_amount, award.fee_currency, award.fee_note) }}
+        <div class="d-flex flex-wrap gap-2 mt-4">
+          {% if award.status == 'open' %}
+            <a href="/awards/{{ award.slug }}/nominate" class="btn btn-cv-primary">Submit Nomination (P70)</a>
+          {% endif %}
+          <a href="/awards/{{ award.slug }}" class="btn btn-cv-outline">Eligibility &amp; Guidelines</a>
+          <a href="/awards/track" class="btn btn-outline-secondary">Track Nomination</a>
+        </div>
+      </div>
+    {% else %}
+      <div class="cv-card p-5 text-center text-body-secondary">
+        Honorary doctorate nomination details will be published for the upcoming cycle.
+      </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

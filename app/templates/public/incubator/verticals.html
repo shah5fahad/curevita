@@ -1,0 +1,28 @@
+{% extends "public/base_public.html" %}
+{% block title %}Incubator Verticals – {{ app_name }}{% endblock %}
+
+{% block content %}
+<section class="cv-section">
+  <div class="container-xl">
+    <a href="/incubator" class="small text-decoration-none"><i class="bi bi-arrow-left me-1"></i>Back to Incubator</a>
+    <h1 class="h2 fw-bold mt-2 mb-1">Six Specialized Verticals (P99)</h1>
+    <p class="text-body-secondary mb-4">Domain-focused incubation clusters connecting research teams, clinicians, labs, and industry partners.</p>
+
+    <div class="row g-4">
+      {% for v in verticals %}
+        <div class="col-12 col-md-6 col-lg-4">
+          <div class="cv-card p-4 h-100 d-flex flex-column">
+            <i class="bi {{ v.icon }} fs-2 text-primary mb-3"></i>
+            <h2 class="h5 fw-bold mb-2">{{ v.name }}</h2>
+            <p class="small text-body-secondary flex-grow-1 mb-3">{{ v.summary }}</p>
+            <div class="d-flex gap-2">
+              <a href="/incubator?vertical={{ v.key }}" class="btn btn-sm btn-outline-primary">Portfolio</a>
+              <a href="/incubator/mentorship?vertical={{ v.key }}" class="btn btn-sm btn-outline-secondary">Mentors</a>
+            </div>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,60 @@
+{% extends "admin/base_admin.html" %}
+{% import "components/_forms.html" as forms %}
+{% import "components/_status_badge.html" as badges %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+  <div>
+    <h1 class="h3 fw-bold mb-1">Newsletter Subscribers</h1>
+    <p class="small text-body-secondary mb-0">
+      {{ active_count }} active / {{ total_count }} total subscriber{% if total_count != 1 %}s{% endif %}.
+    </p>
+  </div>
+  <div class="d-flex gap-2">
+    <div class="btn-group btn-group-sm" role="group">
+      <a href="/admin/newsletter" class="btn {% if not selected_status %}btn-dark{% else %}btn-outline-secondary{% endif %}">All</a>
+      {% for st in statuses %}
+        <a href="/admin/newsletter?status={{ st }}" class="btn {% if selected_status == st %}btn-dark{% else %}btn-outline-secondary{% endif %}">{{ st | title }}</a>
+      {% endfor %}
+    </div>
+    <a href="/admin/newsletter/export{% if selected_status %}?status={{ selected_status }}{% endif %}" class="btn btn-sm btn-outline-primary">
+      <i class="bi bi-download me-1"></i>Export CSV
+    </a>
+  </div>
+</div>
+
+<div class="cv-card p-4">
+  <div class="table-responsive">
+    <table class="table table-sm align-middle mb-0">
+      <thead>
+        <tr>
+          <th>Email</th>
+          <th>Status</th>
+          <th>Subscribed At</th>
+          <th class="text-end">Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for s in subscribers %}
+          <tr>
+            <td class="fw-semibold">{{ s.email }}</td>
+            <td>{{ badges.status_badge(s.status) }}</td>
+            <td class="small text-muted">{{ s.subscribed_at.strftime('%Y-%m-%d %H:%M') if s.subscribed_at else '—' }}</td>
+            <td class="text-end">
+              <form method="post" action="/admin/newsletter/{{ s.id }}/status" class="d-inline">
+                {{ forms.csrf_input(csrf_token) }}
+                <input type="hidden" name="status" value="{{ 'unsubscribed' if s.status == 'active' else 'active' }}">
+                <button type="submit" class="btn btn-sm {% if s.status == 'active' %}btn-outline-danger{% else %}btn-outline-success{% endif %}">
+                  {{ "Unsubscribe" if s.status == "active" else "Reactivate" }}
+                </button>
+              </form>
+            </td>
+          </tr>
+        {% else %}
+          <tr><td colspan="4" class="text-body-secondary text-center py-3">No subscribers found.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

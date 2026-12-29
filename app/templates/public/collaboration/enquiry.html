@@ -1,0 +1,81 @@
+{% extends "public/base_public.html" %}
+{% import "components/_forms.html" as forms %}
+
+{% block content %}
+<section class="cv-section">
+  <div class="container-xl">
+    <div class="row justify-content-center">
+      <div class="col-12 col-lg-9">
+        <div class="mb-4">
+          <h1 class="h2 fw-bold mb-1">Partnership Enquiry &amp; MoU Request</h1>
+          <p class="text-body-secondary mb-0">
+            Share your institutional details, partnership goals, and optional proposal or draft MoU document.
+          </p>
+        </div>
+
+        {% if reference_no %}
+          <div class="alert alert-success border mb-4" role="status">
+            <h2 class="h6 fw-bold mb-1">Reference Number: <code>{{ reference_no }}</code></h2>
+            <p class="small mb-2">Use this reference number and your email to track review progress.</p>
+            <a href="/collaboration/track?ref={{ reference_no }}" class="btn btn-sm btn-success">Track Request</a>
+          </div>
+        {% endif %}
+
+        <div class="cv-card p-4 p-md-5">
+          <form method="post" action="/collaboration/enquiry" enctype="multipart/form-data" data-prevent-double-submit>
+            {{ forms.csrf_input(csrf_token) }}
+            <div class="d-none" aria-hidden="true">
+              <label for="collab-website">Leave blank</label>
+              <input id="collab-website" type="text" name="website" tabindex="-1" autocomplete="off">
+            </div>
+
+            <div class="row g-3">
+              <div class="col-12 col-md-7">
+                {{ forms.select_field("collaboration_type", "Collaboration Category", type_options, selected=form.collaboration_type or "academic", required=True) }}
+              </div>
+              <div class="col-12 col-md-5">
+                {{ forms.select_field("tier", "Preferred MoU Tier (optional)", tier_options, selected=form.tier or "") }}
+              </div>
+            </div>
+
+            <div class="row g-3">
+              <div class="col-12 col-md-6">
+                {{ forms.text_input("institution_name", "Institution / Organization Name", value=form.institution_name or "", required=True, maxlength="200") }}
+              </div>
+              <div class="col-12 col-md-6">
+                {{ forms.text_input("city_state", "City & State / Country", value=form.city_state or "", maxlength="150") }}
+              </div>
+            </div>
+
+            <div class="row g-3">
+              <div class="col-12 col-md-6">
+                {{ forms.text_input("contact_name", "Contact Person Name", value=form.contact_name or "", required=True, maxlength="150") }}
+              </div>
+              <div class="col-12 col-md-6">
+                {{ forms.text_input("designation", "Designation (optional)", value=form.designation or "", maxlength="150") }}
+              </div>
+            </div>
+
+            <div class="row g-3">
+              <div class="col-12 col-md-6">
+                {{ forms.text_input("email", "Official Email", value=form.email or "", type="email", required=True) }}
+              </div>
+              <div class="col-12 col-md-6">
+                {{ forms.text_input("mobile", "Phone / Mobile (optional)", value=form.mobile or "", maxlength="30") }}
+              </div>
+            </div>
+
+            {{ forms.textarea_field("proposal_text", "Proposal / Objectives", value=form.proposal_text or "", rows=5, required=True, placeholder="Describe desired partnership activities, departments, and timelines (min 10 chars).") }}
+            {{ forms.file_input("document", "Supporting Document / Letter of Intent (optional)", help_text="PDF, DOC, DOCX, JPG, or PNG (max 20 MB).") }}
+
+            <div class="d-flex flex-wrap gap-2">
+              {{ forms.submit_button("Submit Partnership Enquiry") }}
+              <a href="/collaboration/track" class="btn btn-outline-secondary">Track Existing Request</a>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,54 @@
+{% extends "public/base_public.html" %}
+
+{% block content %}
+<section class="cv-section">
+  <div class="container-xl">
+    <div class="mb-4">
+      <h1 class="h2 fw-bold mb-1">Testimonials</h1>
+      <p class="text-body-secondary mb-0">
+        Feedback from authors, scholars, conference delegates, students, and institutional partners.
+      </p>
+    </div>
+
+    {% if categories %}
+      <div class="d-flex flex-wrap gap-2 mb-4">
+        <a href="/testimonials" class="btn btn-sm {% if not selected_category %}btn-cv-primary{% else %}btn-outline-secondary{% endif %}">
+          All
+        </a>
+        {% for cat in categories %}
+          <a
+            href="/testimonials?category={{ cat.value }}"
+            class="btn btn-sm {% if selected_category == cat.value %}btn-cv-primary{% else %}btn-outline-secondary{% endif %}"
+          >{{ cat.label }}</a>
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    {% if testimonials %}
+      <div class="row g-4">
+        {% for t in testimonials %}
+          <div class="col-12 col-md-6 col-lg-4">
+            <blockquote class="cv-card p-4 h-100 d-flex flex-column mb-0">
+              <div class="d-flex align-items-center justify-content-between mb-2">
+                <span class="badge text-bg-light border">{{ t.category_label }}</span>
+                {% if t.is_featured %}<span class="badge text-bg-warning">Featured</span>{% endif %}
+              </div>
+              <p class="fst-italic flex-grow-1 mb-3">&ldquo;{{ t.quote }}&rdquo;</p>
+              <footer class="pt-2 border-top small">
+                <div class="fw-bold">{{ t.name }}</div>
+                {% if t.designation %}<div class="text-muted">{{ t.designation }}</div>{% endif %}
+                {% if t.organization %}<div class="text-muted">{{ t.organization }}</div>{% endif %}
+              </footer>
+            </blockquote>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="cv-card p-5 text-center text-body-secondary">
+        <i class="bi bi-chat-quote fs-2 d-block mb-2"></i>
+        <p class="mb-0">No approved testimonials found for this category.</p>
+      </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,76 @@
+{% extends "admin/base_admin.html" %}
+
+{% block title %}Audit Event #{{ entry.id }} – {{ app_name }}{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+  <a href="/admin/audit-logs" class="small text-decoration-none d-inline-block mb-1">
+    <i class="bi bi-arrow-left me-1"></i>Back to Audit Logs
+  </a>
+  <div class="d-flex flex-wrap align-items-center gap-2">
+    <h1 class="h3 fw-bold mb-0">Audit Event #{{ entry.id }}</h1>
+    <span class="badge text-bg-dark"><i class="bi bi-lock-fill me-1"></i>Immutable</span>
+  </div>
+  <p class="small text-body-secondary mb-0">
+    <code>{{ entry.action }}</code> &middot; {{ entry.created_at_display }} UTC
+  </p>
+</div>
+
+<div class="row g-4">
+  <div class="col-12 col-lg-6">
+    <div class="cv-card p-4 h-100">
+      <h2 class="h6 fw-bold mb-3">Event Metadata</h2>
+      <dl class="row small mb-0">
+        <dt class="col-sm-4 text-body-secondary">Action</dt>
+        <dd class="col-sm-8"><code>{{ entry.action }}</code></dd>
+
+        <dt class="col-sm-4 text-body-secondary">Actor</dt>
+        <dd class="col-sm-8">
+          {% if entry.actor_id %}
+            <a href="/admin/users/{{ entry.actor_id }}" class="fw-semibold">{{ entry.actor_name }}</a>
+            {% if entry.actor_email %}<div class="text-muted">{{ entry.actor_email }}</div>{% endif %}
+          {% else %}
+            {{ entry.actor_name }}
+          {% endif %}
+        </dd>
+
+        <dt class="col-sm-4 text-body-secondary">Actor Role</dt>
+        <dd class="col-sm-8"><span class="badge text-bg-light text-dark border">{{ entry.actor_role }}</span></dd>
+
+        <dt class="col-sm-4 text-body-secondary">Entity</dt>
+        <dd class="col-sm-8">
+          {% if entry.entity_type %}
+            {{ entry.entity_type }}{% if entry.entity_id %} #{{ entry.entity_id }}{% endif %}
+          {% else %}
+            —
+          {% endif %}
+        </dd>
+
+        <dt class="col-sm-4 text-body-secondary">IP Address</dt>
+        <dd class="col-sm-8">{{ entry.ip_address or "—" }}</dd>
+
+        <dt class="col-sm-4 text-body-secondary">Request ID</dt>
+        <dd class="col-sm-8"><code>{{ entry.request_id or "—" }}</code></dd>
+
+        <dt class="col-sm-4 text-body-secondary">User Agent</dt>
+        <dd class="col-sm-8 text-break">{{ entry.user_agent or "—" }}</dd>
+
+        <dt class="col-sm-4 text-body-secondary">Timestamp (ISO)</dt>
+        <dd class="col-sm-8 mb-0"><code>{{ entry.created_at or "—" }}</code></dd>
+      </dl>
+    </div>
+  </div>
+
+  <div class="col-12 col-lg-6">
+    <div class="cv-card p-4 h-100">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="h6 fw-bold mb-0">Change Summary (Redacted)</h2>
+        <button type="button" class="btn btn-sm btn-outline-secondary" data-copy-target="#audit-json-payload">
+          <i class="bi bi-clipboard me-1"></i>Copy JSON
+        </button>
+      </div>
+      <pre id="audit-json-payload" class="bg-light border rounded p-3 small mb-0 overflow-auto" style="max-height: 360px;"><code>{{ entry.change_summary_pretty }}</code></pre>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,306 @@
+{% extends "admin/base_admin.html" %}
+{% import "components/_forms.html" as forms %}
+{% import "components/_status_badge.html" as badges %}
+{% import "components/_admin_crud.html" as crud %}
+
+{% block title %}CurevitaHelp Management – {{ app_name }}{% endblock %}
+
+{% block content %}
+{{ crud.crud_header(
+  "CurevitaHelp Management (P11, P77–P83)",
+  "Manage career/research/internship listings, institutional directory approvals, membership/promotional plans, and advertisement enquiries.",
+  export_url="/admin/help/enquiries/export",
+  badge_text="Editor"
+) }}
+
+<div class="alert alert-info d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+  <span class="small mb-0">
+    <i class="bi bi-info-circle me-1"></i>
+    Membership and promotional plans are informational only. Record offline payments manually using payable type <code>membership</code>.
+  </span>
+  <a href="/admin/payments" class="btn btn-sm btn-outline-primary">
+    <i class="bi bi-cash-stack me-1"></i>Open Payment Records
+  </a>
+</div>
+
+{{ crud.crud_filter_bar(
+  "/admin/help",
+  q=filter_q,
+  placeholder="Search opportunities or institutions...",
+  filters=[
+    {
+      "name": "opp_type",
+      "label": "Opportunity Type",
+      "value": selected_opp_type,
+      "all_label": "All",
+      "options": [
+        {"value": "job", "label": "Job"},
+        {"value": "walk_in", "label": "Walk-in"},
+        {"value": "research", "label": "Research"},
+        {"value": "fellowship", "label": "Fellowship"},
+        {"value": "phd_admission", "label": "PhD Admission"},
+        {"value": "internship", "label": "Internship"},
+      ],
+    },
+    {
+      "name": "opp_status",
+      "label": "Opportunity Status",
+      "value": selected_opp_status,
+      "all_label": "All",
+      "options": [
+        {"value": "draft", "label": "Draft"},
+        {"value": "active", "label": "Active"},
+        {"value": "expired", "label": "Expired"},
+      ],
+    },
+    {
+      "name": "inst_status",
+      "label": "Institution Status",
+      "value": selected_inst_status,
+      "all_label": "All",
+      "options": [
+        {"value": "pending", "label": "Pending"},
+        {"value": "approved", "label": "Approved"},
+        {"value": "rejected", "label": "Rejected"},
+      ],
+    },
+    {
+      "name": "enq_status",
+      "label": "Enquiry Status",
+      "value": selected_enq_status,
+      "all_label": "All",
+      "options": [
+        {"value": "new", "label": "New"},
+        {"value": "in_progress", "label": "In Progress"},
+        {"value": "quoted", "label": "Quoted"},
+        {"value": "resolved", "label": "Resolved"},
+        {"value": "closed", "label": "Closed"},
+      ],
+    },
+  ],
+  shown=(opportunities | length),
+  total=(opportunities | length)
+) }}
+
+<!-- Opportunities CRUD -->
+<h2 class="h4 fw-bold mb-3">Opportunities (Jobs, Research, Internships)</h2>
+<div class="row g-4 mb-5">
+  <div class="col-12 col-lg-5">
+    <div class="cv-card p-4">
+      <h3 class="h6 fw-bold mb-3">{{ "Edit Opportunity" if editing_opp else "Add Opportunity" }}</h3>
+      <form method="post" action="/admin/help/opportunities">
+        {{ forms.csrf_input(csrf_token) }}
+        <input type="hidden" name="opp_id" value="{{ editing_opp.id if editing_opp else '' }}">
+        <div class="mb-3">
+          <label class="form-label fw-semibold" for="opp_type_field">Type</label>
+          <select id="opp_type_field" name="opportunity_type" class="form-select" required>
+            {% for t in opportunity_types %}
+              <option value="{{ t }}" {% if editing_opp and editing_opp.opportunity_type == t %}selected{% endif %}>{{ t | replace("_", " ") | title }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        {{ forms.text_input("title", "Title", value=(editing_opp.title if editing_opp else ""), required=True) }}
+        {{ forms.text_input("slug", "Slug", value=(editing_opp.slug if editing_opp else ""), placeholder="auto-generated") }}
+        <div class="row g-2">
+          <div class="col-7">{{ forms.text_input("organization", "Organization", value=(editing_opp.organization if editing_opp else "")) }}</div>
+          <div class="col-5">{{ forms.text_input("location", "Location", value=(editing_opp.location if editing_opp else "")) }}</div>
+        </div>
+        <div class="row g-2">
+          <div class="col-6">{{ forms.text_input("closing_date", "Closing Date", type="date", value=(editing_opp.closing_date.isoformat() if editing_opp and editing_opp.closing_date else "")) }}</div>
+          <div class="col-6">
+            <div class="mb-3">
+              <label class="form-label fw-semibold" for="opp_status_field">Status</label>
+              <select id="opp_status_field" name="status" class="form-select">
+                {% for s in opportunity_statuses %}
+                  <option value="{{ s }}" {% if (editing_opp and editing_opp.status == s) or (not editing_opp and s == "active") %}selected{% endif %}>{{ s | title }}</option>
+                {% endfor %}
+              </select>
+            </div>
+          </div>
+        </div>
+        {{ forms.text_input("apply_url", "Apply URL (https://...)", value=(editing_opp.apply_url if editing_opp else ""), placeholder="https://example.org/apply") }}
+        {{ forms.textarea_field("summary", "Short Summary", value=(editing_opp.summary if editing_opp else ""), rows=2) }}
+        {{ forms.textarea_field("details_html", "Details (HTML sanitized on save)", value=(editing_opp.details_html if editing_opp else ""), rows=4) }}
+        <div class="mb-3">
+          {{ forms.checkbox_field("is_featured", "Featured Listing", checked=(editing_opp.is_featured if editing_opp else False)) }}
+        </div>
+        <div class="d-flex gap-2">
+          {{ forms.submit_button("Save Opportunity") }}
+          {% if editing_opp %}<a href="/admin/help" class="btn btn-outline-secondary">Cancel</a>{% endif %}
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="col-12 col-lg-7">
+    <div class="cv-card p-4 h-100">
+      <h3 class="h6 fw-bold mb-3">All Opportunities ({{ opportunities | length }})</h3>
+      <div class="table-responsive">
+        <table class="table table-sm align-middle mb-0">
+          <thead><tr><th>Title / Organization</th><th>Type</th><th>Status</th><th class="text-end">Actions</th></tr></thead>
+          <tbody>
+            {% for o in opportunities %}
+              <tr>
+                <td>
+                  <div class="fw-semibold">{{ o.title }} {% if o.is_featured %}<span class="badge text-bg-warning">Featured</span>{% endif %}</div>
+                  <div class="small text-muted">{{ o.organization or "—" }}{% if o.location %} &middot; {{ o.location }}{% endif %}{% if o.closing_date %} &middot; Closes {{ o.closing_date.isoformat() }}{% endif %}</div>
+                </td>
+                <td class="small">{{ o.opportunity_type | replace("_", " ") | title }}</td>
+                <td>{{ badges.status_badge(o.status) }}</td>
+                <td class="text-end text-nowrap">
+                  {% if o.status == "active" %}
+                    <a href="/curevitahelp/opportunities/{{ o.slug }}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-secondary" title="View public page"><i class="bi bi-box-arrow-up-right"></i></a>
+                  {% endif %}
+                  <a href="/admin/help?edit_opp={{ o.id }}" class="btn btn-sm btn-outline-primary">Edit</a>
+                  <form method="post" action="/admin/help/opportunities/{{ o.id }}/delete" class="d-inline" data-confirm="Delete '{{ o.title }}'?">
+                    {{ forms.csrf_input(csrf_token) }}
+                    <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                  </form>
+                </td>
+              </tr>
+            {% else %}
+              {{ crud.empty_row(4, "No opportunities found.") }}
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Institutional Directory Review Queue -->
+<h2 class="h4 fw-bold mb-3">Institutional Directory Review Queue ({{ institutions | length }})</h2>
+<div class="cv-card p-4 mb-5">
+  <div class="table-responsive">
+    <table class="table table-sm align-middle mb-0">
+      <thead><tr><th>Institution</th><th>Type / Location</th><th>Contact</th><th>Status</th><th>Review</th><th class="text-end">Actions</th></tr></thead>
+      <tbody>
+        {% for inst in institutions %}
+          <tr>
+            <td>
+              <div class="fw-semibold">{{ inst.name }}</div>
+              <div class="small text-muted"><code>{{ inst.slug }}</code></div>
+            </td>
+            <td class="small">{{ inst.institution_type | replace("_", " ") | title }} &middot; {{ inst.city or "—" }}{% if inst.state %}, {{ inst.state }}{% endif %}</td>
+            <td class="small">
+              {% if inst.contact_email %}<div>{{ inst.contact_email }}</div>{% endif %}
+              {% if inst.website_url %}<a href="{{ inst.website_url }}" target="_blank" rel="noopener noreferrer">Website <i class="bi bi-box-arrow-up-right"></i></a>{% endif %}
+            </td>
+            <td>{{ badges.status_badge(inst.status) }}</td>
+            <td>
+              {{ crud.status_change_form("/admin/help/institutions/" ~ inst.id ~ "/status", csrf_token, inst.status, institution_statuses) }}
+            </td>
+            <td class="text-end text-nowrap">
+              {% if inst.status == "approved" %}
+                <a href="/curevitahelp/institutions/{{ inst.slug }}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-secondary" title="View profile"><i class="bi bi-box-arrow-up-right"></i></a>
+              {% endif %}
+              <form method="post" action="/admin/help/institutions/{{ inst.id }}/delete" class="d-inline" data-confirm="Remove '{{ inst.name }}'?">
+                {{ forms.csrf_input(csrf_token) }}
+                <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+              </form>
+            </td>
+          </tr>
+        {% else %}
+          {{ crud.empty_row(6, "No institutions in the queue.") }}
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Membership / Promotional Plans CRUD -->
+<h2 class="h4 fw-bold mb-3">Membership &amp; Promotional Plans (Informational)</h2>
+<div class="row g-4 mb-5">
+  <div class="col-12 col-lg-5">
+    <div class="cv-card p-4">
+      <h3 class="h6 fw-bold mb-3">{{ "Edit Plan" if editing_plan else "Add Plan" }}</h3>
+      <form method="post" action="/admin/help/plans">
+        {{ forms.csrf_input(csrf_token) }}
+        <input type="hidden" name="plan_id" value="{{ editing_plan.id if editing_plan else '' }}">
+        {{ forms.text_input("name", "Plan Name", value=(editing_plan.name if editing_plan else ""), required=True) }}
+        {{ forms.text_input("slug", "Slug", value=(editing_plan.slug if editing_plan else ""), placeholder="auto-generated") }}
+        {{ forms.text_input("tagline", "Tagline", value=(editing_plan.tagline if editing_plan else "")) }}
+        <div class="row g-2">
+          <div class="col-5">{{ forms.text_input("price_amount", "Price (info)", type="number", value=(editing_plan.price_amount if editing_plan and editing_plan.price_amount is not none else "")) }}</div>
+          <div class="col-3">{{ forms.text_input("currency", "Currency", value=(editing_plan.currency if editing_plan else "INR")) }}</div>
+          <div class="col-4">{{ forms.text_input("duration_text", "Duration", value=(editing_plan.duration_text if editing_plan else ""), placeholder="1 Year") }}</div>
+        </div>
+        {{ forms.textarea_field("benefits", "Benefits (one per line)", value=((editing_plan.benefits_json | join('\n')) if editing_plan and editing_plan.benefits_json else ""), rows=4) }}
+        {{ forms.text_input("sort_order", "Sort Order", type="number", value=(editing_plan.sort_order if editing_plan else 0)) }}
+        <div class="d-flex gap-4 mb-3">
+          {{ forms.checkbox_field("is_featured", "Featured", checked=(editing_plan.is_featured if editing_plan else False)) }}
+          {{ forms.checkbox_field("is_active", "Active", checked=(editing_plan.is_active if editing_plan else True)) }}
+        </div>
+        <div class="d-flex gap-2">
+          {{ forms.submit_button("Save Plan") }}
+          {% if editing_plan %}<a href="/admin/help" class="btn btn-outline-secondary">Cancel</a>{% endif %}
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="col-12 col-lg-7">
+    <div class="cv-card p-4 h-100">
+      <h3 class="h6 fw-bold mb-3">All Plans ({{ plans | length }})</h3>
+      <div class="table-responsive">
+        <table class="table table-sm align-middle mb-0">
+          <thead><tr><th>Plan</th><th>Fee (Info)</th><th>Status</th><th class="text-end">Actions</th></tr></thead>
+          <tbody>
+            {% for p in plans %}
+              <tr>
+                <td>
+                  <div class="fw-semibold">{{ p.name }} {% if p.is_featured %}<span class="badge text-bg-warning">Featured</span>{% endif %}</div>
+                  <div class="small text-muted"><code>{{ p.slug }}</code> &middot; {{ p.benefits_json | length }} benefits{% if p.duration_text %} &middot; {{ p.duration_text }}{% endif %}</div>
+                </td>
+                <td class="small">{{ (p.currency ~ " " ~ "{:,.2f}".format(p.price_amount)) if p.price_amount is not none else "Custom" }}</td>
+                <td><span class="badge {% if p.is_active %}text-bg-success{% else %}text-bg-secondary{% endif %}">{{ "Active" if p.is_active else "Hidden" }}</span></td>
+                <td class="text-end text-nowrap">
+                  <a href="/admin/help?edit_plan={{ p.id }}" class="btn btn-sm btn-outline-primary">Edit</a>
+                  <form method="post" action="/admin/help/plans/{{ p.id }}/delete" class="d-inline" data-confirm="Delete '{{ p.name }}'?">
+                    {{ forms.csrf_input(csrf_token) }}
+                    <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                  </form>
+                </td>
+              </tr>
+            {% else %}
+              {{ crud.empty_row(4, "No membership/promotional plans configured yet.") }}
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Advertisement Enquiries -->
+<h2 class="h4 fw-bold mb-3">Advertisement &amp; Plan Enquiries ({{ enquiries | length }})</h2>
+<div class="cv-card p-4">
+  <div class="table-responsive">
+    <table class="table table-sm align-middle mb-0">
+      <thead><tr><th>Ref / Organization</th><th>Contact</th><th>Plan</th><th>Message</th><th>Status</th><th>Update</th></tr></thead>
+      <tbody>
+        {% for e in enquiries %}
+          <tr>
+            <td>
+              <div class="fw-semibold"><code>{{ e.reference_no }}</code></div>
+              <div class="small text-muted">{{ e.organization }}</div>
+            </td>
+            <td class="small">
+              <div>{{ e.contact_name }}</div>
+              <div class="text-muted">{{ e.email }}{% if e.phone %} &middot; {{ e.phone }}{% endif %}</div>
+            </td>
+            <td class="small">{{ e.plan.name if e.plan else "General / Custom" }}</td>
+            <td class="small">{{ e.message | truncate(90) if e.message else "—" }}</td>
+            <td>{{ badges.status_badge(e.status) }}</td>
+            <td>
+              {{ crud.status_change_form("/admin/help/enquiries/" ~ e.id ~ "/status", csrf_token, e.status, enquiry_statuses) }}
+            </td>
+          </tr>
+        {% else %}
+          {{ crud.empty_row(6, "No advertisement enquiries received yet.") }}
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

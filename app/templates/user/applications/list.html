@@ -1,0 +1,79 @@
+{% extends "user/base_user.html" %}
+{% import "components/_status_badge.html" as badges %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+  <div>
+    <h1 class="h3 fw-bold mb-1">My Applications</h1>
+    <p class="small text-body-secondary mb-0">Track all applications, enquiries, and registrations submitted under your account.</p>
+  </div>
+  <a href="/apply" class="btn btn-sm btn-cv-primary"><i class="bi bi-plus-circle me-1"></i>New Application</a>
+</div>
+
+<div class="cv-card p-3 mb-4">
+  <form method="get" action="/dashboard/applications" class="row g-2 align-items-end">
+    <div class="col-12 col-md-5">
+      <label for="app-form" class="form-label small fw-semibold mb-1">Application Type</label>
+      <select id="app-form" name="form_key" class="form-select form-select-sm">
+        <option value="">All types</option>
+        {% for f in forms %}
+          <option value="{{ f.form_key }}" {% if selected_form == f.form_key %}selected{% endif %}>{{ f.title }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-12 col-md-4">
+      <label for="app-status" class="form-label small fw-semibold mb-1">Status</label>
+      <select id="app-status" name="status" class="form-select form-select-sm">
+        <option value="">All statuses</option>
+        {% for st in statuses %}
+          <option value="{{ st }}" {% if selected_status == st %}selected{% endif %}>{{ st | replace('_', ' ') | title }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-12 col-md-3 d-flex gap-2">
+      <button type="submit" class="btn btn-sm btn-cv-primary flex-grow-1">Filter</button>
+      <a href="/dashboard/applications" class="btn btn-sm btn-outline-secondary">Reset</a>
+    </div>
+  </form>
+</div>
+
+<div class="cv-card p-4">
+  {% if applications %}
+    <div class="table-responsive">
+      <table class="table table-sm align-middle mb-0">
+        <thead>
+          <tr>
+            <th>Reference &amp; Form</th>
+            <th>Module</th>
+            <th>Status</th>
+            <th>Submitted</th>
+            <th class="text-end">Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for app in applications %}
+            <tr>
+              <td>
+                <div class="fw-semibold">{{ app.form_title }}</div>
+                <div class="small text-muted"><code>{{ app.reference_no }}</code></div>
+              </td>
+              <td class="small">{{ app.module | title }}</td>
+              <td>{{ badges.status_badge(app.status) }}</td>
+              <td class="small text-muted text-nowrap">{{ app.submitted_label }}</td>
+              <td class="text-end">
+                <a href="/dashboard/applications/{{ app.id }}" class="btn btn-sm btn-outline-primary">View Details</a>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="text-center text-body-secondary py-5">
+      <i class="bi bi-file-earmark-text fs-1 d-block mb-2 opacity-50"></i>
+      <p class="small mb-2">No applications match your filter.</p>
+      <a href="/apply" class="btn btn-sm btn-cv-primary">Browse Application Forms</a>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

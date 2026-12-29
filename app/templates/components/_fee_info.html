@@ -1,0 +1,15 @@
+{% macro fee_info_box(amount, currency="INR", fee_note="") %}
+  <div class="alert alert-light border small mb-3" role="note">
+    <div class="d-flex align-items-center justify-content-between gap-2 mb-1">
+      <span class="fw-semibold text-dark"><i class="bi bi-cash-coin me-1"></i>Fee Information</span>
+      {% if amount and amount > 0 %}
+        <span class="badge text-bg-dark">{{ currency }} {{ "{:,.2f}".format(amount) }}</span>
+      {% else %}
+        <span class="badge text-bg-success">Free / No Fee</span>
+      {% endif %}
+    </div>
+    <div class="text-body-secondary">
+      {{ fee_note or "Informational fee only — no online payment gateway is integrated. Fees are collected offline and recorded manually by our admin team." }}
+    </div>
+  </div>
+{% endmacro %}

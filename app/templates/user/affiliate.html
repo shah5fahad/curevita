@@ -1,0 +1,126 @@
+{% extends "user/base_user.html" %}
+{% import "components/_forms.html" as forms %}
+{% import "components/_status_badge.html" as badges %}
+{% block title %}Earn with Curevita Dashboard – {{ app_name }}{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+  <div>
+    <h1 class="h3 fw-bold mb-1">Earn with Curevita — Affiliate Dashboard</h1>
+    <p class="text-body-secondary mb-0">Your referral codes, attributed referrals, commission history, and manual payout requests.</p>
+  </div>
+  <a href="/earn/register" class="btn btn-sm btn-cv-primary">Join Another Track</a>
+</div>
+
+<!-- Summary KPIs -->
+<div class="row g-3 mb-4">
+  <div class="col-6 col-lg-3"><div class="cv-card p-3"><div class="small text-muted">Accrued</div><div class="h4 fw-bold mb-0">INR {{ "{:,.2f}".format(totals.total_accrued) }}</div></div></div>
+  <div class="col-6 col-lg-3"><div class="cv-card p-3"><div class="small text-muted">Approved</div><div class="h4 fw-bold mb-0">INR {{ "{:,.2f}".format(totals.total_approved) }}</div></div></div>
+  <div class="col-6 col-lg-3"><div class="cv-card p-3"><div class="small text-muted">Paid Out</div><div class="h4 fw-bold text-success mb-0">INR {{ "{:,.2f}".format(totals.total_paid) }}</div></div></div>
+  <div class="col-6 col-lg-3"><div class="cv-card p-3"><div class="small text-muted">Available to Request</div><div class="h4 fw-bold text-primary mb-0">INR {{ "{:,.2f}".format(totals.available) }}</div></div></div>
+</div>
+
+<!-- Profiles & Referral Codes -->
+<div class="cv-card p-4 mb-4">
+  <h2 class="h5 fw-bold mb-3">My Affiliate Profiles &amp; Referral Codes</h2>
+  <div class="table-responsive">
+    <table class="table table-sm align-middle mb-0">
+      <thead><tr><th>Program Track</th><th>Status</th><th>Referral Code</th><th>Rate</th><th>Available</th></tr></thead>
+      <tbody>
+        {% for a in affiliates %}
+          <tr>
+            <td class="fw-semibold">{{ program_map.get(a.program_type, {}).get("title", a.program_type) }}</td>
+            <td>{{ badges.status_badge(a.status) }}</td>
+            <td>
+              {% for c in a.referral_codes %}
+                <span class="badge text-bg-light text-dark border"><code>{{ c.code }}</code></span>
+                <div class="small text-muted">Share: <code>?ref={{ c.code }}</code></div>
+              {% else %}
+                <span class="small text-muted">Issued after approval</span>
+              {% endfor %}
+            </td>
+            <td class="small">
+              {% if a.referral_codes %}{{ a.referral_codes[0].commission_pct }}%{% else %}—{% endif %}
+            </td>
+            <td class="small fw-semibold">INR {{ "{:,.2f}".format(balances[a.id].available) }}</td>
+          </tr>
+        {% else %}
+          <tr><td colspan="5" class="text-center text-muted py-3">No affiliate registrations yet. <a href="/earn/register">Register now</a>.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="row g-4 mb-4">
+  <!-- Request Payout Form -->
+  <div class="col-12 col-lg-5">
+    <div class="cv-card p-4 h-100">
+      <h2 class="h5 fw-bold mb-2">Request Manual Payout</h2>
+      <p class="small text-muted mb-3">Payouts are reviewed and settled offline by Curevita administrators with an audit reference note.</p>
+      <form method="post" action="/dashboard/affiliate/payout-requests">
+        {{ forms.csrf_input(csrf_token) }}
+        <div class="mb-3">
+          <label class="form-label fw-semibold" for="pay_aff">Approved Affiliate Profile</label>
+          <select id="pay_aff" name="affiliate_id" class="form-select" required>
+            {% for a in affiliates %}
+              {% if a.status == "approved" %}
+                <option value="{{ a.id }}">{{ program_map.get(a.program_type, {}).get("title", a.program_type) }} (Avail: INR {{ "{:,.2f}".format(balances[a.id].available) }})</option>
+              {% endif %}
+            {% endfor %}
+          </select>
+        </div>
+        {{ forms.text_input("amount", "Amount (INR)", type="number", required=True, placeholder="e.g. 500") }}
+        {{ forms.submit_button("Submit Payout Request") }}
+      </form>
+    </div>
+  </div>
+
+  <!-- Payout Request History -->
+  <div class="col-12 col-lg-7">
+    <div class="cv-card p-4 h-100">
+      <h2 class="h5 fw-bold mb-3">Payout History ({{ payouts | length }})</h2>
+      <div class="table-responsive">
+        <table class="table table-sm align-middle mb-0">
+          <thead><tr><th>ID</th><th>Amount</th><th>Status</th><th>Reference Note</th></tr></thead>
+          <tbody>
+            {% for pr in payouts %}
+              <tr>
+                <td><code>#{{ pr.id }}</code></td>
+                <td class="small fw-semibold">{{ pr.currency }} {{ "{:,.2f}".format(pr.amount) }}</td>
+                <td>{{ badges.status_badge(pr.status) }}</td>
+                <td class="small text-muted">{{ pr.reference_note or "Pending admin review" }}</td>
+              </tr>
+            {% else %}
+              <tr><td colspan="4" class="text-center text-muted py-3">No payout requests submitted yet.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Referral & Commission History -->
+<div class="cv-card p-4">
+  <h2 class="h5 fw-bold mb-3">Attributed Referrals &amp; Commissions ({{ referrals | length }})</h2>
+  <div class="table-responsive">
+    <table class="table table-sm align-middle mb-0">
+      <thead><tr><th>Date</th><th>Entity</th><th>Payment ID</th><th>Commission</th><th>Status</th></tr></thead>
+      <tbody>
+        {% for r in referrals %}
+          <tr>
+            <td class="small">{{ r.attributed_at.strftime("%Y-%m-%d") }}</td>
+            <td class="small">{{ r.entity_type }} #{{ r.entity_id }}</td>
+            <td class="small">{{ r.payment_record_id or "—" }}</td>
+            <td class="small fw-semibold">{% if r.commission %}{{ r.commission.currency }} {{ "{:,.2f}".format(r.commission.amount) }}{% else %}—{% endif %}</td>
+            <td>{% if r.commission %}{{ badges.status_badge(r.commission.status) }}{% else %}<span class="badge text-bg-light text-dark border">Tracked</span>{% endif %}</td>
+          </tr>
+        {% else %}
+          <tr><td colspan="5" class="text-center text-muted py-3">No referrals attributed yet. Share your code as <code>?ref=CODE</code>.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

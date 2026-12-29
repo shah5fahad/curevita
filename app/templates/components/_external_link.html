@@ -1,0 +1,10 @@
+{% macro external_journal_button(label, url, variant="btn-cv-outline", size="btn-sm") %}
+  <a
+    href="{{ url }}"
+    class="btn {{ size }} {{ variant }}"
+    target="_blank"
+    rel="noopener noreferrer"
+  >
+    {{ label }} <i class="bi bi-box-arrow-up-right ms-1"></i>
+  </a>
+{% endmacro %}

@@ -1,0 +1,40 @@
+{% extends "public/base_public.html" %}
+{% import "components/_card.html" as cards %}
+{% import "components/_filters.html" as filters %}
+
+{% block content %}
+<section class="cv-section">
+  <div class="container-xl">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-3 mb-4">
+      <div>
+        <h1 class="h2 fw-bold mb-1">R&amp;D &amp; Laboratory Solutions</h1>
+        <p class="text-body-secondary mb-0">
+          Specialized bioanalytical testing, small molecule analysis, computational drug discovery,
+          advanced microscopy/spectroscopy, and laboratory equipment &amp; reagents.
+        </p>
+      </div>
+      <div class="d-flex gap-2 flex-shrink-0">
+        <a href="/laboratory/enquiry" class="btn btn-cv-primary">Request Quotation</a>
+        <a href="/laboratory/track" class="btn btn-cv-outline">Track Enquiry</a>
+      </div>
+    </div>
+
+    {{ filters.filter_bar("/laboratory", q=q, categories=categories, selected_category=selected_category, placeholder="Search lab services...") }}
+
+    {% if services %}
+      <div class="row g-4">
+        {% for svc in services %}
+          <div class="col-12 col-md-6 col-lg-4">
+            {{ cards.info_card(svc.title, svc.summary, "/laboratory/" ~ svc.slug, "View Specifications", svc.category_label) }}
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="cv-card p-5 text-center text-body-secondary">
+        <i class="bi bi-eyedropper fs-2 d-block mb-2"></i>
+        <p class="mb-0">No matching laboratory services found.</p>
+      </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

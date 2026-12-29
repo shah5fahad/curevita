@@ -1,0 +1,149 @@
+{% import "components/_brand_mark.html" as brand %}
+{% set display_name = app_name or 'Curevita Research' %}
+{% set name_parts = display_name.split(' ', 1) %}
+{% set _site = site_settings if (site_settings is defined and site_settings) else {} %}
+{% set _email = _site.contact_email if (_site.contact_email is defined and _site.contact_email) else 'info@curevita.org' %}
+{% set _phone = _site.contact_phone if (_site.contact_phone is defined and _site.contact_phone) else '+91-79870-82627' %}
+{% set _location = _site.location_label if (_site.location_label is defined and _site.location_label) else 'India' %}
+{% set header_cta = namespace(label='Apply Now', url='/apply', external=False) %}
+{% for item in nav_menus.primary %}
+  {% if item.is_cta %}
+    {% set header_cta.label = item.label %}
+    {% set header_cta.url = item.url %}
+    {% set header_cta.external = item.open_in_new_tab %}
+  {% endif %}
+{% endfor %}
+
+<header class="cv-header sticky-top">
+  <!-- Top Navy Utility Bar -->
+  <div class="cv-utility-bar d-none d-lg-block">
+    <div class="container-xl d-flex justify-content-between align-items-center cv-utility-inner">
+      <div class="d-flex align-items-center gap-4">
+        <a href="mailto:{{ _email }}" class="text-decoration-none d-inline-flex align-items-center gap-2">
+          <i class="bi bi-envelope"></i><span>{{ _email }}</span>
+        </a>
+        <span class="d-inline-flex align-items-center gap-2 cv-utility-text">
+          <i class="bi bi-geo-alt"></i><span>{{ _location }}</span>
+        </span>
+        {% if _phone %}
+          <a href="tel:{{ _phone | replace(' ', '') }}" class="text-decoration-none d-inline-flex align-items-center gap-2">
+            <i class="bi bi-telephone"></i><span>{{ _phone }}</span>
+          </a>
+        {% endif %}
+      </div>
+      <nav aria-label="Utility navigation" class="d-flex align-items-center gap-2">
+        <a href="{{ journals_site_url or 'https://curevitajournals.com' }}" target="_blank" rel="noopener noreferrer">
+          Research Journals
+        </a>
+        {% for item in nav_menus.utility %}
+          {% if not (current_user and item.url in ['/auth/login', '/auth/register']) %}
+            <span class="cv-utility-sep">|</span>
+            <a href="{{ item.url }}"{% if item.open_in_new_tab %} target="_blank" rel="noopener noreferrer"{% endif %}>{{ item.label }}</a>
+          {% endif %}
+        {% endfor %}
+        {% if current_user %}
+          <span class="cv-utility-sep">|</span>
+          <a href="{{ '/admin' if is_staff_user else '/dashboard' }}">Dashboard</a>
+          <span class="cv-utility-sep">|</span>
+          <form method="post" action="/auth/logout" class="d-inline m-0">
+            <input type="hidden" name="_csrf_token" value="{{ csrf_token }}">
+            <button type="submit" class="btn btn-link p-0 text-light text-decoration-none cv-utility-btn">Sign Out</button>
+          </form>
+        {% endif %}
+      </nav>
+    </div>
+  </div>
+
+  <!-- Main White Navigation Bar (Exact 2-tier layout matching theme) -->
+  <div class="cv-navbar-main">
+    <div class="container-xl d-flex align-items-center justify-content-between gap-3">
+      <a href="/" class="cv-brand-link d-flex align-items-center gap-2 fw-bold">
+        {{ brand.crest(48, '#18354b') }}
+        <span class="cv-brand-wordmark">
+          <span class="cv-brand-title">{{ name_parts[0] }}</span>
+          {% if name_parts|length > 1 %}
+            <span class="cv-brand-subtitle">{{ name_parts[1] }}</span>
+          {% endif %}
+        </span>
+      </a>
+
+      <div class="d-none d-xl-flex align-items-center justify-content-center flex-grow-1 min-w-0">
+        {% include "components/_nav.html" %}
+      </div>
+
+      <div class="d-flex align-items-center gap-2 flex-shrink-0">
+        <a
+          href="{{ header_cta.url }}"
+          class="cv-header-cta d-none d-sm-inline-flex align-items-center"
+          {% if header_cta.external %}target="_blank" rel="noopener noreferrer"{% endif %}
+        >
+          {{ header_cta.label }}
+        </a>
+        <button
+          class="btn btn-sm btn-outline-secondary d-xl-none"
+          type="button"
+          data-bs-toggle="offcanvas"
+          data-bs-target="#mobileNavDrawer"
+          aria-controls="mobileNavDrawer"
+          aria-label="Open navigation menu"
+        >
+          <i class="bi bi-list fs-5"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- Mobile Offcanvas Drawer -->
+<div class="offcanvas offcanvas-end" tabindex="-1" id="mobileNavDrawer" aria-labelledby="mobileNavLabel">
+  <div class="offcanvas-header border-bottom">
+    <div class="d-flex align-items-center gap-2">
+      {{ brand.crest(32, '#08214a') }}
+      <h2 class="offcanvas-title fs-6 fw-bold cv-font-serif text-cv-navy mb-0" id="mobileNavLabel">{{ display_name }}</h2>
+    </div>
+    <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+  </div>
+  <div class="offcanvas-body">
+    <form action="/search" method="get" class="input-group input-group-sm mb-3">
+      <input type="search" name="q" class="form-control" placeholder="Search Curevita..." aria-label="Search">
+      <button class="btn btn-cv-primary" type="submit" aria-label="Submit search"><i class="bi bi-search"></i></button>
+    </form>
+
+    <h3 class="small text-uppercase text-muted fw-bold mb-2">Main Menu</h3>
+    <nav class="nav flex-column mb-3" aria-label="Mobile primary navigation">
+      {% for item in nav_menus.primary %}
+        {% if item.children %}
+          <a class="nav-link px-0 fw-semibold text-cv-navy pb-1" href="{{ item.url }}">{{ item.label }}</a>
+          <div class="ps-3 pb-2 d-flex flex-column gap-1 border-start ms-1 mb-1">
+            {% for child in item.children %}
+              <a class="small text-body-secondary text-decoration-none py-1" href="{{ child.url }}"{% if child.open_in_new_tab %} target="_blank" rel="noopener noreferrer"{% endif %}>{{ child.label }}</a>
+            {% endfor %}
+          </div>
+        {% else %}
+          <a class="nav-link px-0 {% if current_path == item.url %}fw-bold text-cv-primary{% endif %}" href="{{ item.url }}">{{ item.label }}</a>
+        {% endif %}
+      {% endfor %}
+    </nav>
+
+    <hr>
+    <div class="d-grid gap-2">
+      {% for item in nav_menus.utility %}
+        {% if not (current_user and item.url in ['/auth/login', '/auth/register']) %}
+          <a class="btn btn-sm {% if loop.first %}btn-outline-secondary{% else %}btn-cv-outline{% endif %}" href="{{ item.url }}">{{ item.label }}</a>
+        {% endif %}
+      {% endfor %}
+      {% if current_user %}
+        <a class="btn btn-sm btn-cv-primary" href="{{ '/admin' if is_staff_user else '/dashboard' }}">
+          <i class="bi bi-speedometer2 me-1"></i>Dashboard
+        </a>
+        <form method="post" action="/auth/logout" class="d-grid m-0">
+          <input type="hidden" name="_csrf_token" value="{{ csrf_token }}">
+          <button type="submit" class="btn btn-sm btn-outline-danger">Sign Out</button>
+        </form>
+      {% endif %}
+      <a class="btn btn-sm btn-outline-dark" href="{{ journals_site_url or 'https://curevitajournals.com' }}" target="_blank" rel="noopener noreferrer">
+        Curevita Journals <i class="bi bi-box-arrow-up-right ms-1"></i>
+      </a>
+    </div>
+  </div>
+</div>

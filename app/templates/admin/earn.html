@@ -1,0 +1,137 @@
+{% extends "admin/base_admin.html" %}
+{% import "components/_forms.html" as forms %}
+{% import "components/_status_badge.html" as badges %}
+{% import "components/_admin_crud.html" as crud %}
+
+{% block title %}Earn / Affiliates Management – {{ app_name }}{% endblock %}
+
+{% block content %}
+{{ crud.crud_header(
+  "Earn with Curevita & Affiliates (ADM17)",
+  "Approve affiliates (auto-generates referral codes), configure commission rules, track referrals, and manually settle payout requests.",
+  export_url="/admin/earn/affiliates/export",
+  badge_text="Admin"
+) }}
+
+<div class="alert alert-info small mb-4">
+  <i class="bi bi-info-circle me-1"></i>
+  Commissions automatically accrue when a <a href="/admin/payments">Payment Record</a> with a valid <code>referral_code</code> is marked <strong>paid</strong>. Self-referrals are blocked automatically. Payouts are manual only — a reference note is mandatory when marking a payout <code>paid</code> or <code>rejected</code>.
+</div>
+
+<!-- Affiliates Approval & Referral Codes -->
+<h2 class="h4 fw-bold mb-3">Affiliate Registrations ({{ affiliates | length }})</h2>
+<div class="cv-card p-4 mb-5">
+  <div class="table-responsive">
+    <table class="table table-sm align-middle mb-0">
+      <thead><tr><th>Affiliate / Track</th><th>Status</th><th>Referral Code &amp; Rule</th><th>Update Status</th></tr></thead>
+      <tbody>
+        {% for a in affiliates %}
+          {% set u = users_map.get(a.user_id) %}
+          <tr>
+            <td>
+              <div class="fw-semibold">{{ u.full_name if u else ("User #" ~ a.user_id) }}</div>
+              <div class="small text-muted">{{ u.email if u else "" }} &middot; {{ program_map.get(a.program_type, {}).get("title", a.program_type) }}</div>
+              {% if a.notes %}<div class="small text-body-secondary">{{ a.notes | truncate(90) }}</div>{% endif %}
+            </td>
+            <td>{{ badges.status_badge(a.status) }}</td>
+            <td>
+              {% for c in a.referral_codes %}
+                <form method="post" action="/admin/earn/codes/{{ c.id }}/update" class="d-flex flex-wrap gap-1 align-items-center mb-1">
+                  {{ forms.csrf_input(csrf_token) }}
+                  <code class="me-1">{{ c.code }}</code>
+                  <input type="number" step="0.01" min="0" max="100" name="commission_pct" value="{{ c.commission_pct }}" class="form-control form-control-sm" style="width: 75px;" aria-label="Commission %">
+                  <span class="small">%</span>
+                  <div class="form-check ms-1 me-1 mb-0">
+                    <input class="form-check-input" type="checkbox" name="is_active" value="on" id="rc_{{ c.id }}" {% if c.is_active %}checked{% endif %}>
+                    <label class="form-check-label small" for="rc_{{ c.id }}">On</label>
+                  </div>
+                  <button type="submit" class="btn btn-sm btn-outline-secondary">Save</button>
+                </form>
+              {% else %}
+                <span class="small text-muted">Generated on approval</span>
+              {% endfor %}
+            </td>
+            <td>
+              <form method="post" action="/admin/earn/affiliates/{{ a.id }}/status" class="d-flex flex-wrap gap-1 align-items-center">
+                {{ forms.csrf_input(csrf_token) }}
+                <select name="status" class="form-select form-select-sm" style="width: auto;">
+                  {% for st in affiliate_statuses %}
+                    <option value="{{ st }}" {% if a.status == st %}selected{% endif %}>{{ st | title }}</option>
+                  {% endfor %}
+                </select>
+                <input type="number" step="0.01" min="0" max="100" name="commission_pct" placeholder="Rate %" class="form-control form-control-sm" style="width: 80px;">
+                <button type="submit" class="btn btn-sm btn-outline-primary">Apply</button>
+              </form>
+            </td>
+          </tr>
+        {% else %}
+          {{ crud.empty_row(4, "No affiliate applications yet.") }}
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Payout Requests -->
+<h2 class="h4 fw-bold mb-3">Manual Payout Requests ({{ payouts | length }})</h2>
+<div class="cv-card p-4 mb-5">
+  <div class="table-responsive">
+    <table class="table table-sm align-middle mb-0">
+      <thead><tr><th>ID / Affiliate</th><th>Amount</th><th>Status</th><th>Reference Note</th><th>Process Payout</th></tr></thead>
+      <tbody>
+        {% for pr in payouts %}
+          <tr>
+            <td><code>#{{ pr.id }}</code> <span class="small text-muted">Affiliate #{{ pr.affiliate_id }}</span></td>
+            <td class="fw-semibold">{{ pr.currency }} {{ "{:,.2f}".format(pr.amount) }}</td>
+            <td>{{ badges.status_badge(pr.status) }}</td>
+            <td class="small">{{ pr.reference_note or "—" }}</td>
+            <td>
+              <form method="post" action="/admin/earn/payouts/{{ pr.id }}/status" class="d-flex flex-wrap gap-1 align-items-center">
+                {{ forms.csrf_input(csrf_token) }}
+                <select name="status" class="form-select form-select-sm" style="width: auto;">
+                  {% for ps in payout_statuses %}
+                    <option value="{{ ps }}" {% if pr.status == ps %}selected{% endif %}>{{ ps | title }}</option>
+                  {% endfor %}
+                </select>
+                <input type="text" name="reference_note" value="{{ pr.reference_note }}" placeholder="UTR / receipt / reason" class="form-control form-control-sm" style="width: 190px;">
+                <button type="submit" class="btn btn-sm btn-outline-primary">Update</button>
+              </form>
+            </td>
+          </tr>
+        {% else %}
+          {{ crud.empty_row(5, "No payout requests submitted yet.") }}
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Referrals & Commissions Ledger -->
+<h2 class="h4 fw-bold mb-3">Referrals &amp; Commissions Ledger ({{ referrals | length }})</h2>
+<div class="cv-card p-4">
+  <div class="table-responsive">
+    <table class="table table-sm align-middle mb-0">
+      <thead><tr><th>Date</th><th>Code</th><th>Entity</th><th>Payment ID</th><th>Commission</th><th>Status</th><th>Action</th></tr></thead>
+      <tbody>
+        {% for r in referrals %}
+          <tr>
+            <td class="small">{{ r.attributed_at.strftime("%Y-%m-%d") }}</td>
+            <td><code>{{ r.referral_code.code if r.referral_code else "—" }}</code></td>
+            <td class="small">{{ r.entity_type }} #{{ r.entity_id }}</td>
+            <td class="small">{{ r.payment_record_id or "—" }}</td>
+            <td class="small fw-semibold">{% if r.commission %}{{ r.commission.currency }} {{ "{:,.2f}".format(r.commission.amount) }}{% else %}—{% endif %}</td>
+            <td>{% if r.commission %}{{ badges.status_badge(r.commission.status) }}{% else %}—{% endif %}</td>
+            <td>
+              {% if r.commission %}
+                {{ crud.status_change_form("/admin/earn/commissions/" ~ r.commission.id ~ "/status", csrf_token, r.commission.status, commission_statuses) }}
+              {% endif %}
+            </td>
+          </tr>
+        {% else %}
+          {{ crud.empty_row(7, "No referrals tracked yet.") }}
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

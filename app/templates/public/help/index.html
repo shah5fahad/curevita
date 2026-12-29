@@ -1,0 +1,87 @@
+{% extends "public/base_public.html" %}
+{% block title %}CurevitaHelp – Careers, Research &amp; Directory – {{ app_name }}{% endblock %}
+
+{% block content %}
+<section class="py-5 bg-cv-navy text-white">
+  <div class="container-xl">
+    <h1 class="display-6 fw-bold mb-2">CurevitaHelp</h1>
+    <p class="lead opacity-75 mb-4">Academic jobs, research fellowships, internships, institutional directory, and promotional plans.</p>
+    <div class="d-flex flex-wrap gap-2">
+      <a href="/curevitahelp/careers" class="btn btn-cv-primary">Careers</a>
+      <a href="/curevitahelp/research" class="btn btn-outline-light">Research &amp; Fellowships</a>
+      <a href="/curevitahelp/internships" class="btn btn-outline-light">Internships</a>
+      <a href="/curevitahelp/institutions" class="btn btn-outline-light">Institutional Directory</a>
+      <a href="/curevitahelp/plans" class="btn btn-outline-light">Plans &amp; Advertising</a>
+    </div>
+  </div>
+</section>
+
+<section class="cv-section">
+  <div class="container-xl">
+    <div class="row g-4">
+      <div class="col-12 col-lg-4">
+        <div class="cv-card p-4 h-100">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <h2 class="h5 fw-bold mb-0">Latest Careers</h2>
+            <a href="/curevitahelp/careers" class="small">View all</a>
+          </div>
+          {% for o in careers %}
+            <div class="border-bottom py-2">
+              <a href="/curevitahelp/opportunities/{{ o.slug }}" class="fw-semibold d-block">{{ o.title }}</a>
+              <div class="small text-muted">{{ o.organization }}{% if o.location %} &middot; {{ o.location }}{% endif %}</div>
+            </div>
+          {% else %}
+            <p class="small text-body-secondary mb-0">No active career openings right now.</p>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div class="col-12 col-lg-4">
+        <div class="cv-card p-4 h-100">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <h2 class="h5 fw-bold mb-0">Research &amp; PhD</h2>
+            <a href="/curevitahelp/research" class="small">View all</a>
+          </div>
+          {% for o in research %}
+            <div class="border-bottom py-2">
+              <a href="/curevitahelp/opportunities/{{ o.slug }}" class="fw-semibold d-block">{{ o.title }}</a>
+              <div class="small text-muted">{{ o.organization }}{% if o.closing_date %} &middot; closes {{ o.closing_date }}{% endif %}</div>
+            </div>
+          {% else %}
+            <p class="small text-body-secondary mb-0">No active research fellowships right now.</p>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div class="col-12 col-lg-4">
+        <div class="cv-card p-4 h-100">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <h2 class="h5 fw-bold mb-0">Internships</h2>
+            <a href="/curevitahelp/internships" class="small">View all</a>
+          </div>
+          {% for o in internships %}
+            <div class="border-bottom py-2">
+              <a href="/curevitahelp/opportunities/{{ o.slug }}" class="fw-semibold d-block">{{ o.title }}</a>
+              <div class="small text-muted">{{ o.organization }}{% if o.location %} &middot; {{ o.location }}{% endif %}</div>
+            </div>
+          {% else %}
+            <p class="small text-body-secondary mb-0">No active internship openings right now.</p>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+
+    <div class="cv-card p-4 mt-4 d-flex flex-wrap justify-content-between align-items-center gap-3">
+      <div>
+        <h2 class="h5 fw-bold mb-1">Institutional Directory &amp; Advertising</h2>
+        <p class="small text-body-secondary mb-0">Browse approved universities, hospitals, and labs — or submit your institution and promote opportunities.</p>
+      </div>
+      <div class="d-flex flex-wrap gap-2">
+        <a href="/curevitahelp/institutions" class="btn btn-sm btn-cv-outline">Browse Directory</a>
+        <a href="/curevitahelp/institutions/submit" class="btn btn-sm btn-cv-primary">Submit Institution</a>
+        <a href="/curevitahelp/plans" class="btn btn-sm btn-outline-secondary">Promotional Plans</a>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

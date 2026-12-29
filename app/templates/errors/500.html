@@ -1,0 +1,19 @@
+{% extends "public/base_public.html" %}
+
+{% block title %}500 – Server Error | {{ app_name or 'Curevita Research' }}{% endblock %}
+
+{% block content %}
+<section class="cv-section">
+  <div class="container-xl">
+    <div class="cv-card mx-auto text-center p-4 p-md-5" style="max-width: 540px;">
+      <p class="display-3 fw-bold text-danger mb-1">500</p>
+      <h1 class="h3 fw-bold mb-2">{{ title or "Something Went Wrong" }}</h1>
+      <p class="text-body-secondary mb-4">{{ message or "An unexpected server error occurred. Please try again later." }}</p>
+      <a href="/" class="btn btn-cv-primary">Back to Home</a>
+      {% if request_id %}
+        <p class="small text-muted mt-3 mb-0">Request ID: {{ request_id }}</p>
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% endblock %}

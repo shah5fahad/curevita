@@ -1,0 +1,360 @@
+{% extends "public/base_public.html" %}
+{% import "components/_forms.html" as forms %}
+
+{% block content %}
+{% set hero = banners[0] if banners else None %}
+<!-- Hero Banner -->
+<section class="cv-hero text-white" style="background-image: url('/static/images/hero-campus.jpg');">
+  <div class="container-xl cv-hero-inner">
+    <div class="row align-items-center">
+      <div class="col-12 col-lg-7">
+        <h1 class="cv-hero-title mb-3">
+          {{ hero.title if hero else "Welcome to Curevita Research" }}
+        </h1>
+        <p class="cv-hero-tagline mb-3">
+          Learn<span class="cv-dot">&bull;</span>Research<span class="cv-dot">&bull;</span>Innovate
+        </p>
+        <p class="cv-hero-subtitle mb-4">
+          {{ hero.subtitle if hero and hero.subtitle else "Integrated laboratory solutions, internships, academic writing, book publishing, international conferences, awards, and startup incubation." }}
+        </p>
+        <div class="d-flex flex-wrap align-items-center gap-3">
+          <a href="{{ hero.cta_url if hero and hero.cta_url else '/apply' }}" class="btn btn-cv-gold btn-cv-pill px-4 py-2">
+            {{ hero.cta_label if hero and hero.cta_label else "Explore Our Programs" }} <i class="bi bi-arrow-right ms-1"></i>
+          </a>
+          <a href="/about" class="btn cv-hero-outline-btn px-4 py-2">
+            About {{ app_name or 'Curevita Research' }}
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sweeping bottom wave accent matching theme -->
+  <svg class="cv-hero-wave" viewBox="0 0 1440 72" fill="none" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M0 24C210 66 430 70 720 40C1010 10 1230 14 1440 42V72H0V24Z" fill="#f3f7fc" fill-opacity="0.38"/>
+    <path d="M0 44C260 72 520 68 820 38C1080 12 1280 22 1440 52V72H0V44Z" fill="#f3f7fc"/>
+  </svg>
+</section>
+
+<!-- Floating Overlapping Stats Strip -->
+{% if achievements %}
+  {% set stat_icons = ['bi-journal-bookmark-fill', 'bi-lightbulb-fill', 'bi-trophy-fill', 'bi-globe2'] %}
+  <section class="cv-stats-wrap">
+    <div class="container-xl">
+      <div class="cv-stats-card">
+        <div class="row g-2 g-lg-0">
+          {% for ach in achievements[:4] %}
+            <div class="col-6 col-lg-3 cv-stat-item">
+              <i class="bi {{ stat_icons[loop.index0 % 4] }} cv-stat-icon" aria-hidden="true"></i>
+              <div>
+                <div class="cv-stat-value">{{ ach.metric_value }}</div>
+                <div class="cv-stat-label">{{ ach.title }}</div>
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </section>
+{% endif %}
+
+<!-- Core Offerings -->
+<section class="cv-section">
+  <div class="container-xl">
+    <div class="text-center mb-4 pb-1">
+      <h2 class="h2 cv-section-title cv-heading-accent mb-2">Core Offerings</h2>
+      <p class="cv-section-sub mb-0">Explore our research, education, publishing, and collaboration programs.</p>
+    </div>
+    <div class="row g-3 g-md-4">
+      <div class="col-12 col-sm-6 col-lg-3">
+        <div class="cv-offering-card">
+          <div class="cv-offering-icon cv-offering-icon--blue" aria-hidden="true">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M9 3h6" />
+              <path d="M10 3v5.2L5.3 16.5A3 3 0 0 0 7.9 21h8.2a3 3 0 0 0 2.6-4.5L14 8.2V3" />
+              <path d="M7.5 15h9" />
+            </svg>
+          </div>
+          <h3 class="cv-offering-title">R&amp;D &amp; Laboratory</h3>
+          <p class="cv-offering-desc">Bioanalytical testing, small molecule analysis, drug discovery, and quotations.</p>
+          <a href="/laboratory" class="cv-offering-link">Explore Labs <i class="bi bi-arrow-right"></i></a>
+        </div>
+      </div>
+      <div class="col-12 col-sm-6 col-lg-3">
+        <div class="cv-offering-card">
+          <div class="cv-offering-icon cv-offering-icon--purple" aria-hidden="true">
+            <i class="bi bi-mortarboard"></i>
+          </div>
+          <h3 class="cv-offering-title">Internships &amp; Training</h3>
+          <p class="cv-offering-desc">Hands-on internships, FDPs, academic assessments, and verifiable certificates.</p>
+          <a href="/programs" class="cv-offering-link">View Programs <i class="bi bi-arrow-right"></i></a>
+        </div>
+      </div>
+      <div class="col-12 col-sm-6 col-lg-3">
+        <div class="cv-offering-card">
+          <div class="cv-offering-icon cv-offering-icon--mint" aria-hidden="true">
+            <i class="bi bi-journal-richtext"></i>
+          </div>
+          <h3 class="cv-offering-title">Writing &amp; Publishing</h3>
+          <p class="cv-offering-desc">Academic writing, editing, literature reviews, and ISBN/DOI book publishing.</p>
+          <a href="/publishing" class="cv-offering-link">Learn More <i class="bi bi-arrow-right"></i></a>
+        </div>
+      </div>
+      <div class="col-12 col-sm-6 col-lg-3">
+        <div class="cv-offering-card">
+          <div class="cv-offering-icon cv-offering-icon--amber" aria-hidden="true">
+            <i class="bi bi-globe-americas"></i>
+          </div>
+          <h3 class="cv-offering-title">Conferences &amp; Awards</h3>
+          <p class="cv-offering-desc">National and international conferences, workshops, webinars, and honorary awards.</p>
+          <a href="/events" class="cv-offering-link">Explore Events <i class="bi bi-arrow-right"></i></a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Featured Journals (External Links Only) -->
+<section class="cv-section pt-2">
+  <div class="container-xl">
+    <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-end gap-2 mb-4">
+      <div>
+        <h2 class="h3 cv-section-title mb-1">Featured Journals</h2>
+        <p class="cv-section-sub mb-0">
+          Hosted externally on <strong>curevitajournals.com</strong> &mdash; links open in a new tab.
+        </p>
+      </div>
+      <a href="/journals" class="cv-view-all-btn align-self-start align-self-sm-auto">
+        View All Journals <i class="bi bi-arrow-right"></i>
+      </a>
+    </div>
+    <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-3">
+      {% for journal in featured_journals %}
+        <div class="col">
+          <a href="{{ journal.links.home }}" target="_blank" rel="noopener noreferrer" class="cv-journal-card">
+            <div class="cv-journal-cover cv-journal-cover--{{ loop.index0 % 5 }}">
+              <span class="cv-journal-label">Journal</span>
+              <span class="cv-journal-code">{{ journal.code }}</span>
+            </div>
+            <div class="flex-grow-1 min-w-0">
+              <div class="cv-journal-title">{{ journal.name }}</div>
+              <div class="d-flex align-items-center justify-content-between gap-2">
+                <span class="cv-journal-meta">Open Access <i class="bi bi-box-arrow-up-right ms-1"></i></span>
+                <i class="bi bi-arrow-right cv-card-arrow"></i>
+              </div>
+            </div>
+          </a>
+        </div>
+      {% else %}
+        <div class="col-12">
+          <div class="cv-card p-4 text-center text-body-secondary">
+            Journal references will appear here shortly.
+          </div>
+        </div>
+      {% endfor %}
+      {% if featured_journals and (featured_journals | length) % 3 == 2 %}
+        <div class="col">
+          <a href="{{ journals_site_url or 'https://curevitajournals.com' }}" target="_blank" rel="noopener noreferrer" class="cv-journal-card">
+            <div class="cv-journal-cover cv-journal-cover--portal">
+              <span class="cv-journal-label">Portal</span>
+              <span class="cv-journal-code"><i class="bi bi-journals fs-4"></i></span>
+            </div>
+            <div class="flex-grow-1 min-w-0">
+              <div class="cv-journal-title">Curevita Journals Portal</div>
+              <div class="d-flex align-items-center justify-content-between gap-2">
+                <span class="cv-journal-meta">Submit &amp; Browse <i class="bi bi-box-arrow-up-right ms-1"></i></span>
+                <i class="bi bi-arrow-right cv-card-arrow"></i>
+              </div>
+            </div>
+          </a>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</section>
+
+<!-- Upcoming Events -->
+<section class="cv-section pt-2">
+  <div class="container-xl">
+    <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-end gap-2 mb-4">
+      <div>
+        <h2 class="h3 cv-section-title mb-1">Upcoming Events</h2>
+        <p class="cv-section-sub mb-0">Stay updated with our latest conferences, workshops, and webinars.</p>
+      </div>
+      <a href="/events" class="cv-view-all-btn align-self-start align-self-sm-auto">
+        View All Events <i class="bi bi-arrow-right"></i>
+      </a>
+    </div>
+    {% if upcoming_events %}
+      <div class="row g-3">
+        {% for event in upcoming_events[:4] %}
+          {% set date_parts = (event.start_date or 'TBA').split(' ') %}
+          <div class="col-12 col-md-6 col-lg-4">
+            <a href="{{ event.url or ('/events/' ~ event.slug) }}" class="cv-event-card">
+              <div class="cv-date-badge">
+                <span class="cv-date-day">{{ date_parts[0] }}</span>
+                {% if date_parts|length > 1 %}
+                  <span class="cv-date-month">{{ date_parts[1] }}</span>
+                {% endif %}
+              </div>
+              <div class="flex-grow-1 min-w-0">
+                <h3 class="h6 fw-bold text-cv-navy mb-1" style="line-height: 1.32;">{{ event.title }}</h3>
+                <div class="d-flex align-items-center justify-content-between gap-2">
+                  <span class="small text-body-secondary text-truncate">
+                    <i class="bi bi-geo-alt me-1"></i>{{ event.venue or event.mode_label or 'Online' }}
+                  </span>
+                  <i class="bi bi-arrow-right cv-card-arrow flex-shrink-0"></i>
+                </div>
+              </div>
+            </a>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="cv-card p-4 text-body-secondary small">
+        Upcoming conferences, workshops, webinars, and FDPs will be listed here soon.
+      </div>
+    {% endif %}
+  </div>
+</section>
+
+<!-- Latest News & Notifications -->
+{% set news_images = [
+  '/static/images/news-research-team.jpg',
+  '/static/images/news-lab-innovation.jpg',
+  '/static/images/news-academic-excellence.jpg'
+] %}
+<section class="cv-section pt-2">
+  <div class="container-xl">
+    <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-end gap-2 mb-4">
+      <div>
+        <h2 class="h3 cv-section-title mb-1">Latest News &amp; Notifications</h2>
+        <p class="cv-section-sub mb-0">Stay informed with the latest announcements and highlights.</p>
+      </div>
+      <a href="/news" class="cv-view-all-btn align-self-start align-self-sm-auto">
+        View All News <i class="bi bi-arrow-right"></i>
+      </a>
+    </div>
+    {% if latest_news %}
+      <div class="row g-3">
+        {% for item in latest_news[:3] %}
+          <div class="col-12 col-md-6 col-lg-4">
+            <a href="/news/{{ item.slug }}" class="cv-news-card">
+              <img
+                src="{{ news_images[loop.index0 % 3] }}"
+                alt="{{ item.title }}"
+                class="cv-news-thumb"
+                loading="lazy"
+              >
+              <div class="d-flex flex-column flex-grow-1 min-w-0">
+                <h3 class="h6 fw-bold text-cv-navy mb-1" style="line-height: 1.32;">{{ item.title }}</h3>
+                <div class="small text-muted mb-1">
+                  <i class="bi bi-calendar3 me-1"></i>{{ item.published_date }}
+                </div>
+                {% if item.summary %}
+                  <p class="cv-news-summary mb-1">{{ item.summary }}</p>
+                {% endif %}
+                <div class="mt-auto text-end">
+                  <i class="bi bi-arrow-right cv-card-arrow"></i>
+                </div>
+              </div>
+            </a>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="cv-card p-4 text-body-secondary small">No announcements published yet.</div>
+    {% endif %}
+  </div>
+</section>
+
+<!-- Latest Books & Testimonials (compact supporting row when present) -->
+{% if latest_books or featured_testimonials %}
+  <section class="cv-section pt-0">
+    <div class="container-xl">
+      <div class="row g-4">
+        {% if latest_books %}
+          <div class="col-12 {% if featured_testimonials %}col-lg-6{% endif %}">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+              <h2 class="h4 cv-section-title mb-0">Latest Books</h2>
+              <a href="/books" class="small fw-semibold">Browse Catalog <i class="bi bi-arrow-right"></i></a>
+            </div>
+            <div class="row g-3">
+              {% for book in latest_books[:2] %}
+                <div class="col-12 col-sm-6">
+                  <div class="cv-card cv-card-hover p-3 h-100 d-flex flex-column">
+                    <span class="badge align-self-start mb-2" style="background-color: var(--cv-primary-light); color: var(--cv-primary);">Published Book</span>
+                    <h3 class="h6 fw-bold text-cv-navy mb-1">{{ book.title }}</h3>
+                    {% if book.summary %}<p class="small text-body-secondary mb-3 flex-grow-1">{{ book.summary }}</p>{% endif %}
+                    <a href="/books/{{ book.slug }}" class="small fw-semibold mt-auto">View Details <i class="bi bi-arrow-right"></i></a>
+                  </div>
+                </div>
+              {% endfor %}
+            </div>
+          </div>
+        {% endif %}
+
+        {% if featured_testimonials %}
+          <div class="col-12 {% if latest_books %}col-lg-6{% endif %}">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+              <h2 class="h4 cv-section-title mb-0">Testimonials</h2>
+              <a href="/testimonials" class="small fw-semibold">Read All <i class="bi bi-arrow-right"></i></a>
+            </div>
+            <div class="row g-3">
+              {% for t in featured_testimonials[:2] %}
+                <div class="col-12 col-sm-6">
+                  <blockquote class="cv-card p-3 h-100 mb-0 d-flex flex-column">
+                    <i class="bi bi-quote fs-4 text-cv-primary opacity-50 mb-1" aria-hidden="true"></i>
+                    <p class="small fst-italic text-body-secondary mb-3 flex-grow-1">&ldquo;{{ t.quote }}&rdquo;</p>
+                    <footer class="small mt-auto border-top pt-2">
+                      <strong class="text-cv-navy">{{ t.name }}</strong>
+                      {% if t.designation %}<div class="text-muted" style="font-size: 0.78rem;">{{ t.designation }}</div>{% endif %}
+                    </footer>
+                  </blockquote>
+                </div>
+              {% endfor %}
+            </div>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </section>
+{% endif %}
+{% endblock %}
+
+{% block pre_footer %}
+<!-- Rounded Royal-Blue Newsletter Banner -->
+<section id="newsletter" class="cv-newsletter-section">
+  <div class="container-xl">
+    <div class="cv-newsletter-banner">
+      <div class="cv-newsletter-banner-bg" style="background-image: url('/static/images/hero-campus.jpg');" aria-hidden="true"></div>
+      <div class="cv-newsletter-content row align-items-center g-3">
+        <div class="col-12 col-lg-6">
+          <div class="d-flex align-items-center gap-3">
+            <div class="cv-newsletter-icon" aria-hidden="true">
+              <i class="bi bi-envelope-fill"></i>
+            </div>
+            <div>
+              <h2 class="h4 fw-bold text-white mb-1 cv-font-serif">Subscribe to Our Newsletter</h2>
+              <p class="small mb-0" style="color: rgba(235, 244, 255, 0.9);">
+                Get the latest updates, events, and research highlights delivered to your inbox.
+              </p>
+            </div>
+          </div>
+        </div>
+        <div class="col-12 col-lg-6">
+          <form method="post" action="/newsletter/subscribe" class="d-flex flex-column flex-sm-row gap-2" data-prevent-double-submit>
+            {{ forms.csrf_input(csrf_token) }}
+            <label for="newsletter-email" class="visually-hidden">Email address</label>
+            <input id="newsletter-email" name="email" type="email" class="form-control cv-newsletter-input" placeholder="Enter your email address" required>
+            <button type="submit" class="btn btn-cv-gold cv-newsletter-btn text-nowrap">Subscribe</button>
+          </form>
+          <div class="small mt-2 text-lg-end" style="color: rgba(235, 244, 255, 0.85);">
+            Already subscribed? <a href="/newsletter/unsubscribe" class="text-white text-decoration-underline">Manage or unsubscribe</a>.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

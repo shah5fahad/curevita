@@ -1,0 +1,85 @@
+{% extends "public/base_public.html" %}
+{% import "components/_forms.html" as forms %}
+
+{% block content %}
+<section class="cv-section">
+  <div class="container-xl">
+    <div class="row justify-content-center">
+      <div class="col-12 col-lg-8">
+        <div class="mb-4">
+          <span class="badge text-bg-light border mb-2">{{ program.type_label }}</span>
+          <h1 class="h2 fw-bold mb-1">Apply: {{ program.title }}</h1>
+          {% if program.fee_amount is not none %}
+            <p class="small text-body-secondary mb-0">
+              Informational fee: <strong>{{ program.fee_currency }} {{ program.fee_amount }}</strong>
+              &mdash; collected offline/externally after review (no online payment on this portal).
+            </p>
+          {% endif %}
+        </div>
+
+        {% if reference_no %}
+          <div class="alert alert-success border mb-4" role="status">
+            <h2 class="h6 fw-bold mb-1">Application Reference: <code>{{ reference_no }}</code></h2>
+            <p class="small mb-0">
+              {% if is_eligible %}
+                Preliminary eligibility check: <strong>Eligible</strong>.
+              {% else %}
+                Preliminary eligibility check: <strong>Requires manual review</strong>.
+              {% endif %}
+            </p>
+          </div>
+        {% endif %}
+
+        <div class="cv-card p-4 p-md-5">
+          <form method="post" action="/programs/{{ program.slug }}/apply" enctype="multipart/form-data" data-prevent-double-submit>
+            {{ forms.csrf_input(csrf_token) }}
+            <div class="d-none" aria-hidden="true">
+              <label for="prog-website">Leave blank</label>
+              <input id="prog-website" type="text" name="website" tabindex="-1" autocomplete="off">
+            </div>
+
+            {% if batch_options %}
+              {{ forms.select_field("batch_id", "Preferred Batch (optional)", batch_options, selected=form.batch_id or "") }}
+            {% endif %}
+
+            <div class="row g-3">
+              <div class="col-12 col-md-6">
+                {{ forms.text_input("full_name", "Full Name", value=form.full_name or "", required=True, maxlength="150") }}
+              </div>
+              <div class="col-12 col-md-6">
+                {{ forms.text_input("email", "Email Address", value=form.email or "", type="email", required=True) }}
+              </div>
+            </div>
+
+            <div class="row g-3">
+              <div class="col-12 col-md-6">
+                {{ forms.text_input("mobile", "Mobile Number", value=form.mobile or "", maxlength="30") }}
+              </div>
+              <div class="col-12 col-md-6">
+                {{ forms.text_input("organization", "College / Organization", value=form.organization or "", maxlength="200") }}
+              </div>
+            </div>
+
+            <div class="row g-3">
+              <div class="col-12 col-md-6">
+                {{ forms.select_field("qualification", "Highest / Current Qualification", qualifications, selected=form.qualification or "", required=True) }}
+              </div>
+              <div class="col-12 col-md-6">
+                {{ forms.text_input("discipline", "Academic Discipline", value=form.discipline or "", placeholder="e.g., Biotechnology, Pharmacy", maxlength="120") }}
+              </div>
+            </div>
+
+            {{ forms.textarea_field("statement", "Statement of Interest (optional)", value=form.statement or "", rows=4) }}
+            {{ forms.file_input("cv_file", "Upload CV / Resume (optional)", help_text="PDF, DOC, or DOCX preferred (max 20 MB).") }}
+
+            <div class="d-flex flex-wrap gap-2">
+              {{ forms.submit_button("Submit Application") }}
+              <a href="/programs/{{ program.slug }}" class="btn btn-outline-secondary">Back to Program</a>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

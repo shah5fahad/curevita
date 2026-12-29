@@ -1,0 +1,275 @@
+{% extends "admin/base_admin.html" %}
+{% import "components/_forms.html" as forms %}
+{% import "components/_status_badge.html" as badges %}
+{% import "components/_admin_crud.html" as crud %}
+
+{% block title %}Internships &amp; Programs – {{ app_name }}{% endblock %}
+
+{% block content %}
+{{ crud.crud_header(
+  "Internships & Programs (ADM08)",
+  "Manage programs, cohort batches, enrollments, results, and verifiable certificates (issue/revoke).",
+  create_url="/admin/internships?new=1",
+  create_label="New Program",
+  badge_text="Editor"
+) }}
+
+<form method="get" action="/admin/internships" class="cv-card p-3 mb-4">
+  <div class="row g-2 align-items-end">
+    <div class="col-12 col-md-5">
+      <label for="prog-q" class="form-label small fw-semibold mb-1">Search Programs</label>
+      <input id="prog-q" type="search" name="q" value="{{ filter_q }}" class="form-control form-control-sm" placeholder="Title, slug, or summary...">
+    </div>
+    <div class="col-6 col-md-3">
+      <label for="prog-type" class="form-label small fw-semibold mb-1">Type</label>
+      <select id="prog-type" name="program_type" class="form-select form-select-sm">
+        <option value="">All types</option>
+        {% for t in program_types %}
+          <option value="{{ t }}" {% if selected_type == t %}selected{% endif %}>{{ t | upper if t == 'fdp' else t | title }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-6 col-md-2">
+      <label for="prog-st" class="form-label small fw-semibold mb-1">Status</label>
+      <select id="prog-st" name="status" class="form-select form-select-sm">
+        <option value="">All</option>
+        {% for st in program_statuses %}
+          <option value="{{ st }}" {% if selected_status == st %}selected{% endif %}>{{ st | title }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-12 col-md-2 d-flex gap-2">
+      <button type="submit" class="btn btn-sm btn-cv-primary flex-grow-1">Filter</button>
+      <a href="/admin/internships" class="btn btn-sm btn-outline-secondary">Reset</a>
+    </div>
+  </div>
+</form>
+
+<div class="row g-4">
+  <!-- Program Selector -->
+  <div class="col-12 col-xl-4">
+    <div class="cv-card p-3">
+      <h2 class="h6 fw-bold mb-3">Programs ({{ programs | length }})</h2>
+      <div class="list-group">
+        {% for p in programs %}
+          <a href="/admin/internships?program_id={{ p.id }}" class="list-group-item list-group-item-action {% if selected_program and selected_program.id == p.id and not show_create_form %}active{% endif %}">
+            <div class="d-flex justify-content-between align-items-center gap-2">
+              <span class="fw-semibold text-truncate">{{ p.title }}</span>
+              <span class="badge text-bg-light text-dark flex-shrink-0">{{ p.program_type }}</span>
+            </div>
+            <div class="small opacity-75">{{ p.status | title }}{% if p.duration_text %} &middot; {{ p.duration_text }}{% endif %}</div>
+          </a>
+        {% else %}
+          <div class="small text-body-secondary text-center py-3">No programs match the filter.</div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Workspace -->
+  <div class="col-12 col-xl-8 d-grid gap-4">
+    {% if show_create_form or editing %}
+      <div class="cv-card p-4">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h2 class="h5 fw-bold mb-0">{{ "Edit Program: " ~ editing.title if editing else "Create New Program" }}</h2>
+          <a href="/admin/internships{% if editing %}?program_id={{ editing.id }}{% endif %}" class="btn btn-sm btn-outline-secondary">Cancel</a>
+        </div>
+        <form method="post" action="/admin/internships">
+          {{ forms.csrf_input(csrf_token) }}
+          <input type="hidden" name="program_id" value="{{ editing.id if editing else '' }}">
+          <div class="row g-2">
+            <div class="col-12 col-md-7">{{ forms.text_input("title", "Title", value=(editing.title if editing else ""), required=True) }}</div>
+            <div class="col-12 col-md-5">{{ forms.text_input("slug", "Slug", value=(editing.slug if editing else ""), placeholder="auto-generated") }}</div>
+          </div>
+          <div class="row g-2 mb-3">
+            <div class="col-4">
+              <label class="form-label small fw-semibold">Type</label>
+              <select name="program_type" class="form-select form-select-sm">
+                {% for t in program_types %}
+                  <option value="{{ t }}" {% if editing and editing.program_type == t %}selected{% endif %}>{{ t | upper if t == 'fdp' else t | title }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="col-4">
+              <label class="form-label small fw-semibold">Status</label>
+              <select name="status" class="form-select form-select-sm">
+                {% for st in program_statuses %}
+                  <option value="{{ st }}" {% if editing and editing.status == st %}selected{% elif not editing and st == 'open' %}selected{% endif %}>{{ st | title }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="col-4">{{ forms.text_input("duration_text", "Duration", value=(editing.duration_text if editing else ""), placeholder="6 Weeks") }}</div>
+          </div>
+          <div class="row g-2">
+            <div class="col-5 col-md-3">{{ forms.text_input("fee_amount", "Fee Amount (info)", type="number", value=(editing.fee_amount if editing and editing.fee_amount is not none else "")) }}</div>
+            <div class="col-3 col-md-2">{{ forms.text_input("fee_currency", "Currency", value=(editing.fee_currency if editing else "INR")) }}</div>
+            <div class="col-12 col-md-7">{{ forms.text_input("fee_note", "Fee Note", value=(editing.fee_note if editing else "")) }}</div>
+          </div>
+          {{ forms.textarea_field("summary", "Summary", value=(editing.summary if editing else ""), rows=2) }}
+          {{ forms.textarea_field("eligibility_text", "Eligibility Criteria", value=(editing.eligibility_text if editing else ""), rows=2) }}
+          {{ forms.textarea_field("description_html", "Description HTML (sanitized)", value=(editing.description_html if editing else ""), rows=4) }}
+          {{ forms.checkbox_field("is_featured", "Featured", checked=(editing.is_featured if editing else False)) }}
+          {{ forms.submit_button("Save Program") }}
+        </form>
+      </div>
+    {% endif %}
+
+    {% if selected_program and not show_create_form %}
+      <div class="cv-card p-3 p-md-4 d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <div>
+          <h2 class="h5 fw-bold mb-0">{{ selected_program.title }}</h2>
+          <div class="small text-body-secondary"><code>/programs/{{ selected_program.slug }}</code> &middot; {{ selected_program.program_type | title }} &middot; {{ selected_program.status | title }}</div>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+          <a href="/admin/internships?edit={{ selected_program.id }}" class="btn btn-sm btn-outline-primary">Edit</a>
+          <a href="/programs/{{ selected_program.slug }}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-secondary">Public Page</a>
+          <form method="post" action="/admin/internships/{{ selected_program.id }}/delete" class="d-inline" data-confirm="Delete this program?">
+            {{ forms.csrf_input(csrf_token) }}
+            <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+          </form>
+        </div>
+      </div>
+
+      <!-- Batches -->
+      <div class="cv-card p-4">
+        <h3 class="h6 fw-bold mb-3">Batches ({{ selected_program.batches | length }})</h3>
+        <div class="table-responsive mb-3">
+          <table class="table table-sm align-middle mb-0">
+            <thead>
+              <tr><th>Code</th><th>Title</th><th>Dates</th><th>Cap.</th><th>Status</th><th class="text-end">Action</th></tr>
+            </thead>
+            <tbody>
+              {% for b in selected_program.batches %}
+                <tr>
+                  <td><code>{{ b.code }}</code></td>
+                  <td class="small">{{ b.title }}</td>
+                  <td class="small text-muted">{{ b.start_date or 'TBA' }}{% if b.end_date %} &ndash; {{ b.end_date }}{% endif %}</td>
+                  <td class="small">{{ b.capacity }}</td>
+                  <td>
+                    <form method="post" action="/admin/internships/batches/{{ b.id }}/status" class="d-flex gap-1">
+                      {{ forms.csrf_input(csrf_token) }}
+                      <input type="hidden" name="program_id" value="{{ selected_program.id }}">
+                      <select name="status" class="form-select form-select-sm">
+                        {% for st in batch_statuses %}
+                          <option value="{{ st }}" {% if b.status == st %}selected{% endif %}>{{ st | title }}</option>
+                        {% endfor %}
+                      </select>
+                      <button type="submit" class="btn btn-sm btn-outline-primary py-0 px-2">Save</button>
+                    </form>
+                  </td>
+                  <td class="text-end">
+                    <form method="post" action="/admin/internships/batches/{{ b.id }}/delete" class="d-inline">
+                      {{ forms.csrf_input(csrf_token) }}
+                      <button type="submit" class="btn btn-sm btn-outline-danger py-0 px-2">&times;</button>
+                    </form>
+                  </td>
+                </tr>
+              {% else %}
+                {{ crud.empty_row(6, "No batches created yet.") }}
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        <form method="post" action="/admin/internships/{{ selected_program.id }}/batches" class="row g-2 align-items-end border-top pt-3">
+          {{ forms.csrf_input(csrf_token) }}
+          <div class="col-6 col-md-2"><input name="code" class="form-control form-control-sm" placeholder="CODE" required></div>
+          <div class="col-6 col-md-3"><input name="title" class="form-control form-control-sm" placeholder="Batch title" required></div>
+          <div class="col-6 col-md-2"><input name="start_date" type="date" class="form-control form-control-sm"></div>
+          <div class="col-6 col-md-2"><input name="end_date" type="date" class="form-control form-control-sm"></div>
+          <div class="col-4 col-md-1"><input name="capacity" type="number" value="50" class="form-control form-control-sm"></div>
+          <div class="col-8 col-md-2 d-grid"><button type="submit" class="btn btn-sm btn-outline-primary">Add Batch</button></div>
+        </form>
+      </div>
+
+      <!-- Enrollments / Results -->
+      <div class="cv-card p-4">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h3 class="h6 fw-bold mb-0">Enrollments &amp; Results ({{ applications | length }})</h3>
+          <a href="/admin/internships/{{ selected_program.id }}/applications/export" class="btn btn-sm btn-outline-secondary">
+            <i class="bi bi-download me-1"></i>CSV
+          </a>
+        </div>
+        <div class="table-responsive">
+          <table class="table table-sm align-middle mb-0">
+            <thead>
+              <tr><th>Applicant</th><th>Batch / Status</th><th class="text-end">Certificate</th></tr>
+            </thead>
+            <tbody>
+              {% for a in applications %}
+                <tr>
+                  <td>
+                    <div class="fw-semibold">{{ a.full_name }}</div>
+                    <div class="small text-muted"><code>{{ a.reference_no }}</code> &middot; {{ a.email }}</div>
+                  </td>
+                  <td>
+                    <form method="post" action="/admin/internships/applications/{{ a.id }}/status" class="d-flex flex-wrap gap-1 align-items-center">
+                      {{ forms.csrf_input(csrf_token) }}
+                      <input type="hidden" name="program_id" value="{{ selected_program.id }}">
+                      <select name="batch_id" class="form-select form-select-sm" style="width: auto;">
+                        <option value="">No batch</option>
+                        {% for b in selected_program.batches %}
+                          <option value="{{ b.id }}" {% if a.batch_id == b.id %}selected{% endif %}>{{ b.code }}</option>
+                        {% endfor %}
+                      </select>
+                      <select name="status" class="form-select form-select-sm" style="width: auto;">
+                        {% for st in application_statuses %}
+                          <option value="{{ st }}" {% if a.status == st %}selected{% endif %}>{{ st | replace('_', ' ') | title }}</option>
+                        {% endfor %}
+                      </select>
+                      <button type="submit" class="btn btn-sm btn-outline-primary">Save</button>
+                    </form>
+                  </td>
+                  <td class="text-end">
+                    <form method="post" action="/admin/internships/applications/{{ a.id }}/certificate" class="m-0">
+                      {{ forms.csrf_input(csrf_token) }}
+                      <input type="hidden" name="program_id" value="{{ selected_program.id }}">
+                      <button type="submit" class="btn btn-sm btn-outline-success">Issue Cert</button>
+                    </form>
+                  </td>
+                </tr>
+              {% else %}
+                {{ crud.empty_row(3, "No enrollments submitted yet.") }}
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Issued Certificates -->
+      <div class="cv-card p-4">
+        <h3 class="h6 fw-bold mb-3">Issued Certificates ({{ certificates | length }})</h3>
+        <div class="table-responsive">
+          <table class="table table-sm align-middle mb-0">
+            <thead>
+              <tr><th>Cert No</th><th>Holder</th><th>Status</th><th>Revoke</th></tr>
+            </thead>
+            <tbody>
+              {% for c in certificates %}
+                <tr>
+                  <td><a href="/certificates/verify/{{ c.certificate_no }}" target="_blank" rel="noopener noreferrer"><code>{{ c.certificate_no }}</code></a></td>
+                  <td class="small">{{ c.holder_name }}</td>
+                  <td>{{ badges.status_badge(c.status) }}</td>
+                  <td>
+                    {% if c.status == 'valid' %}
+                      <form method="post" action="/admin/internships/certificates/{{ c.id }}/revoke" class="d-flex gap-1">
+                        {{ forms.csrf_input(csrf_token) }}
+                        <input type="hidden" name="program_id" value="{{ selected_program.id }}">
+                        <input name="reason" class="form-control form-control-sm" placeholder="Reason" required>
+                        <button type="submit" class="btn btn-sm btn-outline-danger">Revoke</button>
+                      </form>
+                    {% else %}
+                      <span class="small text-muted">{{ c.revoked_reason }}</span>
+                    {% endif %}
+                  </td>
+                </tr>
+              {% else %}
+                {{ crud.empty_row(4, "No certificates issued for this program yet.") }}
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

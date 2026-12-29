@@ -1,0 +1,43 @@
+{% extends "public/base_public.html" %}
+{% block title %}{{ stage.title }} – Incubator – {{ app_name }}{% endblock %}
+
+{% block content %}
+<section class="cv-section">
+  <div class="container-xl">
+    <a href="/incubator" class="small text-decoration-none"><i class="bi bi-arrow-left me-1"></i>Back to Incubator</a>
+    <div class="d-flex flex-wrap gap-2 mt-3 mb-4">
+      {% for st in all_stages %}
+        <a href="/incubator/{{ st.key | replace('_', '-') }}" class="btn btn-sm {% if st.key == stage.key %}btn-cv-primary{% else %}btn-outline-secondary{% endif %}">
+          {{ st.track }}
+        </a>
+      {% endfor %}
+    </div>
+
+    <div class="cv-card p-4 p-lg-5">
+      <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+        <div>
+          <span class="badge text-bg-primary mb-2">{{ stage.track }}</span>
+          <h1 class="h2 fw-bold mb-1">{{ stage.title }}</h1>
+        </div>
+        <span class="badge text-bg-light text-dark border fs-6">Duration: {{ stage.duration }}</span>
+      </div>
+      <p class="lead text-body-secondary mb-4">{{ stage.summary }}</p>
+
+      <h2 class="h5 fw-bold mb-2">Program Support &amp; Offerings</h2>
+      <ul class="mb-4">
+        {% for item in stage.offerings %}
+          <li class="mb-1">{{ item }}</li>
+        {% endfor %}
+      </ul>
+
+      <h2 class="h5 fw-bold mb-2">Eligibility</h2>
+      <p class="text-body-secondary mb-4">{{ stage.eligibility }}</p>
+
+      <div class="d-flex flex-wrap gap-2">
+        <a href="/incubator/apply" class="btn btn-cv-primary">Apply for {{ stage.track }}</a>
+        <a href="/incubator/mentorship" class="btn btn-outline-secondary">Explore Mentorship</a>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

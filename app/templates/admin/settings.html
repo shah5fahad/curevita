@@ -1,0 +1,216 @@
+{% extends "admin/base_admin.html" %}
+{% import "components/_forms.html" as forms %}
+
+{% block title %}Website Settings – {{ app_name }}{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+  <div>
+    <div class="d-flex align-items-center gap-2 mb-1">
+      <h1 class="h3 fw-bold mb-0">Website Settings (ADM26)</h1>
+      <span class="badge text-bg-danger">super_admin</span>
+    </div>
+    <p class="small text-body-secondary mb-0">
+      Configure site identity, contact info, offline fee instructions, and outbound <code>curevitajournals.com</code> links directly in SQLite. Changes apply immediately.
+    </p>
+  </div>
+  <a href="/admin/journals" class="btn btn-sm btn-outline-secondary">
+    <i class="bi bi-link-45deg me-1"></i>Full Journal Links Editor (ADM11)
+  </a>
+</div>
+
+<!-- Core Website Settings -->
+<div class="cv-card p-4 mb-4">
+  <h2 class="h5 fw-bold mb-1">Core Configuration</h2>
+  <p class="small text-body-secondary mb-3">
+    Core keys cannot be deleted. <code>journals_site_url</code> and <code>erp_login_url</code> must use <code>https://</code> (or stay blank where optional).
+  </p>
+
+  <form method="post" action="/admin/settings/bulk">
+    {{ forms.csrf_input(csrf_token) }}
+    <div class="row g-3">
+      {% for s in core_settings %}
+        <div class="col-12 {% if s.key not in ('offline_payment_instructions', 'social_links') %}col-md-6{% endif %}">
+          <div class="border rounded p-3 h-100 bg-light-subtle">
+            <div class="d-flex justify-content-between align-items-center gap-2 mb-1">
+              <label for="setting-{{ s.key }}" class="form-label small fw-bold mb-0">
+                <code>{{ s.key }}</code>
+              </label>
+              <div class="d-flex align-items-center gap-2">
+                <span class="badge text-bg-light text-dark border small">{{ s.value_type }}</span>
+                <div class="form-check form-check-inline mb-0">
+                  <input
+                    class="form-check-input"
+                    type="checkbox"
+                    id="public-{{ s.key }}"
+                    name="public__{{ s.key }}"
+                    value="1"
+                    {% if s.is_public %}checked{% endif %}
+                  >
+                  <label class="form-check-label small" for="public-{{ s.key }}">Public</label>
+                </div>
+              </div>
+            </div>
+            {% if s.description %}
+              <div class="small text-body-secondary mb-2">{{ s.description }}</div>
+            {% endif %}
+            {% if s.key in ('offline_payment_instructions', 'social_links') or s.value_type == 'json' %}
+              <textarea
+                id="setting-{{ s.key }}"
+                name="setting__{{ s.key }}"
+                class="form-control form-control-sm font-monospace"
+                rows="3"
+              >{{ s.value }}</textarea>
+            {% else %}
+              <input
+                id="setting-{{ s.key }}"
+                type="text"
+                name="setting__{{ s.key }}"
+                value="{{ s.value }}"
+                class="form-control form-control-sm"
+              >
+            {% endif %}
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+    <div class="mt-3">
+      <button type="submit" class="btn btn-sm btn-cv-primary">
+        <i class="bi bi-check2-circle me-1"></i>Save Core Settings
+      </button>
+    </div>
+  </form>
+</div>
+
+<!-- External Journal Reference Links -->
+<div class="cv-card p-4 mb-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <div>
+      <h2 class="h5 fw-bold mb-0">External Journal Links (curevitajournals.com)</h2>
+      <p class="small text-body-secondary mb-0">
+        Quick-edit primary and submission HTTPS URLs for each journal. All outbound links open in a new tab with <code>rel="noopener noreferrer"</code>.
+      </p>
+    </div>
+  </div>
+
+  <div class="table-responsive">
+    <table class="table table-sm align-middle mb-0">
+      <thead>
+        <tr>
+          <th style="min-width: 110px;">Journal</th>
+          <th style="min-width: 220px;">Home URL (https://)</th>
+          <th style="min-width: 220px;">Submission URL (https://)</th>
+          <th>Flags</th>
+          <th class="text-end">Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for j in journals %}
+          <tr>
+            <td>
+              <div class="fw-bold">{{ j.code }}</div>
+              <div class="small text-muted text-truncate" style="max-width: 150px;" title="{{ j.name }}">{{ j.name }}</div>
+            </td>
+            <td colspan="4">
+              <form method="post" action="/admin/settings/journals/{{ j.id }}" class="row g-2 align-items-center m-0">
+                {{ forms.csrf_input(csrf_token) }}
+                <div class="col-12 col-lg-4">
+                  <input type="url" name="home_url" value="{{ j.home_url }}" class="form-control form-control-sm" required placeholder="https://curevitajournals.com/...">
+                </div>
+                <div class="col-12 col-lg-4">
+                  <input type="url" name="submission_url" value="{{ j.submission_url }}" class="form-control form-control-sm" placeholder="https://curevitajournals.com/login">
+                </div>
+                <div class="col-6 col-lg-2 d-flex gap-2 small">
+                  <label class="form-check-label text-nowrap">
+                    <input type="checkbox" name="is_active" value="1" class="form-check-input me-1" {% if j.is_active %}checked{% endif %}>Active
+                  </label>
+                  <label class="form-check-label text-nowrap">
+                    <input type="checkbox" name="is_featured" value="1" class="form-check-input me-1" {% if j.is_featured %}checked{% endif %}>Feat.
+                  </label>
+                </div>
+                <div class="col-6 col-lg-2 text-end text-nowrap">
+                  <button type="submit" class="btn btn-sm btn-outline-primary">Save</button>
+                  <a href="/admin/journals?edit={{ j.id }}" class="btn btn-sm btn-outline-secondary" title="Edit all URLs">All</a>
+                </div>
+              </form>
+            </td>
+          </tr>
+        {% else %}
+          <tr><td colspan="5" class="text-body-secondary text-center py-3">No journal references seeded.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Custom Settings -->
+<div class="row g-4">
+  <div class="col-12 col-lg-5">
+    <div class="cv-card p-4 h-100">
+      <h2 class="h6 fw-bold mb-3">Add or Update Custom Setting</h2>
+      <form method="post" action="/admin/settings/custom">
+        {{ forms.csrf_input(csrf_token) }}
+        {{ forms.text_input("key", "Setting Key", required=True, placeholder="e.g., maintenance_banner_enabled") }}
+        <div class="mb-3">
+          <label for="custom-value-type" class="form-label small fw-semibold">Value Type</label>
+          <select id="custom-value-type" name="value_type" class="form-select form-select-sm">
+            {% for vt in value_types %}
+              <option value="{{ vt }}">{{ vt }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        {{ forms.textarea_field("value", "Value", rows=3, placeholder="Enter value (JSON must be valid)") }}
+        {{ forms.text_input("description", "Description", placeholder="Short internal description") }}
+        {{ forms.checkbox_field("is_public", "Expose to public templates", checked=False) }}
+        {{ forms.submit_button("Save Custom Setting") }}
+      </form>
+    </div>
+  </div>
+
+  <div class="col-12 col-lg-7">
+    <div class="cv-card p-4 h-100">
+      <h2 class="h6 fw-bold mb-3">Custom Settings ({{ custom_settings | length }})</h2>
+      <div class="table-responsive">
+        <table class="table table-sm align-middle mb-0">
+          <thead>
+            <tr>
+              <th>Key</th>
+              <th>Type</th>
+              <th>Value</th>
+              <th>Visibility</th>
+              <th class="text-end">Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for s in custom_settings %}
+              <tr>
+                <td>
+                  <code>{{ s.key }}</code>
+                  {% if s.description %}<div class="small text-muted">{{ s.description }}</div>{% endif %}
+                </td>
+                <td><span class="badge text-bg-light text-dark border">{{ s.value_type }}</span></td>
+                <td class="small text-break" style="max-width: 220px;">{{ s.value | truncate(80) }}</td>
+                <td>
+                  {% if s.is_public %}
+                    <span class="badge text-bg-success-subtle text-success">Public</span>
+                  {% else %}
+                    <span class="badge text-bg-secondary-subtle text-secondary">Internal</span>
+                  {% endif %}
+                </td>
+                <td class="text-end">
+                  <form method="post" action="/admin/settings/custom/{{ s.key }}/delete" class="d-inline" data-confirm="Delete custom setting '{{ s.key }}'?">
+                    {{ forms.csrf_input(csrf_token) }}
+                    <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                  </form>
+                </td>
+              </tr>
+            {% else %}
+              <tr><td colspan="5" class="text-body-secondary text-center py-4">No custom settings defined yet.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

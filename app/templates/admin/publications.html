@@ -1,0 +1,157 @@
+{% extends "admin/base_admin.html" %}
+{% import "components/_forms.html" as forms %}
+{% import "components/_status_badge.html" as badges %}
+{% import "components/_admin_crud.html" as crud %}
+
+{% block title %}Publications Management – {{ app_name }}{% endblock %}
+
+{% block content %}
+{{ crud.crud_header(
+  "Publications & Packages (ADM10)",
+  "Manage writing/publishing enquiries, book registrations, and informational pricing packages.",
+  export_url="/admin/publications/enquiries/export",
+  badge_text="Editor"
+) }}
+
+{{ crud.crud_filter_bar(
+  "/admin/publications",
+  q=filter_q,
+  placeholder="Search ref no, title, or email...",
+  filters=[
+    {
+      "name": "status",
+      "label": "Enquiry Status",
+      "value": selected_status,
+      "all_label": "All",
+      "options": [
+        {"value": "new", "label": "New"},
+        {"value": "in_progress", "label": "In Progress"},
+        {"value": "quoted", "label": "Quoted"},
+        {"value": "resolved", "label": "Resolved"},
+        {"value": "closed", "label": "Closed"},
+      ],
+    },
+  ],
+  shown=(enquiries | length),
+  total=(enquiries | length)
+) }}
+
+<!-- Enquiries & Book Registrations -->
+<div class="row g-4 mb-5">
+  <div class="col-12 col-xl-6">
+    <div class="cv-card p-4 h-100">
+      <h2 class="h5 fw-bold mb-3">Publishing Enquiries ({{ enquiries | length }})</h2>
+      <div class="table-responsive">
+        <table class="table table-sm align-middle mb-0">
+          <thead><tr><th>Ref / Email</th><th>Status</th><th>Update</th></tr></thead>
+          <tbody>
+            {% for e in enquiries %}
+              <tr>
+                <td>
+                  <div class="fw-semibold"><code>{{ e.reference_no }}</code></div>
+                  <div class="small text-muted">{{ e.contact_email }}</div>
+                </td>
+                <td>{{ badges.status_badge(e.status) }}</td>
+                <td>
+                  {{ crud.status_change_form("/admin/publications/enquiries/" ~ e.id ~ "/status", csrf_token, e.status, enquiry_statuses) }}
+                </td>
+              </tr>
+            {% else %}
+              {{ crud.empty_row(3, "No publishing enquiries found.") }}
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-12 col-xl-6">
+    <div class="cv-card p-4 h-100">
+      <h2 class="h5 fw-bold mb-3">Book Registrations ({{ book_registrations | length }})</h2>
+      <div class="table-responsive">
+        <table class="table table-sm align-middle mb-0">
+          <thead><tr><th>Title / Ref</th><th>Format</th><th>Update</th></tr></thead>
+          <tbody>
+            {% for r in book_registrations %}
+              <tr>
+                <td>
+                  <div class="fw-semibold">{{ r.working_title }}</div>
+                  <div class="small text-muted"><code>{{ r.reference_no }}</code> &middot; {{ r.contact_email }}</div>
+                </td>
+                <td class="small">{{ r.format | title }}</td>
+                <td>
+                  {{ crud.status_change_form("/admin/publications/book-registrations/" ~ r.id ~ "/status", csrf_token, r.status, book_reg_statuses) }}
+                </td>
+              </tr>
+            {% else %}
+              {{ crud.empty_row(3, "No book registrations submitted yet.") }}
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Informational Packages CRUD -->
+<h2 class="h4 fw-bold mb-3">Publishing Packages (Informational Pricing)</h2>
+<div class="row g-4">
+  <div class="col-12 col-lg-5">
+    <div class="cv-card p-4">
+      <h3 class="h6 fw-bold mb-3">{{ "Edit Package" if editing_package else "Add Package" }}</h3>
+      <form method="post" action="/admin/publications/packages">
+        {{ forms.csrf_input(csrf_token) }}
+        <input type="hidden" name="package_id" value="{{ editing_package.id if editing_package else '' }}">
+        {{ forms.text_input("name", "Package Name", value=(editing_package.name if editing_package else ""), required=True) }}
+        {{ forms.text_input("slug", "Slug", value=(editing_package.slug if editing_package else ""), placeholder="auto-generated") }}
+        {{ forms.text_input("tagline", "Tagline", value=(editing_package.tagline if editing_package else "")) }}
+        <div class="row g-2">
+          <div class="col-7">{{ forms.text_input("price_amount", "Price (info)", type="number", value=(editing_package.price_amount if editing_package and editing_package.price_amount is not none else "")) }}</div>
+          <div class="col-5">{{ forms.text_input("currency", "Currency", value=(editing_package.currency if editing_package else "INR")) }}</div>
+        </div>
+        {{ forms.textarea_field("features", "Features (one per line)", value=((editing_package.features_json | join('\n')) if editing_package and editing_package.features_json else ""), rows=4) }}
+        {{ forms.text_input("sort_order", "Sort Order", type="number", value=(editing_package.sort_order if editing_package else 0)) }}
+        <div class="d-flex gap-4 mb-3">
+          {{ forms.checkbox_field("is_featured", "Featured", checked=(editing_package.is_featured if editing_package else False)) }}
+          {{ forms.checkbox_field("is_active", "Active", checked=(editing_package.is_active if editing_package else True)) }}
+        </div>
+        <div class="d-flex gap-2">
+          {{ forms.submit_button("Save Package") }}
+          {% if editing_package %}<a href="/admin/publications" class="btn btn-outline-secondary">Cancel</a>{% endif %}
+        </div>
+      </form>
+    </div>
+  </div>
+  <div class="col-12 col-lg-7">
+    <div class="cv-card p-4">
+      <h3 class="h6 fw-bold mb-3">All Packages ({{ packages | length }})</h3>
+      <div class="table-responsive">
+        <table class="table table-sm align-middle mb-0">
+          <thead><tr><th>Name</th><th>Price</th><th>Status</th><th class="text-end">Actions</th></tr></thead>
+          <tbody>
+            {% for p in packages %}
+              <tr>
+                <td>
+                  <div class="fw-semibold">{{ p.name }} {% if p.is_featured %}<span class="badge text-bg-warning">Featured</span>{% endif %}</div>
+                  <div class="small text-muted"><code>{{ p.slug }}</code> &middot; {{ p.features_json | length }} features</div>
+                </td>
+                <td class="small">{{ (p.currency ~ " " ~ "{:,.2f}".format(p.price_amount)) if p.price_amount is not none else "Custom" }}</td>
+                <td><span class="badge {% if p.is_active %}text-bg-success{% else %}text-bg-secondary{% endif %}">{{ "Active" if p.is_active else "Hidden" }}</span></td>
+                <td class="text-end text-nowrap">
+                  <a href="/admin/publications?edit_package={{ p.id }}" class="btn btn-sm btn-outline-primary">Edit</a>
+                  <form method="post" action="/admin/publications/packages/{{ p.id }}/delete" class="d-inline" data-confirm="Delete '{{ p.name }}'?">
+                    {{ forms.csrf_input(csrf_token) }}
+                    <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                  </form>
+                </td>
+              </tr>
+            {% else %}
+              {{ crud.empty_row(4, "No publication packages configured yet.") }}
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,74 @@
+{% extends "user/base_user.html" %}
+{% import "components/_forms.html" as forms %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+  <div>
+    <h1 class="h3 fw-bold mb-1">Notifications</h1>
+    <p class="small text-body-secondary mb-0">{{ unread_count }} unread alert{% if unread_count != 1 %}s{% endif %}.</p>
+  </div>
+  <div class="d-flex gap-2">
+    <div class="btn-group btn-group-sm" role="group">
+      <a href="/dashboard/notifications" class="btn {% if not unread_only %}btn-dark{% else %}btn-outline-secondary{% endif %}">All</a>
+      <a href="/dashboard/notifications?unread=1" class="btn {% if unread_only %}btn-dark{% else %}btn-outline-secondary{% endif %}">Unread</a>
+    </div>
+    {% if unread_count > 0 %}
+      <form method="post" action="/dashboard/notifications/read-all" class="m-0">
+        {{ forms.csrf_input(csrf_token) }}
+        <button type="submit" class="btn btn-sm btn-outline-primary">Mark All Read</button>
+      </form>
+    {% endif %}
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-12 col-xl-8">
+    <div class="cv-card p-4">
+      <h2 class="h5 fw-bold mb-3">In-App Alerts</h2>
+      {% if notifications %}
+        <div class="list-group list-group-flush">
+          {% for n in notifications %}
+            <div class="list-group-item px-0 d-flex flex-wrap justify-content-between align-items-start gap-2 {% if not n.is_read %}bg-light rounded px-2 mb-2{% endif %}">
+              <div>
+                <div class="{% if not n.is_read %}fw-bold{% else %}fw-semibold{% endif %} small">
+                  {% if not n.is_read %}<span class="badge text-bg-primary me-1">New</span>{% endif %}
+                  {{ n.title }}
+                </div>
+                {% if n.body %}<div class="small text-body-secondary">{{ n.body }}</div>{% endif %}
+                <div class="small text-muted">{{ n.date_label }}</div>
+              </div>
+              <div class="d-flex gap-2">
+                {% if n.link_url %}<a href="{{ n.link_url }}" class="btn btn-sm btn-outline-secondary">Open</a>{% endif %}
+                {% if not n.is_read %}
+                  <form method="post" action="/dashboard/notifications/{{ n.id }}/read" class="m-0">
+                    {{ forms.csrf_input(csrf_token) }}
+                    <button type="submit" class="btn btn-sm btn-outline-primary">Mark Read</button>
+                  </form>
+                {% endif %}
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="text-center text-body-secondary py-5">
+          <i class="bi bi-bell-slash fs-1 d-block mb-2 opacity-50"></i>
+          <p class="small mb-0">No notifications to display.</p>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="col-12 col-xl-4">
+    <div class="cv-card p-4">
+      <h2 class="h5 fw-bold mb-3">Email Preferences</h2>
+      <form method="post" action="/dashboard/notifications/preferences">
+        {{ forms.csrf_input(csrf_token) }}
+        {{ forms.checkbox_field("email_application_alerts", "Application & nomination status emails", checked=preferences.email_application_alerts) }}
+        {{ forms.checkbox_field("email_event_alerts", "Event registration & reminder emails", checked=preferences.email_event_alerts) }}
+        {{ forms.checkbox_field("email_newsletter", "Newsletter & announcement digests", checked=preferences.email_newsletter) }}
+        {{ forms.submit_button("Save Preferences", full_width=True) }}
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

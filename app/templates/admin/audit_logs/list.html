@@ -1,0 +1,178 @@
+{% extends "admin/base_admin.html" %}
+{% import "components/_pagination.html" as pg %}
+
+{% block title %}Audit Logs – {{ app_name }}{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+  <div>
+    <div class="d-flex align-items-center gap-2 mb-1">
+      <h1 class="h3 fw-bold mb-0">Audit Logs (ADM27)</h1>
+      <span class="badge text-bg-dark"><i class="bi bi-lock-fill me-1"></i>Read-only</span>
+    </div>
+    <p class="small text-body-secondary mb-0">
+      Append-only administrative and security event log (<strong>super_admin</strong> only). Sensitive keys are automatically redacted.
+    </p>
+  </div>
+  <a href="{{ export_url }}" class="btn btn-sm btn-outline-secondary">
+    <i class="bi bi-download me-1"></i>Export CSV
+  </a>
+</div>
+
+<!-- Summary Strip -->
+<div class="row g-3 mb-4">
+  <div class="col-6 col-md-3">
+    <div class="cv-card p-3 h-100">
+      <div class="small text-body-secondary">Total Entries</div>
+      <div class="fs-4 fw-bold">{{ summary.total }}</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="cv-card p-3 h-100">
+      <div class="small text-body-secondary">Last 24 Hours</div>
+      <div class="fs-4 fw-bold text-primary">{{ summary.last_24h }}</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="cv-card p-3 h-100">
+      <div class="small text-body-secondary">Unique Actions</div>
+      <div class="fs-4 fw-bold">{{ summary.unique_actions }}</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="cv-card p-3 h-100">
+      <div class="small text-body-secondary">Unique Actors</div>
+      <div class="fs-4 fw-bold">{{ summary.unique_actors }}</div>
+    </div>
+  </div>
+</div>
+
+<!-- Filter Bar -->
+<form method="get" action="/admin/audit-logs" class="cv-card p-3 mb-4">
+  <div class="row g-2 align-items-end">
+    <div class="col-12 col-md-3">
+      <label for="audit-q" class="form-label small fw-semibold mb-1">Search</label>
+      <input
+        id="audit-q"
+        type="search"
+        name="q"
+        value="{{ filters.q }}"
+        class="form-control form-control-sm"
+        placeholder="Actor, action, IP, request ID..."
+      >
+    </div>
+    <div class="col-6 col-md-2">
+      <label for="audit-actor" class="form-label small fw-semibold mb-1">Actor</label>
+      <select id="audit-actor" name="actor_id" class="form-select form-select-sm">
+        <option value="">All actors</option>
+        {% for a in options.actors %}
+          <option value="{{ a.id }}" {% if filters.actor_id == (a.id | string) %}selected{% endif %}>
+            {{ a.full_name }}
+          </option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-6 col-md-2">
+      <label for="audit-action" class="form-label small fw-semibold mb-1">Action</label>
+      <select id="audit-action" name="action" class="form-select form-select-sm">
+        <option value="">All actions</option>
+        {% for act in options.actions %}
+          <option value="{{ act }}" {% if filters.action == act %}selected{% endif %}>{{ act }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-6 col-md-2">
+      <label for="audit-entity" class="form-label small fw-semibold mb-1">Entity</label>
+      <select id="audit-entity" name="entity_type" class="form-select form-select-sm">
+        <option value="">All entities</option>
+        {% for ent in options.entities %}
+          <option value="{{ ent }}" {% if filters.entity_type == ent %}selected{% endif %}>{{ ent }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="row g-1">
+        <div class="col-6">
+          <label for="audit-from" class="form-label small fw-semibold mb-1">From</label>
+          <input id="audit-from" type="date" name="date_from" value="{{ filters.date_from }}" class="form-control form-control-sm">
+        </div>
+        <div class="col-6">
+          <label for="audit-to" class="form-label small fw-semibold mb-1">To</label>
+          <input id="audit-to" type="date" name="date_to" value="{{ filters.date_to }}" class="form-control form-control-sm">
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="d-flex justify-content-between align-items-center mt-3">
+    <span class="small text-body-secondary">Showing {{ logs | length }} of {{ total }} event(s)</span>
+    <div class="d-flex gap-2">
+      <a href="/admin/audit-logs" class="btn btn-sm btn-outline-secondary">Reset</a>
+      <button type="submit" class="btn btn-sm btn-cv-primary">
+        <i class="bi bi-funnel me-1"></i>Apply Filters
+      </button>
+    </div>
+  </div>
+</form>
+
+<!-- Log Table -->
+<div class="cv-card p-3 p-md-4">
+  <div class="table-responsive">
+    <table class="table table-hover table-sm align-middle mb-0">
+      <thead>
+        <tr>
+          <th>Timestamp (UTC)</th>
+          <th>Actor</th>
+          <th>Action</th>
+          <th>Entity</th>
+          <th>IP / Request ID</th>
+          <th class="text-end">Details</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for entry in logs %}
+          <tr>
+            <td class="small text-nowrap text-body-secondary">{{ entry.created_at_display }}</td>
+            <td class="small">
+              <div class="fw-semibold">
+                {% if entry.actor_id %}
+                  <a href="/admin/users/{{ entry.actor_id }}" class="text-dark">{{ entry.actor_name }}</a>
+                {% else %}
+                  {{ entry.actor_name }}
+                {% endif %}
+              </div>
+              <span class="badge text-bg-light text-dark border">{{ entry.actor_role }}</span>
+            </td>
+            <td class="small"><code>{{ entry.action }}</code></td>
+            <td class="small">
+              {% if entry.entity_type %}
+                {{ entry.entity_type }}{% if entry.entity_id %} <span class="text-muted">#{{ entry.entity_id }}</span>{% endif %}
+              {% else %}
+                <span class="text-muted">—</span>
+              {% endif %}
+            </td>
+            <td class="small text-muted">
+              <div>{{ entry.ip_address or "—" }}</div>
+              {% if entry.request_id %}
+                <div class="text-truncate" style="max-width: 140px;" title="{{ entry.request_id }}">
+                  <code>{{ entry.request_id }}</code>
+                </div>
+              {% endif %}
+            </td>
+            <td class="text-end">
+              <a href="/admin/audit-logs/{{ entry.id }}" class="btn btn-sm btn-outline-primary">View</a>
+            </td>
+          </tr>
+        {% else %}
+          <tr>
+            <td colspan="6" class="text-center text-body-secondary py-4">
+              No audit log entries match the selected filters.
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  {{ pg.render_pagination(page, total_pages, "/admin/audit-logs", query_params) }}
+</div>
+{% endblock %}

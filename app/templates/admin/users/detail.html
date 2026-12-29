@@ -1,0 +1,219 @@
+{% extends "admin/base_admin.html" %}
+{% import "components/_forms.html" as forms %}
+
+{% block title %}{{ target_user.full_name }} – User Management – {{ app_name }}{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+  <div>
+    <a href="/admin/users" class="small text-decoration-none d-inline-block mb-1">
+      <i class="bi bi-arrow-left me-1"></i>Back to Users
+    </a>
+    <div class="d-flex flex-wrap align-items-center gap-2">
+      <h1 class="h3 fw-bold mb-0">{{ target_user.full_name }}</h1>
+      {% if target_user.is_active %}
+        <span class="badge text-bg-success">Active</span>
+      {% else %}
+        <span class="badge text-bg-secondary">Inactive</span>
+      {% endif %}
+      {% if is_locked %}
+        <span class="badge text-bg-warning">Locked</span>
+      {% endif %}
+    </div>
+    <p class="small text-body-secondary mb-0">{{ target_user.email }} &middot; User #{{ target_user.id }}</p>
+  </div>
+</div>
+
+<!-- Activity Counts -->
+<div class="row g-3 mb-4">
+  {% for label, value in [
+    ("Applications", activity_counts.applications),
+    ("Event Reg.", activity_counts.event_registrations),
+    ("Nominations", activity_counts.nominations),
+    ("Payments", activity_counts.payment_records),
+    ("Tickets", activity_counts.support_tickets),
+    ("Active Sessions", activity_counts.active_sessions),
+  ] %}
+    <div class="col-6 col-md-4 col-xl-2">
+      <div class="cv-card p-3 h-100">
+        <div class="small text-body-secondary">{{ label }}</div>
+        <div class="fs-4 fw-bold">{{ value }}</div>
+      </div>
+    </div>
+  {% endfor %}
+</div>
+
+<div class="row g-4">
+  <!-- Profile Details & Account Status -->
+  <div class="col-12 col-lg-7">
+    <div class="cv-card p-4 mb-4">
+      <h2 class="h6 fw-bold mb-3">Profile &amp; Account Information</h2>
+      <dl class="row small mb-0">
+        <dt class="col-sm-4 text-body-secondary">Full Name</dt>
+        <dd class="col-sm-8">{{ target_user.full_name }}</dd>
+
+        <dt class="col-sm-4 text-body-secondary">Email</dt>
+        <dd class="col-sm-8">
+          {{ target_user.email }}
+          {% if target_user.email_verified %}
+            <span class="badge text-bg-success-subtle text-success ms-1">Verified</span>
+          {% else %}
+            <span class="badge text-bg-warning-subtle text-warning-emphasis ms-1">Unverified</span>
+          {% endif %}
+        </dd>
+
+        <dt class="col-sm-4 text-body-secondary">Mobile</dt>
+        <dd class="col-sm-8">{{ target_user.mobile or "—" }}</dd>
+
+        <dt class="col-sm-4 text-body-secondary">Organization</dt>
+        <dd class="col-sm-8">{{ target_user.organization or "—" }}</dd>
+
+        <dt class="col-sm-4 text-body-secondary">Designation</dt>
+        <dd class="col-sm-8">{{ target_user.designation or "—" }}</dd>
+
+        <dt class="col-sm-4 text-body-secondary">Department</dt>
+        <dd class="col-sm-8">{{ target_user.department or "—" }}</dd>
+
+        <dt class="col-sm-4 text-body-secondary">Country</dt>
+        <dd class="col-sm-8">{{ target_user.country or "—" }}</dd>
+
+        <dt class="col-sm-4 text-body-secondary">Qualification</dt>
+        <dd class="col-sm-8">{{ target_user.qualification or "—" }}</dd>
+
+        <dt class="col-sm-4 text-body-secondary">ORCID</dt>
+        <dd class="col-sm-8">{{ target_user.orcid or "—" }}</dd>
+
+        <dt class="col-sm-4 text-body-secondary">Joined</dt>
+        <dd class="col-sm-8">{{ target_user.created_at.strftime('%d %b %Y, %H:%M') if target_user.created_at else "—" }}</dd>
+
+        <dt class="col-sm-4 text-body-secondary">Last Login</dt>
+        <dd class="col-sm-8">{{ target_user.last_login_at.strftime('%d %b %Y, %H:%M') if target_user.last_login_at else "Never" }}</dd>
+
+        <dt class="col-sm-4 text-body-secondary">Failed Logins</dt>
+        <dd class="col-sm-8 mb-0">{{ target_user.failed_login_count }}</dd>
+      </dl>
+    </div>
+
+    <!-- Audit History -->
+    <div class="cv-card p-4">
+      <h2 class="h6 fw-bold mb-3">Recent Account Audit History</h2>
+      {% if recent_audit %}
+        <div class="list-group list-group-flush">
+          {% for ev in recent_audit %}
+            <div class="list-group-item px-0 py-2">
+              <div class="d-flex justify-content-between align-items-start gap-2">
+                <div class="small fw-semibold">{{ ev.action }}</div>
+                <span class="small text-body-secondary text-nowrap">{{ ev.created_at_display }}</span>
+              </div>
+              <div class="small text-body-secondary">By {{ ev.actor_name }} ({{ ev.actor_role }})</div>
+              {% if ev.change_summary.reason %}
+                <div class="small text-muted">Reason: {{ ev.change_summary.reason }}</div>
+              {% endif %}
+              {% if ev.change_summary.after_roles %}
+                <div class="small text-muted">
+                  Roles: {{ ev.change_summary.before_roles | join(', ') }} &rarr; {{ ev.change_summary.after_roles | join(', ') }}
+                </div>
+              {% endif %}
+            </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <p class="small text-body-secondary mb-0">No administrative actions recorded for this user yet.</p>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- Account Controls -->
+  <div class="col-12 col-lg-5">
+    <!-- Activate / Deactivate -->
+    <div class="cv-card p-4 mb-4">
+      <h2 class="h6 fw-bold mb-2">Account Status</h2>
+      <p class="small text-body-secondary mb-3">
+        Deactivating an account blocks sign-in and immediately revokes all active server-side sessions. Reactivating also clears any login lockout.
+      </p>
+      {% if can_toggle_status %}
+        <form method="post" action="/admin/users/{{ target_user.id }}/status">
+          {{ forms.csrf_input(csrf_token) }}
+          <input type="hidden" name="is_active" value="{{ 'false' if target_user.is_active else 'true' }}">
+          <div class="mb-3">
+            <label for="status-reason" class="form-label small fw-semibold">Reason / Note (optional, audit-logged)</label>
+            <input
+              id="status-reason"
+              type="text"
+              name="reason"
+              maxlength="255"
+              class="form-control form-control-sm"
+              placeholder="{{ 'e.g., Suspicious activity / user request' if target_user.is_active else 'e.g., Identity verified' }}"
+            >
+          </div>
+          {% if target_user.is_active %}
+            <button
+              type="submit"
+              class="btn btn-sm btn-danger"
+              data-confirm="Deactivate this account and revoke all active sessions?"
+            >
+              <i class="bi bi-person-slash me-1"></i>Deactivate Account
+            </button>
+          {% else %}
+            <button type="submit" class="btn btn-sm btn-success">
+              <i class="bi bi-person-check me-1"></i>Activate Account
+            </button>
+          {% endif %}
+        </form>
+      {% elif target_user.id == current_user.id %}
+        <div class="alert alert-light border small mb-0">
+          <i class="bi bi-shield-lock me-1"></i>You cannot deactivate your own account.
+        </div>
+      {% else %}
+        <div class="alert alert-light border small mb-0">
+          <i class="bi bi-shield-lock me-1"></i>Only a <strong>super_admin</strong> can change the status of a super_admin account.
+        </div>
+      {% endif %}
+    </div>
+
+    <!-- Role Assignment (super_admin only) -->
+    <div class="cv-card p-4">
+      <h2 class="h6 fw-bold mb-2">Role Assignments</h2>
+      <p class="small text-body-secondary mb-3">
+        Changes take effect immediately on the user's next request and are recorded in the audit log.
+      </p>
+
+      {% if can_manage_roles %}
+        <form method="post" action="/admin/users/{{ target_user.id }}/roles">
+          {{ forms.csrf_input(csrf_token) }}
+          <div class="mb-3">
+            {% for r in all_roles %}
+              <div class="form-check mb-2">
+                <input
+                  class="form-check-input"
+                  type="checkbox"
+                  name="roles"
+                  value="{{ r.name }}"
+                  id="role-{{ r.name }}"
+                  {% if target_user.has_role(r.name) %}checked{% endif %}
+                >
+                <label class="form-check-label" for="role-{{ r.name }}">
+                  <span class="fw-semibold small">{{ r.name | replace('_', ' ') | title }}</span>
+                  <div class="small text-body-secondary">{{ r.description }}</div>
+                </label>
+              </div>
+            {% endfor %}
+          </div>
+          <button type="submit" class="btn btn-sm btn-cv-primary">
+            <i class="bi bi-shield-check me-1"></i>Save Roles
+          </button>
+        </form>
+      {% else %}
+        <div class="d-flex flex-wrap gap-1 mb-3">
+          {% for rname in target_user.role_names %}
+            <span class="badge text-bg-light text-dark border">{{ rname | replace('_', ' ') | title }}</span>
+          {% endfor %}
+        </div>
+        <div class="alert alert-light border small mb-0">
+          <i class="bi bi-lock me-1"></i>Only a <strong>super_admin</strong> can assign or revoke user roles.
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

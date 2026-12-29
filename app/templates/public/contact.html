@@ -1,0 +1,82 @@
+{% extends "public/base_public.html" %}
+{% import "components/_forms.html" as forms %}
+
+{% block content %}
+<section class="cv-section">
+  <div class="container-xl">
+    <div class="row g-4 align-items-start">
+      <div class="col-12 col-lg-5">
+        <h1 class="h2 fw-bold mb-3">Contact Us</h1>
+        <p class="text-body-secondary mb-4">
+          Reach out for research &amp; laboratory enquiries, publishing assistance, internships,
+          conferences, institutional collaborations, or general support.
+        </p>
+
+        <div class="cv-card p-4 d-grid gap-3">
+          <div class="d-flex gap-3">
+            <i class="bi bi-envelope fs-4 text-cv-primary"></i>
+            <div>
+              <h2 class="h6 fw-bold mb-1">Email</h2>
+              <p class="small text-body-secondary mb-0">
+                {{ site_settings.contact_email or 'info@curevita.org' }}
+              </p>
+            </div>
+          </div>
+          <div class="d-flex gap-3">
+            <i class="bi bi-telephone fs-4 text-cv-primary"></i>
+            <div>
+              <h2 class="h6 fw-bold mb-1">Phone</h2>
+              <p class="small text-body-secondary mb-0">
+                {{ site_settings.contact_phone or '+91-79870-82627' }}
+              </p>
+            </div>
+          </div>
+          <div class="d-flex gap-3">
+            <i class="bi bi-journal-text fs-4 text-cv-primary"></i>
+            <div>
+              <h2 class="h6 fw-bold mb-1">Journals Portal</h2>
+              <p class="small mb-0">
+                <a href="{{ journals_site_url }}" target="_blank" rel="noopener noreferrer">
+                  curevitajournals.com <i class="bi bi-box-arrow-up-right ms-1"></i>
+                </a>
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-12 col-lg-7">
+        <div class="cv-card p-4 p-md-5">
+          <h2 class="h4 fw-bold mb-3">Send a Message</h2>
+          <form method="post" action="/contact" data-prevent-double-submit>
+            {{ forms.csrf_input(csrf_token) }}
+            <!-- Honeypot spam trap -->
+            <div class="d-none" aria-hidden="true">
+              <label for="contact-website">Leave blank</label>
+              <input id="contact-website" type="text" name="website" tabindex="-1" autocomplete="off">
+            </div>
+            <div class="row g-3">
+              <div class="col-12 col-md-6">
+                {{ forms.text_input("full_name", "Full Name", value=form.full_name or "", required=True, maxlength="150") }}
+              </div>
+              <div class="col-12 col-md-6">
+                {{ forms.text_input("email", "Email Address", value=form.email or "", type="email", required=True, autocomplete="email") }}
+              </div>
+            </div>
+            <div class="row g-3">
+              <div class="col-12 col-md-6">
+                {{ forms.text_input("phone", "Phone (optional)", value=form.phone or "", maxlength="30") }}
+              </div>
+              <div class="col-12 col-md-6">
+                {{ forms.text_input("subject", "Subject", value=form.subject or "", required=True, maxlength="200") }}
+              </div>
+            </div>
+            {{ forms.textarea_field("message", "Message", value=form.message or "", rows=5, required=True, placeholder="How can we help you?") }}
+            {{ forms.submit_button("Send Message") }}
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

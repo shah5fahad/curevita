@@ -1,0 +1,84 @@
+{% extends "public/base_public.html" %}
+{% block title %}{{ product.title }} – Curevita Shop – {{ app_name }}{% endblock %}
+
+{% block content %}
+<section class="cv-section">
+  <div class="container-xl">
+    <div class="mb-3">
+      <a href="/shop" class="small text-decoration-none"><i class="bi bi-arrow-left me-1"></i>Back to Curevita Shop</a>
+    </div>
+
+    <div class="row g-4 mb-5">
+      <div class="col-12 col-lg-5">
+        <div class="cv-card p-4 text-center h-100 d-flex align-items-center justify-content-center">
+          {% if product.image_url %}
+            <img src="{{ product.image_url }}" alt="{{ product.title }}" class="img-fluid rounded" style="max-height: 360px; object-fit: contain;">
+          {% else %}
+            <div class="py-5 text-body-secondary">
+              <i class="bi bi-box-seam display-3 d-block mb-2"></i>
+              <div class="small">Product preview</div>
+            </div>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="col-12 col-lg-7">
+        <div class="cv-card p-4 h-100 d-flex flex-column">
+          <div class="d-flex flex-wrap gap-2 mb-2">
+            {% if product.category %}
+              <a href="/shop?category={{ product.category.slug }}" class="badge text-bg-light text-dark border text-decoration-none">{{ product.category.name }}</a>
+            {% endif %}
+            {% if product.is_featured %}<span class="badge text-bg-warning">Featured</span>{% endif %}
+          </div>
+
+          <h1 class="h2 fw-bold mb-2">{{ product.title }}</h1>
+          <div class="h4 text-primary fw-bold mb-3">{{ product.price_display or "Available via external partner marketplaces" }}</div>
+
+          <p class="text-body-secondary mb-4">{{ product.description or "Detailed specifications available on the partner marketplace." }}</p>
+
+          <div class="mt-auto">
+            <h2 class="h6 fw-bold mb-2">External Marketplace Links</h2>
+            {% if product.marketplace_links_json %}
+              <div class="d-flex flex-wrap gap-2 mb-3">
+                {% for lnk in product.marketplace_links_json %}
+                  <a href="{{ lnk.url }}" target="_blank" rel="noopener noreferrer" class="btn btn-cv-primary">
+                    <i class="bi bi-box-arrow-up-right me-1"></i>{{ lnk.label or "View on Marketplace" }}
+                  </a>
+                {% endfor %}
+              </div>
+              <p class="small text-muted mb-0">
+                <i class="bi bi-info-circle me-1"></i>Links open external partner websites in a new tab. Pricing and fulfillment are managed directly by the marketplace.
+              </p>
+            {% else %}
+              <div class="alert alert-light border small mb-0">
+                No external purchase links are listed yet. Contact our desk for availability.
+              </div>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    {% if recommendations %}
+      <div>
+        <h2 class="h4 fw-bold mb-3">Recommended Products</h2>
+        <div class="row g-3">
+          {% for r in recommendations %}
+            <div class="col-12 col-sm-6 col-lg-3">
+              <div class="cv-card cv-card-hover p-3 h-100 d-flex flex-column">
+                <div class="small text-muted mb-1">{{ r.category.name if r.category else "Catalog" }}</div>
+                <h3 class="h6 fw-bold mb-1"><a href="/shop/{{ r.slug }}" class="text-dark">{{ r.title }}</a></h3>
+                <p class="small text-body-secondary flex-grow-1 mb-2">{{ r.description | truncate(80) }}</p>
+                <div class="d-flex justify-content-between align-items-center pt-2 border-top small">
+                  <span class="fw-semibold">{{ r.price_display or "View" }}</span>
+                  <a href="/shop/{{ r.slug }}">Open &rarr;</a>
+                </div>
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

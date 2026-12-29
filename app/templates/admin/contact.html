@@ -1,0 +1,115 @@
+{% extends "admin/base_admin.html" %}
+{% import "components/_forms.html" as forms %}
+{% import "components/_status_badge.html" as badges %}
+{% import "components/_admin_crud.html" as crud %}
+
+{% block title %}Contact Enquiries – {{ app_name }}{% endblock %}
+
+{% block content %}
+{{ crud.crud_header(
+  "Contact Enquiries (ADM24)",
+  "Search, review, and track enquiries submitted via Contact Us.",
+  export_url="/admin/contact/export",
+  badge_text="Editor"
+) }}
+
+{{ crud.crud_filter_bar(
+  "/admin/contact",
+  q=filter_q,
+  placeholder="Search name, email, subject, or message...",
+  filters=[
+    {
+      "name": "status",
+      "label": "Status",
+      "value": selected_status,
+      "all_label": "All",
+      "options": [
+        {"value": "new", "label": "New"},
+        {"value": "in_progress", "label": "In Progress"},
+        {"value": "resolved", "label": "Resolved"},
+        {"value": "closed", "label": "Closed"},
+      ],
+    },
+  ],
+  shown=(messages_list | length),
+  total=(messages_list | length)
+) }}
+
+<div class="row g-4">
+  <div class="col-12 col-lg-7">
+    <div class="cv-card p-4">
+      <h2 class="h5 fw-bold mb-3">Inbox ({{ messages_list | length }})</h2>
+      <div class="table-responsive">
+        <table class="table table-sm table-hover align-middle mb-0">
+          <thead>
+            <tr>
+              <th>From</th>
+              <th>Subject</th>
+              <th>Status</th>
+              <th class="text-end">Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for m in messages_list %}
+              <tr class="{% if selected_message and selected_message.id == m.id %}table-active{% endif %}">
+                <td>
+                  <div class="fw-semibold">{{ m.full_name }}</div>
+                  <div class="small text-muted">{{ m.email }}</div>
+                </td>
+                <td class="small">{{ m.subject }}</td>
+                <td>{{ badges.status_badge(m.status) }}</td>
+                <td class="text-end">
+                  <a href="/admin/contact?view={{ m.id }}{% if selected_status %}&amp;status={{ selected_status }}{% endif %}{% if filter_q %}&amp;q={{ filter_q }}{% endif %}" class="btn btn-sm btn-outline-primary">View</a>
+                </td>
+              </tr>
+            {% else %}
+              {{ crud.empty_row(4, "No contact messages match the selected filters.") }}
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-12 col-lg-5">
+    <div class="cv-card p-4">
+      {% if selected_message %}
+        <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+          <h2 class="h5 fw-bold mb-0">{{ selected_message.subject }}</h2>
+          {{ badges.status_badge(selected_message.status) }}
+        </div>
+        <div class="small text-body-secondary mb-3">
+          <strong>{{ selected_message.full_name }}</strong> &lt;{{ selected_message.email }}&gt;
+          {% if selected_message.phone %}<br>Phone: {{ selected_message.phone }}{% endif %}
+        </div>
+        <div class="p-3 bg-light rounded border small mb-3" style="white-space: pre-wrap;">{{ selected_message.message }}</div>
+
+        <form method="post" action="/admin/contact/{{ selected_message.id }}">
+          {{ forms.csrf_input(csrf_token) }}
+          <div class="mb-3">
+            <label for="msg-status" class="form-label fw-semibold small">Status</label>
+            <select id="msg-status" name="status" class="form-select">
+              {% for st in statuses %}
+                <option value="{{ st }}" {% if selected_message.status == st %}selected{% endif %}>{{ st | replace('_', ' ') | title }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          {{ forms.textarea_field("notes", "Internal Notes", value=selected_message.notes, rows=3) }}
+          <div class="d-flex gap-2">
+            {{ forms.submit_button("Update Status") }}
+          </div>
+        </form>
+        <form method="post" action="/admin/contact/{{ selected_message.id }}/delete" class="mt-2" data-confirm="Delete this contact message?">
+          {{ forms.csrf_input(csrf_token) }}
+          <button type="submit" class="btn btn-sm btn-outline-danger">Delete Message</button>
+        </form>
+      {% else %}
+        <div class="text-center text-body-secondary py-5">
+          <i class="bi bi-envelope-open fs-1 d-block mb-2 opacity-50"></i>
+          <p class="small mb-0">Select a message from the inbox to view details and update its status.</p>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

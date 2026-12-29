@@ -1,0 +1,75 @@
+{% extends "public/base_public.html" %}
+
+{% block content %}
+<section class="py-4 bg-white border-bottom">
+  <div class="container-xl">
+    <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-3">
+      <div>
+        <h1 class="h2 fw-bold mb-1">Published Books Catalog</h1>
+        <p class="text-body-secondary small mb-0">Monographs, edited volumes, and textbooks with manual ISBN/DOI references and external purchase links.</p>
+      </div>
+      <a href="/publishing/book-registration" class="btn btn-sm btn-cv-primary">Publish Your Book</a>
+    </div>
+    <form method="get" action="/books" class="row g-2 align-items-end">
+      <div class="col-12 col-md-6">
+        <label for="book-q" class="form-label small fw-semibold">Search title, ISBN, or DOI</label>
+        <input id="book-q" name="q" value="{{ q }}" class="form-control" placeholder="e.g. pharmacology or 978-...">
+      </div>
+      <div class="col-12 col-md-4">
+        <label for="book-cat" class="form-label small fw-semibold">Category</label>
+        <select id="book-cat" name="category" class="form-select">
+          <option value="">All categories</option>
+          {% for cat in categories %}
+            <option value="{{ cat }}" {% if selected_category == cat %}selected{% endif %}>{{ cat }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-12 col-md-2 d-grid">
+        <button type="submit" class="btn btn-cv-primary">Filter</button>
+      </div>
+    </form>
+  </div>
+</section>
+
+<section class="cv-section">
+  <div class="container-xl">
+    <div class="row g-4">
+      {% for book in books %}
+        <div class="col-12 col-md-6 col-lg-4">
+          <article class="cv-card p-4 h-100 d-flex flex-column">
+            <div class="d-flex justify-content-between align-items-center gap-2 mb-2">
+              <span class="badge text-bg-light border">{{ book.category }}</span>
+              {% if book.publication_year %}<span class="small text-muted">{{ book.publication_year }}</span>{% endif %}
+            </div>
+            <h2 class="h5 fw-bold mb-1">
+              <a href="{{ book.url }}" class="text-dark text-decoration-none">{{ book.title }}</a>
+            </h2>
+            {% if book.authors %}
+              <div class="small text-muted mb-2">{{ book.authors | join(", ") }}</div>
+            {% endif %}
+            <p class="small text-body-secondary mb-3">{{ book.summary }}</p>
+            <div class="small text-muted mb-3">
+              {% if book.isbn %}<div>ISBN: <code>{{ book.isbn }}</code></div>{% endif %}
+              {% if book.price_display %}<div>Price: <strong>{{ book.price_display }}</strong></div>{% endif %}
+            </div>
+            <div class="mt-auto d-flex flex-wrap gap-2">
+              <a href="{{ book.url }}" class="btn btn-sm btn-cv-primary">View Details</a>
+              {% for lnk in book.purchase_links[:1] %}
+                <a href="{{ lnk.url }}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-cv-outline">
+                  {{ lnk.label }} <i class="bi bi-box-arrow-up-right ms-1"></i>
+                </a>
+              {% endfor %}
+            </div>
+          </article>
+        </div>
+      {% else %}
+        <div class="col-12">
+          <div class="cv-card p-5 text-center text-body-secondary">
+            No published books matched your criteria.
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}

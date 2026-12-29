@@ -1,0 +1,23 @@
+{% extends "public/base_public.html" %}
+{% import "components/_forms.html" as forms %}
+
+{% block content %}
+<section class="cv-section">
+  <div class="container-xl" style="max-width: 600px;">
+    <div class="cv-card p-4 p-md-5">
+      <h1 class="h3 fw-bold mb-2">Unsubscribe from Newsletter</h1>
+      <p class="small text-body-secondary mb-4">
+        Enter the email address you wish to remove from Curevita Research announcements and newsletter updates.
+      </p>
+      <form method="post" action="/newsletter/unsubscribe" data-prevent-double-submit>
+        {{ forms.csrf_input(csrf_token) }}
+        {{ forms.text_input("email", "Email address", type="email", required=True, placeholder="you@example.org") }}
+        <div class="d-flex gap-2">
+          {{ forms.submit_button("Unsubscribe", variant="btn-outline-danger") }}
+          <a href="/" class="btn btn-outline-secondary">Back to Home</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</section>
+{% endblock %}

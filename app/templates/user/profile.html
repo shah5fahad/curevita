@@ -1,0 +1,78 @@
+{% extends "user/base_user.html" %}
+{% import "components/_forms.html" as forms %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+  <div>
+    <h1 class="h3 fw-bold mb-1">My Profile</h1>
+    <p class="small text-body-secondary mb-0">Manage your personal details, academic affiliation, qualification, and ORCID iD.</p>
+  </div>
+  <a href="/dashboard" class="btn btn-sm btn-outline-secondary">&larr; Back to Overview</a>
+</div>
+
+<div class="row g-4">
+  <div class="col-12 col-xl-8">
+    <div class="cv-card p-4">
+      <form method="post" action="/dashboard/profile" data-prevent-double-submit>
+        {{ forms.csrf_input(csrf_token) }}
+
+        <h2 class="h6 fw-bold text-cv-primary mb-3">Personal Information</h2>
+        <div class="row g-3">
+          <div class="col-12 col-md-6">{{ forms.text_input("full_name", "Full Name", value=profile.full_name, required=True) }}</div>
+          <div class="col-12 col-md-6">
+            <div class="mb-3">
+              <label class="form-label fw-semibold small">Email Address</label>
+              <input type="email" class="form-control" value="{{ profile.email }}" disabled readonly>
+              <div class="form-text">
+                {% if profile.email_verified %}
+                  <span class="text-success"><i class="bi bi-patch-check-fill me-1"></i>Verified email</span>
+                {% else %}
+                  <span class="text-warning">Unverified</span>
+                {% endif %}
+              </div>
+            </div>
+          </div>
+          <div class="col-12 col-md-6">{{ forms.text_input("mobile", "Mobile / WhatsApp", value=profile.mobile) }}</div>
+          <div class="col-12 col-md-6">{{ forms.text_input("country", "Country", value=profile.country) }}</div>
+        </div>
+
+        <hr class="my-4">
+        <h2 class="h6 fw-bold text-cv-primary mb-3">Academic &amp; Research Details</h2>
+        <div class="row g-3">
+          <div class="col-12 col-md-6">{{ forms.text_input("organization", "Institution / Organization", value=profile.organization) }}</div>
+          <div class="col-12 col-md-6">{{ forms.text_input("department", "Department", value=profile.department) }}</div>
+          <div class="col-12 col-md-6">{{ forms.text_input("designation", "Designation / Role", value=profile.designation) }}</div>
+          <div class="col-12 col-md-6">{{ forms.text_input("qualification", "Highest Qualification", value=profile.qualification) }}</div>
+          <div class="col-12">
+            {{ forms.text_input("orcid", "ORCID iD", value=profile.orcid, placeholder="0000-0002-1825-0097", help_text="Format: 0000-0000-0000-0000 (last character may be X). You may paste a full orcid.org URL.") }}
+          </div>
+          <div class="col-12">
+            {{ forms.textarea_field("bio", "Short Research Bio", value=profile.bio, rows=4) }}
+          </div>
+        </div>
+
+        <div class="d-flex gap-2 mt-2">
+          {{ forms.submit_button("Save Profile") }}
+          <a href="/dashboard" class="btn btn-outline-secondary">Cancel</a>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="col-12 col-xl-4 d-grid gap-4 align-content-start">
+    <div class="cv-card p-4">
+      <h2 class="h6 fw-bold mb-2">Account Status</h2>
+      <ul class="list-unstyled small d-grid gap-2 mb-0">
+        <li><strong>Email:</strong> {{ profile.email }}</li>
+        <li><strong>Status:</strong> {{ "Verified" if profile.email_verified else "Pending Verification" }}</li>
+        {% if profile.orcid_url %}
+          <li>
+            <strong>ORCID:</strong>
+            <a href="{{ profile.orcid_url }}" target="_blank" rel="noopener noreferrer">{{ profile.orcid }} <i class="bi bi-box-arrow-up-right small"></i></a>
+          </li>
+        {% endif %}
+      </ul>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,48 @@
+{% extends "public/base_public.html" %}
+{% import "components/_forms.html" as forms %}
+{% block title %}Submit Institution – CurevitaHelp – {{ app_name }}{% endblock %}
+
+{% block content %}
+<section class="cv-section">
+  <div class="container-xl" style="max-width: 720px;">
+    <a href="/curevitahelp/institutions" class="small text-decoration-none"><i class="bi bi-arrow-left me-1"></i>Back to Directory</a>
+    <div class="cv-card p-4 p-md-5 mt-2">
+      <h1 class="h3 fw-bold mb-2">Submit Institutional Listing (P82)</h1>
+      <p class="small text-body-secondary mb-4">Submissions are reviewed by our editorial team before appearing in the public directory.</p>
+
+      {% if error %}
+        <div class="alert alert-danger small">{{ error }}</div>
+      {% endif %}
+
+      {% if submitted %}
+        <div class="alert alert-success">
+          <div class="fw-semibold">Submission received!</div>
+          <div class="small"><strong>{{ submitted.name }}</strong> is now <code>{{ submitted.status }}</code> review.</div>
+        </div>
+        <a href="/curevitahelp/institutions" class="btn btn-cv-primary btn-sm">Return to Directory</a>
+      {% else %}
+        <form method="post" action="/curevitahelp/institutions/submit">
+          {{ forms.csrf_input(csrf_token) }}
+          {{ forms.text_input("name", "Institution Name", required=True) }}
+          <div class="mb-3">
+            <label for="inst-type" class="form-label fw-semibold small">Institution Type</label>
+            <select id="inst-type" name="institution_type" class="form-select">
+              {% for t in institution_types %}
+                <option value="{{ t }}">{{ t | replace('_', ' ') | title }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="row g-2">
+            <div class="col-6">{{ forms.text_input("city", "City") }}</div>
+            <div class="col-6">{{ forms.text_input("state", "State") }}</div>
+          </div>
+          {{ forms.text_input("website_url", "Website URL (https://)", placeholder="https://example.edu") }}
+          {{ forms.text_input("contact_email", "Contact Email", type="email") }}
+          {{ forms.textarea_field("description", "Profile Description", rows=4) }}
+          {{ forms.submit_button("Submit for Review") }}
+        </form>
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% endblock %}

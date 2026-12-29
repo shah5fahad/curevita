@@ -1,0 +1,42 @@
+{% extends "public/base_public.html" %}
+
+{% block content %}
+<section class="py-4 bg-white border-bottom">
+  <div class="container-xl">
+    <h1 class="h2 fw-bold mb-2">Publishing Packages &amp; Pricing</h1>
+    <p class="text-body-secondary small mb-0">
+      All fees shown below are <strong>informational estimates only</strong>. No online payment is collected on this portal &mdash; finalized quotations are shared and settled offline.
+    </p>
+  </div>
+</section>
+
+<section class="cv-section">
+  <div class="container-xl">
+    <div class="row g-4">
+      {% for pkg in packages %}
+        <div class="col-12 col-md-6 col-xl-3">
+          <div class="cv-card p-4 h-100 d-flex flex-column {% if pkg.is_featured %}border-primary border-2{% endif %}">
+            {% if pkg.is_featured %}
+              <span class="badge text-bg-primary align-self-start mb-2">Recommended</span>
+            {% endif %}
+            <h2 class="h5 fw-bold mb-1">{{ pkg.name }}</h2>
+            <div class="fs-3 fw-bold text-cv-primary mb-2">{{ pkg.price_display }}</div>
+            <p class="small text-body-secondary mb-3">{{ pkg.tagline }}</p>
+            <ul class="small ps-3 mb-4 d-grid gap-1">
+              {% for f in pkg.features %}
+                <li>{{ f }}</li>
+              {% endfor %}
+            </ul>
+            <p class="small text-muted border-top pt-2 mt-auto mb-3">
+              <i class="bi bi-info-circle me-1"></i>{{ pkg.payment_note }}
+            </p>
+            <a href="/publishing/enquiry?package={{ pkg.slug }}" class="btn btn-sm btn-cv-primary">Request This Package</a>
+          </div>
+        </div>
+      {% else %}
+        <div class="col-12"><div class="cv-card p-4 text-center text-body-secondary">Packages will be listed soon.</div></div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}

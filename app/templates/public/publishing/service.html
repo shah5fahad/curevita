@@ -1,0 +1,55 @@
+{% extends "public/base_public.html" %}
+{% import "components/_card.html" as cards %}
+
+{% block content %}
+<section class="py-4 bg-white border-bottom">
+  <div class="container-xl">
+    <span class="badge text-bg-light border mb-2">{{ service.category_label }}</span>
+    <h1 class="h2 fw-bold mb-2">{{ service.title }}</h1>
+    <p class="text-body-secondary mb-0">{{ service.summary }}</p>
+  </div>
+</section>
+
+<section class="cv-section">
+  <div class="container-xl">
+    <div class="row g-4">
+      <div class="col-12 col-lg-8">
+        <div class="cv-card p-4 p-md-5 mb-4">
+          <h2 class="h5 fw-bold mb-3">Service Overview</h2>
+          <div class="cv-rich-text">{{ service.details_html | safe }}</div>
+        </div>
+
+        {% if related_services %}
+          <h2 class="h5 fw-bold mb-3">Related Services</h2>
+          <div class="row g-3">
+            {% for rel in related_services %}
+              <div class="col-12 col-sm-6">
+                {{ cards.info_card(rel.title, rel.summary, rel.url, "View Details", rel.category_label) }}
+              </div>
+            {% endfor %}
+          </div>
+        {% endif %}
+      </div>
+
+      <div class="col-12 col-lg-4">
+        <div class="cv-card p-4 sticky-top" style="top: 90px;">
+          <h2 class="h6 fw-bold mb-3">Request This Service</h2>
+          {% if service.turnaround_text %}
+            <div class="small text-body-secondary mb-3">
+              <i class="bi bi-clock me-1"></i>Typical turnaround: <strong>{{ service.turnaround_text }}</strong>
+            </div>
+          {% endif %}
+          <div class="d-grid gap-2">
+            <a href="/publishing/enquiry?service={{ service.slug }}" class="btn btn-cv-primary">Submit Enquiry (P42)</a>
+            {% if service.slug in ['book-publishing', 'audio-books', 'multiformat'] %}
+              <a href="/publishing/book-registration" class="btn btn-cv-outline">Register a Book (P43)</a>
+            {% endif %}
+            <a href="/publishing/packages" class="btn btn-outline-secondary btn-sm">View Packages &amp; Pricing</a>
+            <a href="/publishing/guidelines" class="btn btn-outline-secondary btn-sm">Read Guidelines</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

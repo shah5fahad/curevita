@@ -1,0 +1,117 @@
+{% extends "public/base_public.html" %}
+{% import "components/_pagination.html" as pg %}
+{% block title %}Curevita Shop – {{ app_name }}{% endblock %}
+
+{% block content %}
+<section class="cv-section">
+  <div class="container-xl">
+    <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+      <div>
+        <span class="badge text-bg-light text-dark border mb-2">Curevita Shop (P15)</span>
+        <h1 class="h2 fw-bold mb-1">Research Tools, Books &amp; Wellness Catalog</h1>
+        <p class="text-body-secondary mb-0">
+          Curated products and publications with direct links to external partner marketplaces. No online checkout occurs on this site.
+        </p>
+      </div>
+      {% if filter_featured %}
+        <a href="/shop" class="btn btn-sm btn-outline-secondary">Show All Products</a>
+      {% else %}
+        <a href="/shop?featured=1" class="btn btn-sm btn-outline-primary"><i class="bi bi-star me-1"></i>Featured Only</a>
+      {% endif %}
+    </div>
+
+    <!-- Category Pills -->
+    {% if categories %}
+      <div class="d-flex flex-wrap gap-2 mb-3">
+        <a href="/shop{% if filter_q %}?q={{ filter_q | urlencode }}{% endif %}" class="btn btn-sm {% if not selected_category %}btn-cv-primary{% else %}btn-outline-secondary{% endif %}">
+          All Categories
+        </a>
+        {% for c in categories %}
+          <a href="/shop?category={{ c.slug }}{% if filter_q %}&amp;q={{ filter_q | urlencode }}{% endif %}" class="btn btn-sm {% if selected_category == c.slug %}btn-cv-primary{% else %}btn-outline-secondary{% endif %}">
+            {{ c.name }}
+          </a>
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    <!-- Search & Filter Bar -->
+    <form method="get" action="/shop" class="cv-card p-3 mb-4">
+      <div class="row g-2 align-items-end">
+        <div class="col-12 col-md-5">
+          <label for="shop-q" class="form-label small fw-semibold mb-1">Search Products</label>
+          <input id="shop-q" type="search" name="q" value="{{ filter_q }}" class="form-control form-control-sm" placeholder="Search by title or description...">
+        </div>
+        <div class="col-12 col-md-4">
+          <label for="shop-cat" class="form-label small fw-semibold mb-1">Category</label>
+          <select id="shop-cat" name="category" class="form-select form-select-sm">
+            <option value="">All Categories</option>
+            {% for c in categories %}
+              <option value="{{ c.slug }}" {% if selected_category == c.slug %}selected{% endif %}>{{ c.name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-12 col-md-3 d-flex gap-2">
+          <button type="submit" class="btn btn-sm btn-cv-primary flex-grow-1">Search</button>
+          <a href="/shop" class="btn btn-sm btn-outline-secondary">Reset</a>
+        </div>
+      </div>
+    </form>
+
+    <!-- Featured Spotlight -->
+    {% if featured_products %}
+      <div class="mb-5">
+        <h2 class="h5 fw-bold mb-3"><i class="bi bi-star-fill text-warning me-1"></i>Featured Picks</h2>
+        <div class="row g-3">
+          {% for p in featured_products %}
+            <div class="col-12 col-sm-6 col-lg-3">
+              <div class="cv-card cv-card-hover p-3 h-100 d-flex flex-column">
+                {% if p.image_url %}
+                  <img src="{{ p.image_url }}" alt="{{ p.title }}" class="img-fluid rounded mb-2" style="height: 150px; object-fit: cover;">
+                {% endif %}
+                <div class="d-flex justify-content-between align-items-center gap-2 mb-1">
+                  <span class="badge text-bg-light text-dark border small">{{ p.category.name if p.category else "General" }}</span>
+                  <span class="badge text-bg-warning">Featured</span>
+                </div>
+                <h3 class="h6 fw-bold mb-1"><a href="/shop/{{ p.slug }}" class="text-dark">{{ p.title }}</a></h3>
+                <div class="small fw-semibold text-primary mt-auto pt-2">{{ p.price_display or "See marketplace" }}</div>
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+    {% endif %}
+
+    <!-- Full Product Grid -->
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h2 class="h5 fw-bold mb-0">Catalog ({{ total }})</h2>
+    </div>
+    <div class="row g-3">
+      {% for p in products %}
+        <div class="col-12 col-md-6 col-lg-4">
+          <div class="cv-card cv-card-hover p-4 h-100 d-flex flex-column">
+            {% if p.image_url %}
+              <img src="{{ p.image_url }}" alt="{{ p.title }}" class="img-fluid rounded mb-3" style="height: 180px; object-fit: cover;">
+            {% endif %}
+            <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+              <span class="badge text-bg-light text-dark border">{{ p.category.name if p.category else "Catalog" }}</span>
+              {% if p.is_featured %}<span class="badge text-bg-warning">Featured</span>{% endif %}
+            </div>
+            <h3 class="h6 fw-bold mb-1"><a href="/shop/{{ p.slug }}" class="text-dark">{{ p.title }}</a></h3>
+            <p class="small text-body-secondary flex-grow-1 mb-3">{{ p.description | truncate(120) }}</p>
+            <div class="d-flex justify-content-between align-items-center pt-2 border-top small">
+              <span class="fw-semibold">{{ p.price_display or "Price on partner site" }}</span>
+              <a href="/shop/{{ p.slug }}" class="fw-semibold">Details &rarr;</a>
+            </div>
+          </div>
+        </div>
+      {% else %}
+        <div class="col-12">
+          <div class="cv-card p-5 text-center text-body-secondary">No products match your filter criteria.</div>
+        </div>
+      {% endfor %}
+    </div>
+
+    {{ pg.render_pagination(page, total_pages, "/shop", ("category=" ~ selected_category if selected_category else "")) }}
+  </div>
+</section>
+{% endblock %}

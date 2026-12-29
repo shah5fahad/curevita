@@ -1,0 +1,52 @@
+{% extends "public/base_public.html" %}
+{% import "components/_card.html" as cards %}
+
+{% block content %}
+<section class="cv-section">
+  <div class="container-xl">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-3 mb-4">
+      <div>
+        <h1 class="h2 fw-bold mb-1">Collaboration &amp; Institutional Partnerships</h1>
+        <p class="text-body-secondary mb-0">
+          Partner with Curevita Research across academia, hospitals, laboratories, industry, and formal MoUs.
+        </p>
+      </div>
+      <div class="d-flex gap-2 flex-shrink-0">
+        <a href="/collaboration/enquiry" class="btn btn-cv-primary">Submit Enquiry</a>
+        <a href="/collaboration/track" class="btn btn-cv-outline">Track Request</a>
+      </div>
+    </div>
+
+    <div class="row g-4 mb-5">
+      {% for cat in categories %}
+        <div class="col-12 col-md-6 col-lg-4">
+          {{ cards.info_card(cat.title, cat.subtitle, cat.path, "Explore Partnership") }}
+        </div>
+      {% endfor %}
+    </div>
+
+    <div class="cv-card p-4 p-md-5 bg-white">
+      <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2 mb-4">
+        <div>
+          <h2 class="h4 fw-bold mb-1">Institutional MoU Tiers</h2>
+          <p class="small text-body-secondary mb-0">Choose a framework aligned with your institution&rsquo;s goals.</p>
+        </div>
+        <a href="/collaboration/mou" class="btn btn-sm btn-cv-outline">View Full MoU Details</a>
+      </div>
+      <div class="row g-3">
+        {% for tier in tiers %}
+          <div class="col-12 col-md-6 col-lg-3">
+            <div class="border rounded-3 p-3 h-100 d-flex flex-column">
+              <h3 class="h6 fw-bold text-cv-primary mb-1">{{ tier.name }}</h3>
+              <p class="small text-body-secondary flex-grow-1 mb-3">{{ tier.summary }}</p>
+              <a href="/collaboration/enquiry?type=mou&tier={{ tier.key }}" class="btn btn-sm btn-cv-outline mt-auto">
+                Request Tier
+              </a>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

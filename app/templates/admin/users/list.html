@@ -1,0 +1,220 @@
+{% extends "admin/base_admin.html" %}
+{% import "components/_forms.html" as forms %}
+{% import "components/_pagination.html" as pg %}
+
+{% block title %}User Management – {{ app_name }}{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+  <div>
+    <h1 class="h3 fw-bold mb-1">User Management (ADM03)</h1>
+    <p class="small text-body-secondary mb-0">
+      Search, filter, activate or deactivate accounts.
+      {% if can_manage_roles %}
+        You have <strong>super_admin</strong> access to assign or revoke roles.
+      {% else %}
+        Role assignment is restricted to <strong>super_admin</strong>.
+      {% endif %}
+    </p>
+  </div>
+  <a href="{{ export_url }}" class="btn btn-sm btn-outline-secondary">
+    <i class="bi bi-download me-1"></i>Export CSV
+  </a>
+</div>
+
+<!-- Summary KPI Strip -->
+<div class="row g-3 mb-4">
+  <div class="col-6 col-md-4 col-xl">
+    <div class="cv-card p-3 h-100">
+      <div class="small text-body-secondary">Total Users</div>
+      <div class="fs-4 fw-bold">{{ summary.total }}</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-4 col-xl">
+    <div class="cv-card p-3 h-100">
+      <div class="small text-body-secondary">Active</div>
+      <div class="fs-4 fw-bold text-success">{{ summary.active }}</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-4 col-xl">
+    <div class="cv-card p-3 h-100">
+      <div class="small text-body-secondary">Inactive</div>
+      <div class="fs-4 fw-bold text-secondary">{{ summary.inactive }}</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-6 col-xl">
+    <div class="cv-card p-3 h-100">
+      <div class="small text-body-secondary">Verified Email</div>
+      <div class="fs-4 fw-bold text-primary">{{ summary.verified }}</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-6 col-xl">
+    <div class="cv-card p-3 h-100">
+      <div class="small text-body-secondary">Staff Accounts</div>
+      <div class="fs-4 fw-bold">{{ summary.staff }}</div>
+    </div>
+  </div>
+</div>
+
+<!-- Filters Bar -->
+<form method="get" action="/admin/users" class="cv-card p-3 mb-4">
+  <div class="row g-2 align-items-end">
+    <div class="col-12 col-md-4">
+      <label for="users-q" class="form-label small fw-semibold mb-1">Search</label>
+      <input
+        id="users-q"
+        type="search"
+        name="q"
+        value="{{ filters.q }}"
+        class="form-control form-control-sm"
+        placeholder="Name, email, organization, or ORCID..."
+      >
+    </div>
+    <div class="col-6 col-md-2">
+      <label for="users-role" class="form-label small fw-semibold mb-1">Role</label>
+      <select id="users-role" name="role" class="form-select form-select-sm">
+        <option value="">All roles</option>
+        {% for r in roles %}
+          <option value="{{ r.name }}" {% if filters.role == r.name %}selected{% endif %}>
+            {{ r.name | replace('_', ' ') | title }}
+          </option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-6 col-md-2">
+      <label for="users-status" class="form-label small fw-semibold mb-1">Status</label>
+      <select id="users-status" name="status" class="form-select form-select-sm">
+        <option value="">All</option>
+        <option value="active" {% if filters.status == "active" %}selected{% endif %}>Active</option>
+        <option value="inactive" {% if filters.status == "inactive" %}selected{% endif %}>Inactive</option>
+      </select>
+    </div>
+    <div class="col-6 col-md-2">
+      <label for="users-verified" class="form-label small fw-semibold mb-1">Email Verified</label>
+      <select id="users-verified" name="verified" class="form-select form-select-sm">
+        <option value="">All</option>
+        <option value="yes" {% if filters.verified == "yes" %}selected{% endif %}>Verified</option>
+        <option value="no" {% if filters.verified == "no" %}selected{% endif %}>Unverified</option>
+      </select>
+    </div>
+    <div class="col-6 col-md-2">
+      <label for="users-sort" class="form-label small fw-semibold mb-1">Sort</label>
+      <select id="users-sort" name="sort" class="form-select form-select-sm">
+        <option value="newest" {% if filters.sort == "newest" %}selected{% endif %}>Newest</option>
+        <option value="oldest" {% if filters.sort == "oldest" %}selected{% endif %}>Oldest</option>
+        <option value="name" {% if filters.sort == "name" %}selected{% endif %}>Name A–Z</option>
+        <option value="last_login" {% if filters.sort == "last_login" %}selected{% endif %}>Last Login</option>
+      </select>
+    </div>
+  </div>
+  <div class="d-flex justify-content-between align-items-center mt-3">
+    <span class="small text-body-secondary">Showing {{ users | length }} of {{ total }} user(s)</span>
+    <div class="d-flex gap-2">
+      <a href="/admin/users" class="btn btn-sm btn-outline-secondary">Reset</a>
+      <button type="submit" class="btn btn-sm btn-cv-primary">
+        <i class="bi bi-funnel me-1"></i>Apply Filters
+      </button>
+    </div>
+  </div>
+</form>
+
+<!-- Users Table -->
+<div class="cv-card p-3 p-md-4">
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead>
+        <tr>
+          <th>User</th>
+          <th>Roles</th>
+          <th>Email</th>
+          <th>Status</th>
+          <th>Last Login</th>
+          <th class="text-end">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for u in users %}
+          <tr>
+            <td>
+              <a href="/admin/users/{{ u.id }}" class="fw-semibold text-dark">{{ u.full_name }}</a>
+              <div class="small text-body-secondary">{{ u.email }}</div>
+              {% if u.organization %}
+                <div class="small text-muted">{{ u.organization }}</div>
+              {% endif %}
+            </td>
+            <td>
+              <div class="d-flex flex-wrap gap-1">
+                {% for rname in u.role_names %}
+                  {% if rname == "super_admin" %}
+                    <span class="badge text-bg-danger">Super Admin</span>
+                  {% elif rname == "admin" %}
+                    <span class="badge text-bg-dark">Admin</span>
+                  {% elif rname == "editor" %}
+                    <span class="badge text-bg-primary">Editor</span>
+                  {% elif rname == "reviewer" %}
+                    <span class="badge text-bg-info">Reviewer</span>
+                  {% else %}
+                    <span class="badge text-bg-light text-dark border">User</span>
+                  {% endif %}
+                {% endfor %}
+              </div>
+            </td>
+            <td class="small">
+              {% if u.email_verified %}
+                <span class="text-success"><i class="bi bi-patch-check-fill me-1"></i>Verified</span>
+              {% else %}
+                <span class="text-warning-emphasis"><i class="bi bi-clock me-1"></i>Unverified</span>
+              {% endif %}
+            </td>
+            <td>
+              {% if u.is_active %}
+                <span class="badge text-bg-success">Active</span>
+              {% else %}
+                <span class="badge text-bg-secondary">Inactive</span>
+              {% endif %}
+            </td>
+            <td class="small text-body-secondary text-nowrap">
+              {% if u.last_login_at %}
+                {{ u.last_login_at.strftime('%d %b %Y') }}
+              {% else %}
+                Never
+              {% endif %}
+            </td>
+            <td class="text-end text-nowrap">
+              <a href="/admin/users/{{ u.id }}" class="btn btn-sm btn-outline-primary">
+                <i class="bi bi-eye me-1"></i>Manage
+              </a>
+              {% set can_toggle = (u.id != current_user.id) and (not u.has_role("super_admin") or is_super_admin) %}
+              {% if can_toggle %}
+                <form
+                  method="post"
+                  action="/admin/users/{{ u.id }}/status"
+                  class="d-inline"
+                  data-confirm="{{ 'Deactivate this user account and revoke active sessions?' if u.is_active else 'Activate this user account?' }}"
+                >
+                  {{ forms.csrf_input(csrf_token) }}
+                  <input type="hidden" name="is_active" value="{{ 'false' if u.is_active else 'true' }}">
+                  <input type="hidden" name="next_url" value="/admin/users?page={{ page }}{{ query_params }}">
+                  {% if u.is_active %}
+                    <button type="submit" class="btn btn-sm btn-outline-danger">Deactivate</button>
+                  {% else %}
+                    <button type="submit" class="btn btn-sm btn-outline-success">Activate</button>
+                  {% endif %}
+                </form>
+              {% endif %}
+            </td>
+          </tr>
+        {% else %}
+          <tr>
+            <td colspan="6" class="text-center text-body-secondary py-4">
+              No users match the selected filters.
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  {{ pg.render_pagination(page, total_pages, "/admin/users", query_params) }}
+</div>
+{% endblock %}

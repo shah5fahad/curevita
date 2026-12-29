@@ -1,0 +1,65 @@
+{% extends "public/base_public.html" %}
+{% import "components/_fee_info.html" as fees %}
+{% import "components/_status_badge.html" as badges %}
+
+{% block content %}
+<section class="py-4 bg-white border-bottom">
+  <div class="container-xl">
+    <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+      <span class="badge text-bg-dark">{{ award.award_type_label }}</span>
+      <span class="badge text-bg-light border">{{ award.year }}</span>
+      {{ badges.status_badge(award.status) }}
+    </div>
+    <h1 class="h2 fw-bold mb-2">{{ award.title }}</h1>
+    <p class="text-body-secondary mb-0">{{ award.summary }}</p>
+  </div>
+</section>
+
+<section class="cv-section">
+  <div class="container-xl">
+    <div class="row g-4">
+      <div class="col-12 col-lg-8 d-grid gap-4">
+        <div class="cv-card p-4">
+          <h2 class="h5 fw-bold mb-3">Eligibility Criteria</h2>
+          <div class="cv-rich-text">{{ award.eligibility_html | safe }}</div>
+        </div>
+        <div class="cv-card p-4">
+          <h2 class="h5 fw-bold mb-3">Nomination Guidelines</h2>
+          <div class="cv-rich-text">{{ award.guidelines_html | safe }}</div>
+        </div>
+        {% if award.categories %}
+          <div class="cv-card p-4">
+            <h2 class="h5 fw-bold mb-3">Categories &amp; Subject Tracks</h2>
+            <div class="list-group list-group-flush">
+              {% for cat in award.categories %}
+                <div class="list-group-item px-0">
+                  <div class="fw-semibold">{{ cat.name }} <span class="badge text-bg-light border ms-1">{{ cat.subject_track }}</span></div>
+                  {% if cat.description %}<div class="small text-body-secondary">{{ cat.description }}</div>{% endif %}
+                </div>
+              {% endfor %}
+            </div>
+          </div>
+        {% endif %}
+      </div>
+
+      <div class="col-12 col-lg-4">
+        <div class="cv-card p-4 sticky-top" style="top: 90px;">
+          {{ fees.fee_info_box(award.fee_amount, award.fee_currency, award.fee_note) }}
+          {% if award.nomination_deadline %}
+            <div class="small text-muted mb-3">
+              Nomination deadline: <strong>{{ award.nomination_deadline }}</strong>
+            </div>
+          {% endif %}
+          <div class="d-grid gap-2">
+            {% if award.status == 'open' %}
+              <a href="/awards/{{ award.slug }}/nominate" class="btn btn-cv-primary">Nominate Now (P70)</a>
+            {% endif %}
+            <a href="/awards/track" class="btn btn-cv-outline btn-sm">Track Nomination (P73)</a>
+            <a href="/awards/winners?award={{ award.slug }}" class="btn btn-outline-secondary btn-sm">View Winners (P74)</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

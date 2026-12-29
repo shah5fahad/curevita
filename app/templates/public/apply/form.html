@@ -1,0 +1,78 @@
+{% extends "public/base_public.html" %}
+{% import "components/_fee_info.html" as fees %}
+{% import "components/_forms.html" as forms %}
+
+{% block content %}
+<section class="py-4 bg-white border-bottom">
+  <div class="container-xl">
+    <span class="badge text-bg-light border mb-2">{{ form_def.module | title }}</span>
+    <h1 class="h2 fw-bold mb-1">{{ form_def.title }}</h1>
+    <p class="text-body-secondary small mb-0">{{ form_def.description }}</p>
+  </div>
+</section>
+
+<section class="cv-section">
+  <div class="container-xl" style="max-width: 840px;">
+    {% if reference_no %}
+      <div class="cv-card p-4 p-md-5 text-center">
+        <i class="bi bi-check-circle-fill text-success fs-1 d-block mb-2"></i>
+        <h2 class="h4 fw-bold mb-2">Application Submitted</h2>
+        <p class="text-body-secondary mb-2">Your application reference number is:</p>
+        <div class="fs-4 fw-bold text-cv-primary mb-4"><code>{{ reference_no }}</code></div>
+        <div class="d-flex justify-content-center flex-wrap gap-2">
+          <a href="/apply" class="btn btn-cv-primary">Back to Apply Hub</a>
+          <a href="/" class="btn btn-outline-secondary">Go Home</a>
+        </div>
+      </div>
+    {% else %}
+      <div class="cv-card p-4 p-md-5">
+        {{ fees.fee_info_box(form_def.fee_amount, form_def.fee_currency, form_def.fee_note) }}
+
+        <form method="post" action="/apply/{{ form_def.form_key }}" enctype="multipart/form-data" data-prevent-double-submit>
+          {{ forms.csrf_input(csrf_token) }}
+          <div class="d-none" aria-hidden="true">
+            <label for="dyn-website">Website</label>
+            <input id="dyn-website" name="website" type="text" tabindex="-1" autocomplete="off">
+          </div>
+
+          {% for sec in sections %}
+            <fieldset class="mb-4 pb-3 border-bottom">
+              <legend class="h6 fw-bold text-cv-primary mb-3">{{ sec.title }}</legend>
+              {% for f in sec.fields %}
+                {% set val = answers.get(f.field_key, "") %}
+                {% if f.field_type == "textarea" %}
+                  {{ forms.textarea_field(f.field_key, f.label, value=val, required=f.is_required) }}
+                {% elif f.field_type == "select" %}
+                  {{ forms.select_field(f.field_key, f.label, f.options, selected=val, required=f.is_required) }}
+                {% elif f.field_type == "checkbox" %}
+                  {{ forms.checkbox_field(f.field_key, f.label, checked=(val == True), required=f.is_required) }}
+                {% elif f.field_type == "file" %}
+                  {{ forms.file_input(f.field_key, f.label, required=f.is_required) }}
+                {% elif f.field_type == "radio" %}
+                  <div class="mb-3">
+                    <div class="form-label fw-semibold small">{{ f.label }}{% if f.is_required %} <span class="text-danger">*</span>{% endif %}</div>
+                    {% for opt in f.options %}
+                      <div class="form-check form-check-inline">
+                        <input id="rad-{{ f.field_key }}-{{ loop.index }}" name="{{ f.field_key }}" type="radio" value="{{ opt.value }}" class="form-check-input" {% if val == opt.value %}checked{% endif %} {% if f.is_required %}required{% endif %}>
+                        <label for="rad-{{ f.field_key }}-{{ loop.index }}" class="form-check-label small">{{ opt.label }}</label>
+                      </div>
+                    {% endfor %}
+                  </div>
+                {% else %}
+                  {{ forms.text_input(f.field_key, f.label, value=val, type=f.field_type, required=f.is_required) }}
+                {% endif %}
+              {% endfor %}
+            </fieldset>
+          {% endfor %}
+
+          {{ forms.text_input("referral_code", "Referral Code (optional)") }}
+          <div class="d-flex gap-2">
+            {{ forms.submit_button("Submit Application") }}
+            <a href="/apply" class="btn btn-outline-secondary">Cancel</a>
+          </div>
+        </form>
+      </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

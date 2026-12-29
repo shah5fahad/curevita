@@ -1,0 +1,36 @@
+{% extends "public/base_public.html" %}
+{% import "components/_external_link.html" as ext %}
+
+{% block content %}
+<section class="py-4 bg-white border-bottom">
+  <div class="container-xl">
+    <h1 class="h2 fw-bold mb-1">Event Gallery (P64)</h1>
+    <p class="text-body-secondary small mb-0">Highlights, photographs, and session recordings from Curevita Research events.</p>
+  </div>
+</section>
+
+<section class="cv-section">
+  <div class="container-xl">
+    <div class="row g-4">
+      {% for item in items %}
+        <div class="col-12 col-md-6 col-lg-4">
+          <div class="cv-card p-4 h-100 d-flex flex-column">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <span class="badge text-bg-light border">{{ item.event_title }}</span>
+              <span class="small text-muted">{{ item.media_type | replace('_', ' ') | title }}</span>
+            </div>
+            <p class="small text-body-secondary mb-3">{{ item.caption or "Event highlight media." }}</p>
+            {% if item.external_url %}
+              <div class="mt-auto">
+                {{ ext.external_journal_button("View Media", item.external_url, variant="btn-cv-outline") }}
+              </div>
+            {% endif %}
+          </div>
+        </div>
+      {% else %}
+        <div class="col-12"><div class="cv-card p-5 text-center text-body-secondary">Gallery items will be published after upcoming events.</div></div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}

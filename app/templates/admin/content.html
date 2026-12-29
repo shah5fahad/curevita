@@ -1,0 +1,321 @@
+{% extends "admin/base_admin.html" %}
+{% import "components/_forms.html" as forms %}
+{% import "components/_status_badge.html" as badges %}
+{% import "components/_admin_crud.html" as crud %}
+
+{% block title %}Content Management – {{ app_name }}{% endblock %}
+
+{% block content %}
+{{ crud.crud_header(
+  "Content Management (ADM04)",
+  "Manage CMS pages, structured page sections, database-driven navigation menus, and per-path SEO metadata. Rich HTML is sanitized automatically.",
+  export_url=export_url,
+  badge_text="Editor"
+) }}
+
+<!-- Pages Filter Bar (Reusable Admin CRUD Pattern) -->
+{{ crud.crud_filter_bar(
+  "/admin/content",
+  q=filter_q,
+  placeholder="Search title, slug, or summary...",
+  filters=[
+    {
+      "name": "status",
+      "label": "Status",
+      "value": selected_status,
+      "all_label": "All statuses",
+      "options": [
+        {"value": "draft", "label": "Draft"},
+        {"value": "published", "label": "Published"},
+      ],
+    },
+  ],
+  sort_options=[
+    {"value": "slug", "label": "Slug A–Z"},
+    {"value": "title", "label": "Title A–Z"},
+    {"value": "newest", "label": "Newest"},
+    {"value": "oldest", "label": "Oldest"},
+  ],
+  selected_sort=selected_sort,
+  shown=(pages | length),
+  total=total
+) }}
+
+<!-- CMS Pages -->
+<div class="row g-4 mb-5">
+  <div class="col-12 col-lg-5">
+    <div class="cv-card p-4">
+      <h2 class="h5 fw-bold mb-3">{{ "Edit Page" if editing_page else "Create Page" }}</h2>
+      <form method="post" action="/admin/content/pages">
+        {{ forms.csrf_input(csrf_token) }}
+        <input type="hidden" name="page_id" value="{{ editing_page.id if editing_page else '' }}">
+        {{ forms.text_input("title", "Title", value=(editing_page.title if editing_page else ""), required=True) }}
+        {{ forms.text_input("slug", "Slug", value=(editing_page.slug if editing_page else ""), placeholder="auto-generated-from-title", help_text="URL path segment, e.g. privacy-policy") }}
+        {{ forms.textarea_field("summary", "Summary", value=(editing_page.summary if editing_page else ""), rows=2) }}
+        {{ forms.textarea_field("body_html", "Body HTML (sanitized)", value=(editing_page.body_html if editing_page else ""), rows=6) }}
+        <div class="mb-3">
+          <label for="page-status" class="form-label fw-semibold small">Status</label>
+          <select id="page-status" name="status" class="form-select">
+            {% for st in page_statuses %}
+              <option value="{{ st }}" {% if editing_page and editing_page.status == st %}selected{% endif %}>{{ st | title }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="d-flex gap-2">
+          {{ forms.submit_button("Save Page") }}
+          {% if editing_page %}
+            <a href="/admin/content" class="btn btn-outline-secondary">Cancel</a>
+          {% endif %}
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="col-12 col-lg-7">
+    <div class="cv-card p-4">
+      <h2 class="h5 fw-bold mb-3">CMS Pages</h2>
+      <div class="table-responsive">
+        <table class="table table-sm table-hover align-middle mb-0">
+          <thead>
+            <tr>
+              <th>Title / Slug</th>
+              <th>Sections</th>
+              <th>Status</th>
+              <th class="text-end">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for p in pages %}
+              <tr>
+                <td>
+                  <div class="fw-semibold">{{ p.title }}</div>
+                  <div class="small text-muted"><code>/{{ p.slug }}</code></div>
+                </td>
+                <td class="small">
+                  <a href="/admin/content/pages/{{ p.id }}/sections" class="btn btn-sm btn-outline-secondary py-0 px-2">
+                    <i class="bi bi-layers me-1"></i>{{ p.sections | length }}
+                  </a>
+                </td>
+                <td>
+                  <form method="post" action="/admin/content/pages/{{ p.id }}/status" class="d-inline-flex align-items-center gap-1">
+                    {{ forms.csrf_input(csrf_token) }}
+                    <input type="hidden" name="status" value="{{ 'draft' if p.status == 'published' else 'published' }}">
+                    {{ badges.status_badge(p.status) }}
+                    <button type="submit" class="btn btn-sm btn-link p-0 ms-1 small" title="Toggle publish status">
+                      {{ "Unpublish" if p.status == "published" else "Publish" }}
+                    </button>
+                  </form>
+                </td>
+                <td class="text-end text-nowrap">
+                  <a href="/admin/content/pages/{{ p.id }}/sections" class="btn btn-sm btn-outline-secondary">Sections</a>
+                  <a href="/admin/content?edit_page={{ p.id }}" class="btn btn-sm btn-outline-primary">Edit</a>
+                  <form method="post" action="/admin/content/pages/{{ p.id }}/delete" class="d-inline" data-confirm="Delete page '{{ p.title }}'?">
+                    {{ forms.csrf_input(csrf_token) }}
+                    <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                  </form>
+                </td>
+              </tr>
+            {% else %}
+              {{ crud.empty_row(4, "No CMS pages match the selected filters.") }}
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {{ crud.crud_pagination_footer(page, total_pages, total, per_page, "/admin/content", query_params) }}
+    </div>
+  </div>
+</div>
+
+<!-- Navigation Menus -->
+<div class="d-flex justify-content-between align-items-center mb-3" id="navigation-menus">
+  <h2 class="h4 fw-bold mb-0">Navigation Menus</h2>
+</div>
+
+{% if editing_menu_item %}
+  <div class="cv-card p-4 mb-4 border-primary">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h3 class="h6 fw-bold mb-0">Edit Menu Item #{{ editing_menu_item.id }}</h3>
+      <a href="/admin/content#navigation-menus" class="btn btn-sm btn-outline-secondary">Cancel</a>
+    </div>
+    <form method="post" action="/admin/content/menu-items/{{ editing_menu_item.id }}/update" class="row g-2 align-items-end">
+      {{ forms.csrf_input(csrf_token) }}
+      <div class="col-12 col-md-3">
+        <label class="form-label small fw-semibold mb-1">Label</label>
+        <input name="label" value="{{ editing_menu_item.label }}" class="form-control form-control-sm" required>
+      </div>
+      <div class="col-12 col-md-4">
+        <label class="form-label small fw-semibold mb-1">URL</label>
+        <input name="url" value="{{ editing_menu_item.url }}" class="form-control form-control-sm" required>
+      </div>
+      <div class="col-6 col-md-1">
+        <label class="form-label small fw-semibold mb-1">Order</label>
+        <input name="sort_order" type="number" value="{{ editing_menu_item.sort_order }}" class="form-control form-control-sm">
+      </div>
+      <div class="col-6 col-md-2 small">
+        <div class="form-check">
+          <input id="edit-nt" name="open_in_new_tab" value="1" type="checkbox" class="form-check-input" {% if editing_menu_item.open_in_new_tab %}checked{% endif %}>
+          <label for="edit-nt" class="form-check-label">New tab</label>
+        </div>
+        <div class="form-check">
+          <input id="edit-cta" name="is_cta" value="1" type="checkbox" class="form-check-input" {% if editing_menu_item.is_cta %}checked{% endif %}>
+          <label for="edit-cta" class="form-check-label">CTA</label>
+        </div>
+        <div class="form-check">
+          <input id="edit-act" name="is_active" value="1" type="checkbox" class="form-check-input" {% if editing_menu_item.is_active %}checked{% endif %}>
+          <label for="edit-act" class="form-check-label">Active</label>
+        </div>
+      </div>
+      <div class="col-12 col-md-2 text-md-end">
+        <button type="submit" class="btn btn-sm btn-cv-primary">Update Item</button>
+      </div>
+    </form>
+  </div>
+{% endif %}
+
+<div class="row g-4 mb-5">
+  {% for menu in menus %}
+    <div class="col-12 col-xl-6">
+      <div class="cv-card p-4 h-100">
+        <h3 class="h6 fw-bold mb-3">{{ menu.name }} <code class="ms-1">{{ menu.code }}</code></h3>
+        <div class="table-responsive mb-3">
+          <table class="table table-sm align-middle mb-0">
+            <thead>
+              <tr>
+                <th>Label</th>
+                <th>URL</th>
+                <th>Order</th>
+                <th>Active</th>
+                <th class="text-end">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for item in menu.items %}
+                <tr>
+                  <td>{{ item.label }}{% if item.is_cta %} <span class="badge text-bg-info">CTA</span>{% endif %}</td>
+                  <td class="small"><code>{{ item.url }}</code></td>
+                  <td class="small">{{ item.sort_order }}</td>
+                  <td>
+                    <span class="badge {% if item.is_active %}text-bg-success{% else %}text-bg-secondary{% endif %}">
+                      {{ "Yes" if item.is_active else "No" }}
+                    </span>
+                  </td>
+                  <td class="text-end text-nowrap">
+                    <a href="/admin/content?edit_menu_item={{ item.id }}#navigation-menus" class="btn btn-sm btn-outline-primary">Edit</a>
+                    <form method="post" action="/admin/content/menu-items/{{ item.id }}/toggle" class="d-inline">
+                      {{ forms.csrf_input(csrf_token) }}
+                      <button type="submit" class="btn btn-sm btn-outline-secondary">Toggle</button>
+                    </form>
+                    <form method="post" action="/admin/content/menu-items/{{ item.id }}/delete" class="d-inline" data-confirm="Remove menu item '{{ item.label }}'?">
+                      {{ forms.csrf_input(csrf_token) }}
+                      <button type="submit" class="btn btn-sm btn-outline-danger">&times;</button>
+                    </form>
+                  </td>
+                </tr>
+              {% else %}
+                <tr><td colspan="5" class="text-body-secondary small text-center py-2">No items.</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        <form method="post" action="/admin/content/menus/{{ menu.id }}/items" class="row g-2 align-items-end border-top pt-3">
+          {{ forms.csrf_input(csrf_token) }}
+          <div class="col-5">
+            <label class="form-label small mb-1">Label</label>
+            <input name="label" class="form-control form-control-sm" required>
+          </div>
+          <div class="col-5">
+            <label class="form-label small mb-1">URL</label>
+            <input name="url" class="form-control form-control-sm" placeholder="/path" required>
+          </div>
+          <div class="col-2">
+            <label class="form-label small mb-1">Order</label>
+            <input name="sort_order" type="number" value="10" class="form-control form-control-sm">
+          </div>
+          <div class="col-auto">
+            <div class="form-check form-check-inline small">
+              <input id="nt-{{ menu.id }}" name="open_in_new_tab" value="true" type="checkbox" class="form-check-input">
+              <label for="nt-{{ menu.id }}" class="form-check-label">New tab</label>
+            </div>
+            <div class="form-check form-check-inline small">
+              <input id="cta-{{ menu.id }}" name="is_cta" value="true" type="checkbox" class="form-check-input">
+              <label for="cta-{{ menu.id }}" class="form-check-label">CTA</label>
+            </div>
+          </div>
+          <div class="col-auto ms-auto">
+            <button type="submit" class="btn btn-sm btn-cv-primary">Add Item</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  {% endfor %}
+</div>
+
+<!-- Per-Path SEO Metadata -->
+<h2 class="h4 fw-bold mb-3" id="seo-meta">SEO &amp; Open Graph Metadata</h2>
+<div class="row g-4">
+  <div class="col-12 col-lg-5">
+    <div class="cv-card p-4">
+      <h3 class="h6 fw-bold mb-3">{{ "Edit SEO Entry" if editing_seo else "Add / Update SEO Entry" }}</h3>
+      <form method="post" action="/admin/content/seo">
+        {{ forms.csrf_input(csrf_token) }}
+        <input type="hidden" name="seo_id" value="{{ editing_seo.id if editing_seo else '' }}">
+        {{ forms.text_input("path", "Path", value=(editing_seo.path if editing_seo else ""), required=True, placeholder="/about") }}
+        {{ forms.text_input("meta_title", "Meta Title", value=(editing_seo.meta_title if editing_seo else ""), maxlength="200") }}
+        {{ forms.textarea_field("meta_description", "Meta Description", value=(editing_seo.meta_description if editing_seo else ""), rows=2) }}
+        {{ forms.text_input("canonical_url", "Canonical URL", value=(editing_seo.canonical_url if editing_seo else ""), placeholder="https://curevita.org/about") }}
+        {{ forms.text_input("og_title", "OG Title", value=(editing_seo.og_title if editing_seo else "")) }}
+        {{ forms.textarea_field("og_description", "OG Description", value=(editing_seo.og_description if editing_seo else ""), rows=2) }}
+        {{ forms.text_input("og_image_url", "OG Image URL", value=(editing_seo.og_image_url if editing_seo else "")) }}
+        {{ forms.checkbox_field("noindex", "Noindex (hide from search engines)", checked=(editing_seo.noindex if editing_seo else False)) }}
+        <div class="d-flex gap-2">
+          {{ forms.submit_button("Save SEO Meta") }}
+          {% if editing_seo %}
+            <a href="/admin/content#seo-meta" class="btn btn-outline-secondary">Cancel</a>
+          {% endif %}
+        </div>
+      </form>
+    </div>
+  </div>
+  <div class="col-12 col-lg-7">
+    <div class="cv-card p-4">
+      <h3 class="h6 fw-bold mb-3">Configured SEO Paths ({{ seo_items | length }})</h3>
+      <div class="table-responsive">
+        <table class="table table-sm align-middle mb-0">
+          <thead>
+            <tr>
+              <th>Path</th>
+              <th>Title</th>
+              <th>Indexing</th>
+              <th class="text-end">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for seo_row in seo_items %}
+              <tr>
+                <td><code>{{ seo_row.path }}</code></td>
+                <td class="small">{{ seo_row.meta_title or "—" }}</td>
+                <td>
+                  {% if seo_row.noindex %}
+                    <span class="badge text-bg-warning">noindex</span>
+                  {% else %}
+                    <span class="badge text-bg-success-subtle text-success">index</span>
+                  {% endif %}
+                </td>
+                <td class="text-end text-nowrap">
+                  <a href="/admin/content?edit_seo={{ seo_row.id }}#seo-meta" class="btn btn-sm btn-outline-primary">Edit</a>
+                  <form method="post" action="/admin/content/seo/{{ seo_row.id }}/delete" class="d-inline" data-confirm="Delete SEO entry for '{{ seo_row.path }}'?">
+                    {{ forms.csrf_input(csrf_token) }}
+                    <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                  </form>
+                </td>
+              </tr>
+            {% else %}
+              {{ crud.empty_row(4, "No per-path SEO overrides configured yet.") }}
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

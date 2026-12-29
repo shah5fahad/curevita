@@ -1,0 +1,357 @@
+{% extends "admin/base_admin.html" %}
+{% import "components/_forms.html" as forms %}
+{% import "components/_status_badge.html" as badges %}
+{% import "components/_admin_crud.html" as crud %}
+
+{% block title %}Events Management – {{ app_name }}{% endblock %}
+
+{% block content %}
+{{ crud.crud_header(
+  "Events Management (ADM07)",
+  "Create and edit events, manage speakers and sessions, track registrations, review abstracts/papers, and issue verifiable certificates.",
+  create_url="/admin/events?new=1",
+  create_label="New Event",
+  badge_text="Editor"
+) }}
+
+<form method="get" action="/admin/events" class="cv-card p-3 mb-4">
+  <div class="row g-2 align-items-end">
+    <div class="col-12 col-md-5">
+      <label for="ev-q" class="form-label small fw-semibold mb-1">Search Events</label>
+      <input id="ev-q" type="search" name="q" value="{{ filter_q }}" class="form-control form-control-sm" placeholder="Title, slug, or venue...">
+    </div>
+    <div class="col-6 col-md-3">
+      <label for="ev-type" class="form-label small fw-semibold mb-1">Type</label>
+      <select id="ev-type" name="event_type" class="form-select form-select-sm">
+        <option value="">All types</option>
+        {% for t in event_types %}
+          <option value="{{ t }}" {% if selected_type == t %}selected{% endif %}>{{ t | upper if t == 'fdp' else t | title }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-6 col-md-2">
+      <label for="ev-status" class="form-label small fw-semibold mb-1">Status</label>
+      <select id="ev-status" name="status" class="form-select form-select-sm">
+        <option value="">All</option>
+        {% for st in event_statuses %}
+          <option value="{{ st }}" {% if selected_status == st %}selected{% endif %}>{{ st | title }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-12 col-md-2 d-flex gap-2">
+      <button type="submit" class="btn btn-sm btn-cv-primary flex-grow-1">Filter</button>
+      <a href="/admin/events" class="btn btn-sm btn-outline-secondary">Reset</a>
+    </div>
+  </div>
+</form>
+
+<div class="row g-4">
+  <!-- Event Selector Sidebar -->
+  <div class="col-12 col-xl-4">
+    <div class="cv-card p-3">
+      <h2 class="h6 fw-bold mb-3">All Events ({{ events | length }})</h2>
+      <div class="list-group">
+        {% for ev in events %}
+          <a href="/admin/events?event_id={{ ev.id }}" class="list-group-item list-group-item-action {% if selected_event and selected_event.id == ev.id and not show_create_form %}active{% endif %}">
+            <div class="d-flex justify-content-between align-items-center gap-2">
+              <span class="fw-semibold text-truncate">{{ ev.title }}</span>
+              <span class="badge text-bg-light text-dark flex-shrink-0">{{ ev.event_type }}</span>
+            </div>
+            <div class="small opacity-75">
+              {{ ev.status | title }} &middot; {{ ev.start_date.strftime('%d %b %Y') if ev.start_date else 'TBA' }}
+            </div>
+          </a>
+        {% else %}
+          <div class="small text-body-secondary text-center py-3">No events match the filter.</div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Workspace -->
+  <div class="col-12 col-xl-8 d-grid gap-4">
+    {% if show_create_form or editing %}
+      <div class="cv-card p-4">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h2 class="h5 fw-bold mb-0">{{ "Edit Event: " ~ editing.title if editing else "Create New Event" }}</h2>
+          <a href="/admin/events{% if editing %}?event_id={{ editing.id }}{% endif %}" class="btn btn-sm btn-outline-secondary">Cancel</a>
+        </div>
+        <form method="post" action="/admin/events">
+          {{ forms.csrf_input(csrf_token) }}
+          <input type="hidden" name="event_id" value="{{ editing.id if editing else '' }}">
+          <div class="row g-2">
+            <div class="col-12 col-md-7">{{ forms.text_input("title", "Title", value=(editing.title if editing else ""), required=True) }}</div>
+            <div class="col-12 col-md-5">{{ forms.text_input("slug", "Slug", value=(editing.slug if editing else ""), placeholder="auto-generated") }}</div>
+          </div>
+          <div class="row g-2 mb-3">
+            <div class="col-4">
+              <label class="form-label small fw-semibold">Type</label>
+              <select name="event_type" class="form-select form-select-sm">
+                {% for t in event_types %}
+                  <option value="{{ t }}" {% if editing and editing.event_type == t %}selected{% endif %}>{{ t | upper if t == 'fdp' else t | title }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="col-4">
+              <label class="form-label small fw-semibold">Scope</label>
+              <select name="scope" class="form-select form-select-sm">
+                {% for sc in event_scopes %}
+                  <option value="{{ sc }}" {% if editing and editing.scope == sc %}selected{% endif %}>{{ sc | title }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="col-4">
+              <label class="form-label small fw-semibold">Mode</label>
+              <select name="mode" class="form-select form-select-sm">
+                {% for md in event_modes %}
+                  <option value="{{ md }}" {% if editing and editing.mode == md %}selected{% endif %}>{{ md | title }}</option>
+                {% endfor %}
+              </select>
+            </div>
+          </div>
+          <div class="row g-2">
+            <div class="col-12 col-md-8">{{ forms.text_input("venue", "Venue / Platform", value=(editing.venue if editing else "")) }}</div>
+            <div class="col-12 col-md-4 mb-3">
+              <label class="form-label small fw-semibold">Status</label>
+              <select name="status" class="form-select">
+                {% for st in event_statuses %}
+                  <option value="{{ st }}" {% if editing and editing.status == st %}selected{% elif not editing and st == 'upcoming' %}selected{% endif %}>{{ st | title }}</option>
+                {% endfor %}
+              </select>
+            </div>
+          </div>
+          <div class="row g-2 mb-3">
+            <div class="col-6 col-md-3">
+              <label class="form-label small fw-semibold">Start</label>
+              <input name="start_date" type="datetime-local" value="{{ editing.start_date.strftime('%Y-%m-%dT%H:%M') if editing and editing.start_date else '' }}" class="form-control form-control-sm">
+            </div>
+            <div class="col-6 col-md-3">
+              <label class="form-label small fw-semibold">End</label>
+              <input name="end_date" type="datetime-local" value="{{ editing.end_date.strftime('%Y-%m-%dT%H:%M') if editing and editing.end_date else '' }}" class="form-control form-control-sm">
+            </div>
+            <div class="col-6 col-md-3">
+              <label class="form-label small fw-semibold">Reg. Deadline</label>
+              <input name="registration_deadline" type="date" value="{{ editing.registration_deadline.isoformat() if editing and editing.registration_deadline else '' }}" class="form-control form-control-sm">
+            </div>
+            <div class="col-6 col-md-3">
+              <label class="form-label small fw-semibold">Abstract Deadline</label>
+              <input name="abstract_deadline" type="date" value="{{ editing.abstract_deadline.isoformat() if editing and editing.abstract_deadline else '' }}" class="form-control form-control-sm">
+            </div>
+          </div>
+          <div class="row g-2">
+            <div class="col-5 col-md-3">{{ forms.text_input("fee_amount", "Fee Amount (info)", type="number", value=(editing.fee_amount if editing and editing.fee_amount is not none else "")) }}</div>
+            <div class="col-3 col-md-2">{{ forms.text_input("fee_currency", "Currency", value=(editing.fee_currency if editing else "INR")) }}</div>
+            <div class="col-12 col-md-7">{{ forms.text_input("fee_note", "Offline Fee Note", value=(editing.fee_note if editing else ""), placeholder="Offline payment instructions") }}</div>
+          </div>
+          {{ forms.textarea_field("summary", "Summary", value=(editing.summary if editing else ""), rows=2) }}
+          {{ forms.textarea_field("description_html", "Description HTML (sanitized)", value=(editing.description_html if editing else ""), rows=4) }}
+          <div class="d-flex flex-wrap gap-4 mb-3">
+            {{ forms.checkbox_field("is_free", "Free Event", checked=(editing.is_free if editing else False)) }}
+            {{ forms.checkbox_field("is_featured", "Featured on Home", checked=(editing.is_featured if editing else False)) }}
+          </div>
+          {{ forms.submit_button("Save Event") }}
+        </form>
+      </div>
+    {% endif %}
+
+    {% if selected_event and not show_create_form %}
+      <!-- Event Header Actions -->
+      <div class="cv-card p-3 p-md-4 d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <div>
+          <h2 class="h5 fw-bold mb-0">{{ selected_event.title }}</h2>
+          <div class="small text-body-secondary">
+            <code>/events/{{ selected_event.slug }}</code> &middot; {{ selected_event.event_type | title }} &middot; {{ selected_event.status | title }}
+          </div>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+          <a href="/admin/events?edit={{ selected_event.id }}" class="btn btn-sm btn-outline-primary">Edit Event</a>
+          <a href="/events/{{ selected_event.slug }}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-secondary">Public Page</a>
+          <form method="post" action="/admin/events/{{ selected_event.id }}/delete" class="d-inline" data-confirm="Delete this event?">
+            {{ forms.csrf_input(csrf_token) }}
+            <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+          </form>
+        </div>
+      </div>
+
+      <!-- Participants & Certificates -->
+      <div class="cv-card p-4">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+          <h3 class="h6 fw-bold mb-0">Participants &amp; Certificates ({{ registrations | length }})</h3>
+          <div class="d-flex flex-wrap gap-2">
+            <a href="/admin/events/{{ selected_event.id }}/registrations/export" class="btn btn-sm btn-outline-secondary">
+              <i class="bi bi-download me-1"></i>CSV
+            </a>
+            <form method="post" action="/admin/events/{{ selected_event.id }}/certificates/bulk" class="m-0" data-confirm="Issue certificates for all attended participants without one?">
+              {{ forms.csrf_input(csrf_token) }}
+              <button type="submit" class="btn btn-sm btn-outline-success">
+                <i class="bi bi-award me-1"></i>Bulk Issue (Attended)
+              </button>
+            </form>
+          </div>
+        </div>
+        <div class="table-responsive">
+          <table class="table table-sm align-middle mb-0">
+            <thead>
+              <tr>
+                <th>Ref / Participant</th>
+                <th>Category</th>
+                <th>Attendance</th>
+                <th>Certificate</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for r in registrations %}
+                <tr>
+                  <td>
+                    <div class="fw-semibold">{{ r.participant_name }}</div>
+                    <div class="small text-muted"><code>{{ r.reference_no }}</code> &middot; {{ r.participant_email }}</div>
+                  </td>
+                  <td class="small">{{ r.ticket_type | title }}</td>
+                  <td>
+                    <form method="post" action="/admin/events/registrations/{{ r.id }}/attendance" class="d-flex gap-1">
+                      {{ forms.csrf_input(csrf_token) }}
+                      <input type="hidden" name="event_id" value="{{ selected_event.id }}">
+                      <select name="attendance_status" class="form-select form-select-sm">
+                        {% for opt in attendance_options %}
+                          <option value="{{ opt }}" {% if r.attendance_status == opt %}selected{% endif %}>{{ opt | title }}</option>
+                        {% endfor %}
+                      </select>
+                      <button type="submit" class="btn btn-sm btn-outline-primary">Save</button>
+                    </form>
+                  </td>
+                  <td>
+                    {% if r.certificate_no %}
+                      <a href="/certificates/verify/{{ r.certificate_no }}" target="_blank" rel="noopener noreferrer" class="small"><code>{{ r.certificate_no }}</code></a>
+                    {% else %}
+                      <form method="post" action="/admin/events/registrations/{{ r.id }}/certificate" class="m-0">
+                        {{ forms.csrf_input(csrf_token) }}
+                        <input type="hidden" name="event_id" value="{{ selected_event.id }}">
+                        <button type="submit" class="btn btn-sm btn-outline-success">Issue Cert</button>
+                      </form>
+                    {% endif %}
+                  </td>
+                </tr>
+              {% else %}
+                {{ crud.empty_row(4, "No participants registered yet.") }}
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Abstracts, Papers & Speaker Submissions -->
+      <div class="cv-card p-4">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+          <h3 class="h6 fw-bold mb-0">Abstracts, Papers &amp; Speaker Applications ({{ submissions | length }})</h3>
+          <a href="/admin/events/{{ selected_event.id }}/submissions/export" class="btn btn-sm btn-outline-secondary">
+            <i class="bi bi-download me-1"></i>CSV
+          </a>
+        </div>
+        <div class="table-responsive">
+          <table class="table table-sm align-middle mb-0">
+            <thead>
+              <tr>
+                <th>Ref / Title</th>
+                <th>Type</th>
+                <th>Author</th>
+                <th>Status / Review</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for s in submissions %}
+                <tr>
+                  <td>
+                    <div class="fw-semibold">{{ s.title }}</div>
+                    <div class="small text-muted"><code>{{ s.reference_no }}</code></div>
+                  </td>
+                  <td class="small">{{ s.submission_type | title }}</td>
+                  <td class="small">{{ s.presenting_author }}</td>
+                  <td>
+                    <form method="post" action="/admin/events/submissions/{{ s.id }}/status" class="d-flex gap-1 align-items-center">
+                      {{ forms.csrf_input(csrf_token) }}
+                      <input type="hidden" name="event_id" value="{{ selected_event.id }}">
+                      <select name="status" class="form-select form-select-sm">
+                        {% for st in submission_statuses %}
+                          <option value="{{ st }}" {% if s.status == st %}selected{% endif %}>{{ st | replace('_', ' ') | title }}</option>
+                        {% endfor %}
+                      </select>
+                      <button type="submit" class="btn btn-sm btn-outline-primary">Save</button>
+                    </form>
+                  </td>
+                </tr>
+              {% else %}
+                {{ crud.empty_row(4, "No submissions yet.") }}
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Speakers & Sessions -->
+      <div class="row g-4">
+        <div class="col-12 col-md-6">
+          <div class="cv-card p-4 h-100">
+            <h3 class="h6 fw-bold mb-3">Speakers ({{ selected_event.speakers | length }})</h3>
+            <ul class="list-group list-group-flush mb-3">
+              {% for sp in selected_event.speakers %}
+                <li class="list-group-item px-0 d-flex justify-content-between align-items-start gap-2">
+                  <div class="small">
+                    <div class="fw-semibold">{{ sp.full_name }}</div>
+                    <div class="text-muted">{{ sp.role_label }}{% if sp.affiliation %} &middot; {{ sp.affiliation }}{% endif %}</div>
+                  </div>
+                  <form method="post" action="/admin/events/speakers/{{ sp.id }}/delete" class="m-0">
+                    {{ forms.csrf_input(csrf_token) }}
+                    <button type="submit" class="btn btn-sm btn-outline-danger py-0 px-2">&times;</button>
+                  </form>
+                </li>
+              {% else %}
+                <li class="list-group-item px-0 small text-body-secondary">No speakers added yet.</li>
+              {% endfor %}
+            </ul>
+            <form method="post" action="/admin/events/{{ selected_event.id }}/speakers" class="d-grid gap-2 border-top pt-3">
+              {{ forms.csrf_input(csrf_token) }}
+              <input name="full_name" class="form-control form-control-sm" placeholder="Speaker full name" required>
+              <div class="row g-2">
+                <div class="col-5"><input name="role_label" value="Speaker" class="form-control form-control-sm" placeholder="Role"></div>
+                <div class="col-7"><input name="affiliation" class="form-control form-control-sm" placeholder="Affiliation"></div>
+              </div>
+              <button type="submit" class="btn btn-sm btn-outline-primary">Add Speaker</button>
+            </form>
+          </div>
+        </div>
+
+        <div class="col-12 col-md-6">
+          <div class="cv-card p-4 h-100">
+            <h3 class="h6 fw-bold mb-3">Sessions / Schedule ({{ selected_event.sessions | length }})</h3>
+            <ul class="list-group list-group-flush mb-3">
+              {% for sess in selected_event.sessions %}
+                <li class="list-group-item px-0 d-flex justify-content-between align-items-start gap-2">
+                  <div class="small">
+                    <div class="fw-semibold">{{ sess.title }}</div>
+                    <div class="text-muted">{{ sess.track or 'General' }}{% if sess.speaker_name %} &middot; {{ sess.speaker_name }}{% endif %}</div>
+                  </div>
+                  <form method="post" action="/admin/events/sessions/{{ sess.id }}/delete" class="m-0">
+                    {{ forms.csrf_input(csrf_token) }}
+                    <button type="submit" class="btn btn-sm btn-outline-danger py-0 px-2">&times;</button>
+                  </form>
+                </li>
+              {% else %}
+                <li class="list-group-item px-0 small text-body-secondary">No sessions scheduled yet.</li>
+              {% endfor %}
+            </ul>
+            <form method="post" action="/admin/events/{{ selected_event.id }}/sessions" class="d-grid gap-2 border-top pt-3">
+              {{ forms.csrf_input(csrf_token) }}
+              <input name="title" class="form-control form-control-sm" placeholder="Session title" required>
+              <div class="row g-2">
+                <div class="col-6"><input name="track" class="form-control form-control-sm" placeholder="Track"></div>
+                <div class="col-6"><input name="speaker_name" class="form-control form-control-sm" placeholder="Speaker"></div>
+              </div>
+              <button type="submit" class="btn btn-sm btn-outline-primary">Add Session</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

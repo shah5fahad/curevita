@@ -1,0 +1,122 @@
+{% extends "public/base_public.html" %}
+{% import "components/_status_badge.html" as badges %}
+
+{% block content %}
+<section class="cv-section">
+  <div class="container-xl">
+    <div class="row g-4">
+      <div class="col-12 col-lg-8">
+        <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+          <span class="badge text-bg-light border">{{ program.type_label }}</span>
+          {{ badges.status_badge(program.status) }}
+        </div>
+        <h1 class="h2 fw-bold mb-3">{{ program.title }}</h1>
+        <p class="lead text-body-secondary mb-4">{{ program.summary }}</p>
+
+        <div class="cv-card p-4 mb-4">
+          <h2 class="h5 fw-bold mb-3">Program Overview</h2>
+          {% if program.description_html %}
+            <div>{{ program.description_html | safe }}</div>
+          {% else %}
+            <p class="small text-body-secondary mb-0">Contact our academic team for the detailed syllabus.</p>
+          {% endif %}
+        </div>
+
+        {% if program.eligibility_text %}
+          <div class="cv-card p-4 mb-4">
+            <h2 class="h5 fw-bold mb-2">Eligibility Criteria</h2>
+            <p class="small text-body-secondary mb-0">{{ program.eligibility_text }}</p>
+          </div>
+        {% endif %}
+
+        {% if program.batches %}
+          <div class="cv-card p-4 mb-4">
+            <h2 class="h5 fw-bold mb-3">Upcoming Batches</h2>
+            <div class="table-responsive">
+              <table class="table table-sm mb-0 align-middle">
+                <thead>
+                  <tr><th>Batch</th><th>Code</th><th>Dates</th><th>Status</th></tr>
+                </thead>
+                <tbody>
+                  {% for b in program.batches %}
+                    <tr>
+                      <td>{{ b.title }}</td>
+                      <td><code>{{ b.code }}</code></td>
+                      <td class="small">{{ b.start_date or "TBA" }}{% if b.end_date %} &ndash; {{ b.end_date }}{% endif %}</td>
+                      <td>{{ badges.status_badge(b.status) }}</td>
+                    </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        {% endif %}
+
+        {% if program.instructions %}
+          <div class="cv-card p-4">
+            <h2 class="h5 fw-bold mb-2">Registration Instructions</h2>
+            <p class="small text-body-secondary mb-0">{{ program.instructions }}</p>
+          </div>
+        {% endif %}
+      </div>
+
+      <div class="col-12 col-lg-4">
+        <div class="cv-card p-4 mb-4">
+          <h2 class="h5 fw-bold mb-3">Program Summary</h2>
+          <dl class="row small mb-3">
+            <dt class="col-5">Duration</dt>
+            <dd class="col-7">{{ program.duration_text or "Flexible" }}</dd>
+            <dt class="col-5">Fee (info)</dt>
+            <dd class="col-7">
+              {% if program.fee_amount is not none %}
+                {{ program.fee_currency }} {{ program.fee_amount }}<br>
+                <span class="text-muted">Paid offline after approval</span>
+              {% else %}
+                No fee listed
+              {% endif %}
+            </dd>
+          </dl>
+          <div class="d-grid gap-2">
+            {% if program.status == 'open' %}
+              <a href="/programs/{{ program.slug }}/apply" class="btn btn-cv-primary">Apply Now</a>
+            {% endif %}
+            <a href="/certificates/verify" class="btn btn-cv-outline btn-sm">Verify Certificate</a>
+          </div>
+        </div>
+
+        <!-- Interactive Eligibility Checker -->
+        <div class="cv-card p-4">
+          <h2 class="h6 fw-bold mb-2"><i class="bi bi-check2-square me-1 text-cv-primary"></i>Check Eligibility</h2>
+          <form method="get" action="/programs/{{ program.slug }}">
+            <div class="mb-2">
+              <label for="elig-qual" class="form-label small fw-semibold mb-1">Your Qualification</label>
+              <select id="elig-qual" name="qualification" class="form-select form-select-sm" required>
+                <option value="">Select&hellip;</option>
+                {% for q in qualifications %}
+                  <option value="{{ q.value }}" {% if checked_qualification == q.value %}selected{% endif %}>{{ q.label }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="mb-3">
+              <label for="elig-disc" class="form-label small fw-semibold mb-1">Discipline (optional)</label>
+              <input id="elig-disc" name="discipline" type="text" class="form-control form-control-sm" value="{{ checked_discipline }}" placeholder="e.g., Biotechnology">
+            </div>
+            <button type="submit" class="btn btn-sm btn-cv-outline w-100">Check Eligibility</button>
+          </form>
+
+          {% if eligibility %}
+            <div class="alert {% if eligibility.eligible %}alert-success{% else %}alert-warning{% endif %} small mt-3 mb-0">
+              <strong>{{ eligibility.summary }}</strong>
+              {% if eligibility.reasons %}
+                <ul class="mb-0 mt-1 ps-3">
+                  {% for r in eligibility.reasons %}<li>{{ r }}</li>{% endfor %}
+                </ul>
+              {% endif %}
+            </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

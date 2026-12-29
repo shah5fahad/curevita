@@ -1,0 +1,100 @@
+{% extends "public/base_public.html" %}
+{% import "components/_fee_info.html" as fees %}
+{% import "components/_status_badge.html" as badges %}
+
+{% block content %}
+<section class="py-4 bg-white border-bottom">
+  <div class="container-xl">
+    <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+      <span class="badge text-bg-dark">{{ event.event_type_label }}</span>
+      <span class="badge text-bg-light border">{{ event.scope_label }}</span>
+      <span class="badge text-bg-light border">{{ event.mode_label }}</span>
+      {{ badges.status_badge(event.status) }}
+    </div>
+    <h1 class="h2 fw-bold mb-2">{{ event.title }}</h1>
+    <p class="text-body-secondary mb-2">{{ event.summary }}</p>
+    <div class="small text-muted">
+      <i class="bi bi-calendar-event me-1"></i>{{ event.start_date }}{% if event.end_date %} &ndash; {{ event.end_date }}{% endif %}
+      {% if event.venue %}<span class="ms-3"><i class="bi bi-geo-alt me-1"></i>{{ event.venue }}</span>{% endif %}
+    </div>
+  </div>
+</section>
+
+<section class="cv-section">
+  <div class="container-xl">
+    <div class="row g-4">
+      <div class="col-12 col-lg-8 d-grid gap-4">
+        <div class="cv-card p-4">
+          <h2 class="h5 fw-bold mb-3">About This Event</h2>
+          <div class="cv-rich-text">{{ event.description_html | safe }}</div>
+        </div>
+
+        {% if event.sessions %}
+          <div class="cv-card p-4">
+            <h2 class="h5 fw-bold mb-3">Schedule &amp; Tracks</h2>
+            <div class="list-group list-group-flush">
+              {% for s in event.sessions %}
+                <div class="list-group-item px-0">
+                  <div class="d-flex flex-wrap justify-content-between gap-2">
+                    <h3 class="h6 fw-bold mb-1">{{ s.title }}</h3>
+                    {% if s.track %}<span class="badge text-bg-light border">{{ s.track }}</span>{% endif %}
+                  </div>
+                  <div class="small text-muted mb-1">
+                    {% if s.time_label %}{{ s.time_label }}{% endif %}
+                    {% if s.speaker_name %} &middot; {{ s.speaker_name }}{% endif %}
+                  </div>
+                  {% if s.description %}<p class="small text-body-secondary mb-0">{{ s.description }}</p>{% endif %}
+                </div>
+              {% endfor %}
+            </div>
+          </div>
+        {% endif %}
+
+        {% if event.speakers %}
+          <div class="cv-card p-4">
+            <h2 class="h5 fw-bold mb-3">Speakers</h2>
+            <div class="row g-3">
+              {% for sp in event.speakers %}
+                <div class="col-12 col-md-6">
+                  <div class="p-3 border rounded h-100">
+                    <div class="fw-bold">{{ sp.full_name }}</div>
+                    <div class="small text-muted mb-1">{{ sp.role_label }}{% if sp.affiliation %} &middot; {{ sp.affiliation }}{% endif %}</div>
+                    {% if sp.bio %}<div class="small text-body-secondary">{{ sp.bio }}</div>{% endif %}
+                  </div>
+                </div>
+              {% endfor %}
+            </div>
+          </div>
+        {% endif %}
+      </div>
+
+      <div class="col-12 col-lg-4">
+        <div id="fees" class="cv-card p-4 sticky-top" style="top: 90px;">
+          {{ fees.fee_info_box(event.fee_amount, event.fee_currency, event.fee_note) }}
+          <dl class="row small mb-3">
+            {% if event.registration_deadline %}
+              <dt class="col-6 text-muted">Reg. Deadline</dt>
+              <dd class="col-6">{{ event.registration_deadline }}</dd>
+            {% endif %}
+            {% if event.abstract_deadline %}
+              <dt class="col-6 text-muted">Abstract Deadline</dt>
+              <dd class="col-6">{{ event.abstract_deadline }}</dd>
+            {% endif %}
+          </dl>
+          <div class="d-grid gap-2">
+            {% if event.status in ['upcoming', 'ongoing'] %}
+              <a href="/events/{{ event.slug }}/register" class="btn btn-cv-primary">Register Now (P58)</a>
+              <a href="/events/{{ event.slug }}/abstract" class="btn btn-cv-outline btn-sm">Submit Abstract (P59)</a>
+              <a href="/events/{{ event.slug }}/paper" class="btn btn-cv-outline btn-sm">Submit Event Paper (P60)</a>
+              <a href="/events/{{ event.slug }}/speaker" class="btn btn-outline-secondary btn-sm">Apply as Speaker (P61)</a>
+            {% else %}
+              <a href="/events/gallery" class="btn btn-outline-secondary btn-sm">View Event Gallery (P64)</a>
+            {% endif %}
+            <a href="/certificates/verify" class="btn btn-outline-secondary btn-sm">Verify Event Certificate (P63)</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

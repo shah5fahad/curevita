@@ -1,0 +1,84 @@
+{% extends "public/base_public.html" %}
+{% import "components/_status_badge.html" as badges %}
+
+{% block content %}
+<section class="cv-section">
+  <div class="container-xl">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-3 mb-4">
+      <div>
+        <h1 class="h2 fw-bold mb-1">{{ heading }}</h1>
+        <p class="text-body-secondary mb-0">{{ subtitle }}</p>
+      </div>
+      <a href="/certificates/verify" class="btn btn-cv-outline flex-shrink-0">
+        <i class="bi bi-patch-check me-1"></i>Verify Certificate
+      </a>
+    </div>
+
+    <!-- Program Type Navigation Pills -->
+    <div class="d-flex flex-wrap gap-2 mb-3">
+      <a href="/programs" class="btn btn-sm {% if not selected_type %}btn-cv-primary{% else %}btn-outline-secondary{% endif %}">
+        All Programs
+      </a>
+      {% for pt in program_types %}
+        <a
+          href="{{ pt.path }}"
+          class="btn btn-sm {% if selected_type == pt.value %}btn-cv-primary{% else %}btn-outline-secondary{% endif %}"
+        >{{ pt.label }}</a>
+      {% endfor %}
+    </div>
+
+    <form method="get" class="cv-card p-3 mb-4">
+      <div class="row g-2 align-items-end">
+        <div class="col-12 col-md-9">
+          <label for="prog-q" class="form-label small fw-semibold mb-1">Search Programs</label>
+          <input id="prog-q" name="q" type="search" class="form-control form-control-sm" value="{{ q }}" placeholder="Search by title or topic...">
+        </div>
+        <div class="col-12 col-md-3 d-flex gap-2">
+          <button type="submit" class="btn btn-sm btn-cv-primary flex-grow-1">Search</button>
+          <a href="{{ current_path }}" class="btn btn-sm btn-outline-secondary">Reset</a>
+        </div>
+      </div>
+    </form>
+
+    {% if programs %}
+      <div class="row g-4">
+        {% for prog in programs %}
+          <div class="col-12 col-md-6 col-lg-4">
+            <article class="cv-card cv-card-hover p-4 h-100 d-flex flex-column">
+              <div class="d-flex justify-content-between align-items-center gap-2 mb-2">
+                <span class="badge text-bg-light border">{{ prog.type_label }}</span>
+                {{ badges.status_badge(prog.status) }}
+              </div>
+              <h2 class="h6 fw-bold mb-2">
+                <a href="/programs/{{ prog.slug }}" class="text-dark">{{ prog.title }}</a>
+              </h2>
+              <p class="small text-body-secondary flex-grow-1 mb-3">{{ prog.summary }}</p>
+              <div class="small text-muted mb-3">
+                {% if prog.duration_text %}
+                  <div><i class="bi bi-clock me-1"></i>{{ prog.duration_text }}</div>
+                {% endif %}
+                {% if prog.fee_amount is not none %}
+                  <div><i class="bi bi-cash me-1"></i>Fee info: {{ prog.fee_currency }} {{ prog.fee_amount }} (offline)</div>
+                {% else %}
+                  <div><i class="bi bi-check-circle me-1"></i>Free / Contact for fee info</div>
+                {% endif %}
+              </div>
+              <div class="d-flex gap-2 mt-auto">
+                <a href="/programs/{{ prog.slug }}" class="btn btn-sm btn-cv-outline flex-grow-1">Details</a>
+                {% if prog.status == 'open' %}
+                  <a href="/programs/{{ prog.slug }}/apply" class="btn btn-sm btn-cv-primary">Apply</a>
+                {% endif %}
+              </div>
+            </article>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="cv-card p-5 text-center text-body-secondary">
+        <i class="bi bi-mortarboard fs-2 d-block mb-2"></i>
+        <p class="mb-0">No programs matched your selection.</p>
+      </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

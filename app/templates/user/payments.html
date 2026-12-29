@@ -1,0 +1,71 @@
+{% extends "user/base_user.html" %}
+{% import "components/_status_badge.html" as badges %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+  <div>
+    <h1 class="h3 fw-bold mb-1">My Payments</h1>
+    <p class="small text-body-secondary mb-0">Simple ledger of your informational fees and manual offline verification status.</p>
+  </div>
+  <div class="btn-group btn-group-sm" role="group">
+    <a href="/dashboard/payments" class="btn {% if not selected_status %}btn-dark{% else %}btn-outline-secondary{% endif %}">All ({{ summary.total }})</a>
+    <a href="/dashboard/payments?status=pending" class="btn {% if selected_status == 'pending' %}btn-dark{% else %}btn-outline-secondary{% endif %}">Pending ({{ summary.pending }})</a>
+    <a href="/dashboard/payments?status=paid" class="btn {% if selected_status == 'paid' %}btn-dark{% else %}btn-outline-secondary{% endif %}">Paid ({{ summary.paid }})</a>
+    <a href="/dashboard/payments?status=waived" class="btn {% if selected_status == 'waived' %}btn-dark{% else %}btn-outline-secondary{% endif %}">Waived ({{ summary.waived }})</a>
+  </div>
+</div>
+
+<div class="alert alert-light border small mb-4" role="note">
+  <i class="bi bi-info-circle me-1"></i>
+  <strong>No online payment gateway:</strong> All fees are collected offline (bank transfer / UPI) and manually marked <em>paid</em> or <em>waived</em> by our admin team with a reference note.
+</div>
+
+<div class="cv-card p-4">
+  {% if payments %}
+    <div class="table-responsive">
+      <table class="table table-sm align-middle mb-0">
+        <thead>
+          <tr>
+            <th>Reference</th>
+            <th>Purpose</th>
+            <th>Amount</th>
+            <th>Status</th>
+            <th>Method / Verification Note</th>
+            <th class="text-end">Receipt</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for p in payments %}
+            <tr>
+              <td>
+                <div class="fw-semibold"><code>{{ p.reference_no }}</code></div>
+                <div class="small text-muted">{{ p.date_label }}</div>
+              </td>
+              <td class="small">{{ p.payable_type }} #{{ p.payable_id }}</td>
+              <td class="small fw-semibold">{{ p.amount_display }}</td>
+              <td>{{ badges.status_badge(p.status) }}</td>
+              <td class="small">
+                {% if p.payment_method_note %}<div class="text-muted">{{ p.payment_method_note }}</div>{% endif %}
+                {% if p.reference_note %}<div>{{ p.reference_note }}</div>{% endif %}
+                {% if p.verified_label %}<div class="text-muted">Verified: {{ p.verified_label }}</div>{% endif %}
+              </td>
+              <td class="text-end">
+                {% if p.receipt_url %}
+                  <a href="{{ p.receipt_url }}" class="btn btn-sm btn-outline-primary"><i class="bi bi-download me-1"></i>PDF</a>
+                {% else %}
+                  <span class="small text-muted">&mdash;</span>
+                {% endif %}
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="text-center text-body-secondary py-5">
+      <i class="bi bi-receipt fs-1 d-block mb-2 opacity-50"></i>
+      <p class="small mb-0">No fee records found for your account.</p>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

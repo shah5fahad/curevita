@@ -1,0 +1,57 @@
+{% extends "public/base_public.html" %}
+{% import "components/_status_badge.html" as badges %}
+
+{% block content %}
+<section class="cv-section">
+  <div class="container-xl">
+    <div class="row justify-content-center">
+      <div class="col-12 col-lg-8">
+        <h1 class="h2 fw-bold mb-2">Track Collaboration Request</h1>
+        <p class="text-body-secondary mb-4">
+          Enter your reference number (e.g., <code>CRN-COL-2026-00001</code>) and submitted email address.
+        </p>
+
+        <form method="get" action="/collaboration/track" class="cv-card p-4 mb-4">
+          <div class="row g-3 align-items-end">
+            <div class="col-12 col-md-5">
+              <label for="col-ref" class="form-label small fw-semibold mb-1">Reference Number</label>
+              <input id="col-ref" name="ref" type="text" class="form-control" value="{{ ref }}" placeholder="CRN-COL-2026-00001" required>
+            </div>
+            <div class="col-12 col-md-5">
+              <label for="col-email" class="form-label small fw-semibold mb-1">Official Email</label>
+              <input id="col-email" name="email" type="email" class="form-control" value="{{ email }}" placeholder="dean@university.edu" required>
+            </div>
+            <div class="col-12 col-md-2 d-grid">
+              <button type="submit" class="btn btn-cv-primary">Track</button>
+            </div>
+          </div>
+        </form>
+
+        {% if result %}
+          <div class="cv-card p-4">
+            <div class="d-flex justify-content-between align-items-center gap-2 mb-3">
+              <div>
+                <h2 class="h5 fw-bold mb-0">{{ result.reference_no }}</h2>
+                <div class="small text-muted">Submitted {{ result.submitted_at }}</div>
+              </div>
+              {{ badges.status_badge(result.status) }}
+            </div>
+            <dl class="row small mb-0">
+              <dt class="col-sm-4">Institution</dt>
+              <dd class="col-sm-8">{{ result.institution_name }}</dd>
+              <dt class="col-sm-4">Category</dt>
+              <dd class="col-sm-8 text-capitalize">{{ result.collaboration_type | replace("_", " ") }}</dd>
+              {% if result.tier %}
+                <dt class="col-sm-4">MoU Tier</dt>
+                <dd class="col-sm-8 text-capitalize">{{ result.tier }}</dd>
+              {% endif %}
+              <dt class="col-sm-4">Attachments</dt>
+              <dd class="col-sm-8">{{ result.attachment_count }} file(s)</dd>
+            </dl>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

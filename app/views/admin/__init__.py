@@ -1,0 +1,1 @@
+"""Admin HTML views package."""

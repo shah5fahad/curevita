@@ -1,0 +1,128 @@
+{% extends "admin/base_admin.html" %}
+{% import "components/_forms.html" as forms %}
+{% import "components/_status_badge.html" as badges %}
+{% import "components/_admin_crud.html" as crud %}
+
+{% block title %}Testimonials – {{ app_name }}{% endblock %}
+
+{% block content %}
+{{ crud.crud_header(
+  "Testimonials (ADM18)",
+  "Approve, reject, or feature testimonials. Only approved entries appear on public pages (P01, P14).",
+  export_url="/admin/testimonials/export",
+  badge_text="Editor"
+) }}
+
+{{ crud.crud_filter_bar(
+  "/admin/testimonials",
+  q=filter_q,
+  placeholder="Search name, organization, or quote...",
+  filters=[
+    {
+      "name": "status",
+      "label": "Status",
+      "value": selected_status,
+      "all_label": "All",
+      "options": [
+        {"value": "pending", "label": "Pending"},
+        {"value": "approved", "label": "Approved"},
+        {"value": "rejected", "label": "Rejected"},
+      ],
+    },
+  ],
+  shown=(testimonials | length),
+  total=(testimonials | length)
+) }}
+
+<div class="row g-4">
+  <div class="col-12 col-lg-5">
+    <div class="cv-card p-4">
+      <h2 class="h5 fw-bold mb-3">{{ "Edit Testimonial" if editing else "Add Testimonial" }}</h2>
+      <form method="post" action="/admin/testimonials">
+        {{ forms.csrf_input(csrf_token) }}
+        <input type="hidden" name="testimonial_id" value="{{ editing.id if editing else '' }}">
+        {{ forms.text_input("name", "Name", value=(editing.name if editing else ""), required=True) }}
+        {{ forms.text_input("designation", "Designation", value=(editing.designation if editing else "")) }}
+        {{ forms.text_input("organization", "Organization", value=(editing.organization if editing else "")) }}
+        {{ forms.text_input("category", "Category", value=(editing.category if editing else "academic_publishing")) }}
+        {{ forms.textarea_field("quote", "Quote", value=(editing.quote if editing else ""), rows=4, required=True) }}
+        <div class="row g-2">
+          <div class="col-6 mb-3">
+            <label for="t-status" class="form-label fw-semibold small">Status</label>
+            <select id="t-status" name="status" class="form-select">
+              {% for st in statuses %}
+                <option value="{{ st }}" {% if editing and editing.status == st %}selected{% elif not editing and st == 'approved' %}selected{% endif %}>{{ st | title }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="col-6">
+            {{ forms.text_input("sort_order", "Sort Order", type="number", value=(editing.sort_order if editing else 0)) }}
+          </div>
+        </div>
+        {{ forms.checkbox_field("is_featured", "Featured on homepage", checked=(editing.is_featured if editing else False)) }}
+        <div class="d-flex gap-2">
+          {{ forms.submit_button("Save Testimonial") }}
+          {% if editing %}
+            <a href="/admin/testimonials" class="btn btn-outline-secondary">Cancel</a>
+          {% endif %}
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="col-12 col-lg-7">
+    <div class="cv-card p-4">
+      <h2 class="h5 fw-bold mb-3">Submitted &amp; Published Testimonials ({{ testimonials | length }})</h2>
+      <div class="table-responsive">
+        <table class="table table-sm table-hover align-middle mb-0">
+          <thead>
+            <tr>
+              <th>Author</th>
+              <th>Status</th>
+              <th class="text-end">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for t in testimonials %}
+              <tr>
+                <td>
+                  <div class="fw-semibold">{{ t.name }} {% if t.is_featured %}<span class="badge text-bg-warning">Featured</span>{% endif %}</div>
+                  <div class="small text-muted">{{ t.designation }}{% if t.organization %} &middot; {{ t.organization }}{% endif %}</div>
+                  <div class="small fst-italic mt-1">&ldquo;{{ t.quote | truncate(100) }}&rdquo;</div>
+                </td>
+                <td>{{ badges.status_badge(t.status) }}</td>
+                <td class="text-end text-nowrap">
+                  <a href="/admin/testimonials?edit={{ t.id }}" class="btn btn-sm btn-outline-primary">Edit</a>
+                  <form method="post" action="/admin/testimonials/{{ t.id }}/feature" class="d-inline">
+                    {{ forms.csrf_input(csrf_token) }}
+                    <button type="submit" class="btn btn-sm btn-outline-warning">{{ "Unfeature" if t.is_featured else "Feature" }}</button>
+                  </form>
+                  {% if t.status != 'approved' %}
+                    <form method="post" action="/admin/testimonials/{{ t.id }}/status" class="d-inline">
+                      {{ forms.csrf_input(csrf_token) }}
+                      <input type="hidden" name="status" value="approved">
+                      <button type="submit" class="btn btn-sm btn-outline-success">Approve</button>
+                    </form>
+                  {% else %}
+                    <form method="post" action="/admin/testimonials/{{ t.id }}/status" class="d-inline">
+                      {{ forms.csrf_input(csrf_token) }}
+                      <input type="hidden" name="status" value="rejected">
+                      <button type="submit" class="btn btn-sm btn-outline-secondary">Reject</button>
+                    </form>
+                  {% endif %}
+                  <form method="post" action="/admin/testimonials/{{ t.id }}/delete" class="d-inline" data-confirm="Delete testimonial from '{{ t.name }}'?">
+                    {{ forms.csrf_input(csrf_token) }}
+                    <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                  </form>
+                </td>
+              </tr>
+            {% else %}
+              {{ crud.empty_row(3, "No testimonials match the selected filters.") }}
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

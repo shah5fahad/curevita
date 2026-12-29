@@ -1,0 +1,116 @@
+{% extends "public/base_public.html" %}
+{% import "components/_forms.html" as forms %}
+
+{% block content %}
+<section class="py-4 bg-white border-bottom">
+  <div class="container-xl">
+    <h1 class="h2 fw-bold mb-2">Writing &amp; Publishing Enquiry Form (P42)</h1>
+    <p class="text-body-secondary small mb-0">Complete the 6 sections below to request editing, writing support, or a publishing quotation.</p>
+  </div>
+</section>
+
+<section class="cv-section">
+  <div class="container-xl" style="max-width: 920px;">
+    {% if reference_no %}
+      <div class="cv-card p-4 p-md-5 text-center">
+        <i class="bi bi-check-circle-fill text-success fs-1 mb-2 d-block"></i>
+        <h2 class="h4 fw-bold mb-2">Enquiry Received</h2>
+        <p class="text-body-secondary mb-3">Your reference number is:</p>
+        <div class="fs-4 fw-bold text-cv-primary mb-4"><code>{{ reference_no }}</code></div>
+        <div class="d-flex justify-content-center flex-wrap gap-2">
+          <a href="/publishing/track?ref={{ reference_no }}" class="btn btn-cv-primary">Track Enquiry Status</a>
+          <a href="/publishing" class="btn btn-outline-secondary">Back to Publishing</a>
+        </div>
+      </div>
+    {% else %}
+      <form method="post" action="/publishing/enquiry" enctype="multipart/form-data" data-prevent-double-submit class="d-grid gap-4">
+        {{ forms.csrf_input(csrf_token) }}
+        <div class="d-none" aria-hidden="true">
+          <label for="pub-website">Website</label>
+          <input id="pub-website" name="website" type="text" tabindex="-1" autocomplete="off">
+        </div>
+
+        <!-- Section 1: Applicant Details -->
+        <div class="cv-card p-4">
+          <h2 class="h5 fw-bold mb-3"><span class="badge text-bg-dark me-2">1</span>Applicant Details</h2>
+          <div class="row g-3">
+            <div class="col-12 col-md-6">{{ forms.text_input("full_name", "Full Name", value=form.get("full_name", ""), required=True) }}</div>
+            <div class="col-12 col-md-6">{{ forms.text_input("email", "Email Address", type="email", value=form.get("email", ""), required=True) }}</div>
+            <div class="col-12 col-md-4">{{ forms.text_input("mobile", "Mobile / WhatsApp", value=form.get("mobile", "")) }}</div>
+            <div class="col-12 col-md-4">{{ forms.text_input("designation", "Designation", value=form.get("designation", "")) }}</div>
+            <div class="col-12 col-md-4">{{ forms.text_input("country", "Country", value=form.get("country", "India")) }}</div>
+            <div class="col-12">{{ forms.text_input("organization", "University / Organization", value=form.get("organization", "")) }}</div>
+          </div>
+        </div>
+
+        <!-- Section 2: Services Required -->
+        <div class="cv-card p-4">
+          <h2 class="h5 fw-bold mb-3"><span class="badge text-bg-dark me-2">2</span>Services Required</h2>
+          <div class="row g-2 mb-3">
+            {% set chosen = form.get("selected_services", []) %}
+            {% for svc in services %}
+              <div class="col-12 col-sm-6">
+                <div class="form-check">
+                  <input id="svc-{{ svc.slug }}" name="selected_services" type="checkbox" value="{{ svc.slug }}" class="form-check-input" {% if svc.slug in chosen %}checked{% endif %}>
+                  <label for="svc-{{ svc.slug }}" class="form-check-label small">{{ svc.title }}</label>
+                </div>
+              </div>
+            {% endfor %}
+          </div>
+          <label for="preferred-package" class="form-label fw-semibold small">Preferred Package (optional, informational pricing)</label>
+          <select id="preferred-package" name="preferred_package" class="form-select">
+            <option value="">No specific package / custom quote</option>
+            {% for pkg in packages %}
+              <option value="{{ pkg.slug }}" {% if form.get("preferred_package") == pkg.slug %}selected{% endif %}>
+                {{ pkg.name }} ({{ pkg.price_display }})
+              </option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <!-- Section 3: Research & Manuscript Details -->
+        <div class="cv-card p-4">
+          <h2 class="h5 fw-bold mb-3"><span class="badge text-bg-dark me-2">3</span>Research &amp; Manuscript Details</h2>
+          {{ forms.text_input("working_title", "Working Title", value=form.get("working_title", ""), required=True) }}
+          <div class="row g-3">
+            <div class="col-12 col-md-4">{{ forms.text_input("discipline", "Subject / Discipline", value=form.get("discipline", "")) }}</div>
+            <div class="col-12 col-md-4">{{ forms.text_input("word_count", "Estimated Word Count", type="number", value=form.get("word_count", "")) }}</div>
+            <div class="col-12 col-md-4">{{ forms.text_input("target_timeline", "Target Timeline", value=form.get("target_timeline", ""), placeholder="e.g. 4 weeks") }}</div>
+          </div>
+          {{ forms.textarea_field("research_summary", "Brief Summary / Scope", value=form.get("research_summary", ""), rows=4) }}
+        </div>
+
+        <!-- Section 4: Additional Information -->
+        <div class="cv-card p-4">
+          <h2 class="h5 fw-bold mb-3"><span class="badge text-bg-dark me-2">4</span>Additional Information</h2>
+          <div class="row g-3">
+            <div class="col-12 col-md-6">{{ forms.text_input("formatting_style", "Reference / Formatting Style", value=form.get("formatting_style", ""), placeholder="APA / Vancouver / IEEE") }}</div>
+            <div class="col-12 col-md-6">{{ forms.text_input("target_audience", "Target Audience / Journal", value=form.get("target_audience", "")) }}</div>
+          </div>
+          {{ forms.textarea_field("special_requirements", "Special Instructions", value=form.get("special_requirements", ""), rows=3) }}
+        </div>
+
+        <!-- Section 5: Supporting Documents -->
+        <div class="cv-card p-4">
+          <h2 class="h5 fw-bold mb-3"><span class="badge text-bg-dark me-2">5</span>Supporting Documents</h2>
+          {{ forms.file_input("document", "Upload Manuscript / Outline / Brief (optional)", accept=".pdf,.doc,.docx", help_text="Accepted: PDF, DOC, DOCX (max 20 MB).") }}
+        </div>
+
+        <!-- Section 6: Declaration -->
+        <div class="cv-card p-4">
+          <h2 class="h5 fw-bold mb-3"><span class="badge text-bg-dark me-2">6</span>Declaration &amp; Consent</h2>
+          {{ forms.checkbox_field(
+            "declaration_accepted",
+            "I confirm that this enquiry relates to original research/material and acknowledge that fees are shared as informational quotations settled offline.",
+            required=True
+          ) }}
+          <div class="d-flex gap-2">
+            {{ forms.submit_button("Submit Publishing Enquiry") }}
+            <a href="/publishing" class="btn btn-outline-secondary">Cancel</a>
+          </div>
+        </div>
+      </form>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

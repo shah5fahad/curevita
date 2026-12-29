@@ -1,0 +1,345 @@
+{% extends "admin/base_admin.html" %}
+{% import "components/_forms.html" as forms %}
+
+{% block title %}Admin Overview – {{ app_name }}{% endblock %}
+
+{% block extra_css %}
+<link href="/static/css/pages/admin_dashboard.css" rel="stylesheet">
+{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+  <div>
+    <h1 class="h3 fw-bold mb-1">Platform Overview</h1>
+    <p class="small text-body-secondary mb-0">
+      Live counts, trends, manual fee status, and items needing staff attention.
+    </p>
+  </div>
+  <div class="d-flex flex-wrap align-items-center gap-2">
+    <div class="btn-group btn-group-sm cv-period-group" role="group" aria-label="Trend window">
+      {% for m in (3, 6, 12) %}
+        <a
+          href="/admin?months={{ m }}"
+          data-dashboard-months="{{ m }}"
+          class="btn btn-outline-secondary {% if period_months == m %}active{% endif %}"
+          aria-pressed="{{ 'true' if period_months == m else 'false' }}"
+        >{{ m }}M</a>
+      {% endfor %}
+    </div>
+    <button type="button" id="btn-dashboard-refresh" class="btn btn-sm btn-outline-secondary" title="Refresh statistics">
+      <i class="bi bi-arrow-clockwise me-1"></i>Refresh
+    </button>
+    <form method="post" action="/admin/search/rebuild" class="m-0">
+      {{ forms.csrf_input(csrf_token) }}
+      <button type="submit" class="btn btn-sm btn-outline-secondary">
+        <i class="bi bi-search me-1"></i>Rebuild Search Index
+      </button>
+    </form>
+  </div>
+</div>
+
+<!-- Primary KPI Cards (ADM02 Wireframe) -->
+<div class="row g-3 mb-4">
+  <div class="col-12 col-sm-6 col-xl-3">
+    <div class="cv-card cv-kpi-card p-3 h-100">
+      <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+        <span class="small fw-medium text-body-secondary">Total Users</span>
+        <span class="cv-kpi-icon cv-kpi-icon--teal"><i class="bi bi-people"></i></span>
+      </div>
+      <div class="d-flex align-items-baseline gap-2 mb-1">
+        <span class="cv-kpi-value" id="kpi-users-total">{{ stats.users_total }}</span>
+        <span class="badge text-bg-light border small" id="kpi-users-new">+{{ stats.users_new_30d }} (30d)</span>
+      </div>
+      <div class="small text-body-secondary" id="kpi-users-sub">
+        {{ stats.users_active }} active &middot; {{ stats.users_verified }} verified
+      </div>
+    </div>
+  </div>
+
+  <div class="col-12 col-sm-6 col-xl-3">
+    <div class="cv-card cv-kpi-card p-3 h-100">
+      <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+        <span class="small fw-medium text-body-secondary">Applications</span>
+        <span class="cv-kpi-icon cv-kpi-icon--navy"><i class="bi bi-file-earmark-text"></i></span>
+      </div>
+      <div class="d-flex align-items-baseline gap-2 mb-1">
+        <span class="cv-kpi-value" id="kpi-apps-total">{{ stats.applications_total }}</span>
+        <span class="badge text-bg-light border small" id="kpi-apps-pending">{{ stats.applications_pending }} pending</span>
+      </div>
+      <div class="small text-body-secondary" id="kpi-apps-sub">
+        +{{ stats.applications_new_30d }} new (30d)
+      </div>
+    </div>
+  </div>
+
+  <div class="col-12 col-sm-6 col-xl-3">
+    <a href="/admin/payments?status=pending" class="cv-card cv-card-hover cv-kpi-card p-3 d-block text-decoration-none text-dark h-100">
+      <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+        <span class="small fw-medium text-body-secondary">Pending Fees (Manual)</span>
+        <span class="cv-kpi-icon cv-kpi-icon--amber"><i class="bi bi-cash-stack"></i></span>
+      </div>
+      <div class="d-flex align-items-baseline gap-2 mb-1">
+        <span class="cv-kpi-value" id="kpi-payments-pending">{{ stats.payments_pending }}</span>
+        <span class="badge cv-badge-pending small" id="kpi-payments-amount">{{ stats.payments_currency }} {{ "%.0f"|format(stats.payments_pending_amount) }}</span>
+      </div>
+      <div class="small text-body-secondary" id="kpi-payments-sub">
+        {{ stats.payments_paid }} paid &middot; {{ stats.payments_waived }} waived
+      </div>
+    </a>
+  </div>
+
+  <div class="col-12 col-sm-6 col-xl-3">
+    <div class="cv-card cv-kpi-card p-3 h-100">
+      <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+        <span class="small fw-medium text-body-secondary">Open Support Tickets</span>
+        <span class="cv-kpi-icon cv-kpi-icon--rose"><i class="bi bi-life-preserver"></i></span>
+      </div>
+      <div class="d-flex align-items-baseline gap-2 mb-1">
+        <span class="cv-kpi-value" id="kpi-tickets-unresolved">{{ stats.tickets_unresolved }}</span>
+        <span class="badge text-bg-light border small">{{ stats.tickets_total }} total</span>
+      </div>
+      <div class="small text-body-secondary" id="kpi-tickets-sub">
+        {{ stats.tickets_open }} open &middot; {{ stats.tickets_in_progress }} in progress
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Charts Grid (CSP-safe interactive SVG charts) -->
+<div id="admin-dashboard-charts" class="row g-3 mb-4">
+  <div class="col-12 col-xl-8">
+    <div class="cv-card p-3 p-md-4 h-100">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <div>
+          <h2 class="h6 fw-bold mb-0">Applications Trend</h2>
+          <p class="small text-body-secondary mb-0" id="label-apps-window">Last {{ period_months }} months</p>
+        </div>
+        <span class="badge text-bg-light border"><i class="bi bi-graph-up me-1"></i>Monthly</span>
+      </div>
+      <div id="chart-applications-monthly" class="cv-chart-container"></div>
+    </div>
+  </div>
+
+  <div class="col-12 col-xl-4">
+    <div class="cv-card p-3 p-md-4 h-100 d-flex flex-column">
+      <div class="mb-3">
+        <h2 class="h6 fw-bold mb-0">Manual Payment Status</h2>
+        <p class="small text-body-secondary mb-0">Offline fee verification breakdown</p>
+      </div>
+      <div id="chart-payment-status" class="cv-chart-container flex-grow-1" style="min-height: 190px;"></div>
+      <div id="chart-payment-legend" class="border-top pt-2 mt-2"></div>
+    </div>
+  </div>
+
+  <div class="col-12 col-xl-6">
+    <div class="cv-card p-3 p-md-4 h-100">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <div>
+          <h2 class="h6 fw-bold mb-0">New User Registrations</h2>
+          <p class="small text-body-secondary mb-0" id="label-users-window">Last {{ period_months }} months</p>
+        </div>
+        <span class="badge text-bg-light border"><i class="bi bi-person-plus me-1"></i>Signups</span>
+      </div>
+      <div id="chart-users-monthly" class="cv-chart-container"></div>
+    </div>
+  </div>
+
+  <div class="col-12 col-xl-6">
+    <div class="cv-card p-3 p-md-4 h-100">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <div>
+          <h2 class="h6 fw-bold mb-0">Enquiries &amp; Submissions</h2>
+          <p class="small text-body-secondary mb-0">Volume by platform module</p>
+        </div>
+        <span class="badge text-bg-light border"><i class="bi bi-bar-chart me-1"></i>By Module</span>
+      </div>
+      <div id="chart-enquiries-module" class="cv-chart-container"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Needs Attention Queue & Recent Activity -->
+<div class="row g-3 mb-4">
+  <div class="col-12 col-lg-6">
+    <div class="cv-card p-3 p-md-4 h-100">
+      <div class="d-flex justify-content-between align-items-center mb-2">
+        <h2 class="h6 fw-bold mb-0">Needs Attention Queue</h2>
+        <span class="small text-body-secondary">Actionable items</span>
+      </div>
+      <div>
+        {% for item in needs_attention %}
+          <div class="cv-attention-item d-flex align-items-center justify-content-between gap-3">
+            <div class="d-flex align-items-center gap-2 min-w-0">
+              <span class="cv-attention-icon bg-{{ item.severity }}-subtle text-{{ item.severity }}">
+                <i class="bi {{ item.icon }}"></i>
+              </span>
+              {% if item.url %}
+                <a href="{{ item.url }}" class="text-dark fw-medium small text-truncate">{{ item.label }}</a>
+              {% else %}
+                <span class="text-dark fw-medium small text-truncate">{{ item.label }}</span>
+              {% endif %}
+            </div>
+            {% if item.count > 0 %}
+              <span class="badge rounded-pill text-bg-{{ item.severity }} flex-shrink-0">{{ item.count }}</span>
+            {% else %}
+              <span class="badge rounded-pill text-bg-light text-body-secondary border flex-shrink-0">0</span>
+            {% endif %}
+          </div>
+        {% endfor %}
+      </div>
+      <div class="alert alert-light border small text-body-secondary mb-0 mt-3 py-2 px-3">
+        <i class="bi bi-info-circle me-1"></i>
+        Journal manuscripts are handled externally at
+        <a href="{{ journals_site_url }}" target="_blank" rel="noopener noreferrer" class="fw-medium">curevitajournals.com <i class="bi bi-box-arrow-up-right"></i></a>
+        (ADM12 intentionally omitted).
+      </div>
+    </div>
+  </div>
+
+  <div class="col-12 col-lg-6">
+    <div class="cv-card p-3 p-md-4 h-100">
+      <div class="d-flex justify-content-between align-items-center mb-2">
+        <h2 class="h6 fw-bold mb-0">Recent Activity</h2>
+        <span class="small text-body-secondary">Latest audit events</span>
+      </div>
+      {% if recent_activity %}
+        <div>
+          {% for ev in recent_activity %}
+            <div class="cv-activity-item d-flex justify-content-between align-items-start gap-2">
+              <div class="min-w-0">
+                <div class="small fw-semibold text-dark text-truncate">{{ ev.action_label }}</div>
+                <div class="small text-body-secondary">
+                  {{ ev.actor_name or ev.actor_role }}
+                  {% if ev.entity_type %}
+                    &middot; {{ ev.entity_type }}{% if ev.entity_id %} #{{ ev.entity_id }}{% endif %}
+                  {% endif %}
+                </div>
+              </div>
+              <span class="small text-body-secondary text-nowrap flex-shrink-0">{{ ev.created_at_display }}</span>
+            </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="cv-chart-empty">
+          <i class="bi bi-shield-check d-block fs-3 text-body-tertiary mb-2"></i>
+          No administrative activity logged yet.
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<!-- Module Snapshot Counters -->
+<div class="cv-card p-3 p-md-4 mb-4">
+  <h2 class="h6 fw-bold mb-3">Module Snapshot</h2>
+  <div class="row g-2">
+    <div class="col-6 col-md-4 col-xl-2">
+      <a href="/admin/events" class="cv-mini-stat d-block text-decoration-none text-dark h-100">
+        <div class="small text-body-secondary">Upcoming Events</div>
+        <div class="cv-mini-stat-value">{{ stats.events_upcoming }}</div>
+        <div class="small text-muted">{{ stats.event_registrations }} reg.</div>
+      </a>
+    </div>
+    <div class="col-6 col-md-4 col-xl-2">
+      <div class="cv-mini-stat h-100">
+        <div class="small text-body-secondary">Open Awards</div>
+        <div class="cv-mini-stat-value">{{ stats.awards_open }}</div>
+        <div class="small text-muted">{{ stats.nominations_total }} nom.</div>
+      </div>
+    </div>
+    <div class="col-6 col-md-4 col-xl-2">
+      <div class="cv-mini-stat h-100">
+        <div class="small text-body-secondary">Open Programs</div>
+        <div class="cv-mini-stat-value">{{ stats.programs_open }}</div>
+        <div class="small text-muted">{{ stats.program_applications }} apps</div>
+      </div>
+    </div>
+    <div class="col-6 col-md-4 col-xl-2">
+      <div class="cv-mini-stat h-100">
+        <div class="small text-body-secondary">Published Books</div>
+        <div class="cv-mini-stat-value">{{ stats.books_published }}</div>
+        <div class="small text-muted">{{ stats.book_registrations }} reg.</div>
+      </div>
+    </div>
+    <div class="col-6 col-md-4 col-xl-2">
+      <div class="cv-mini-stat h-100">
+        <div class="small text-body-secondary">Enquiries</div>
+        <div class="cv-mini-stat-value">{{ stats.lab_enquiries + stats.publishing_enquiries + stats.collaboration_enquiries }}</div>
+        <div class="small text-muted">{{ stats.lab_enquiries }} lab &middot; {{ stats.collaboration_enquiries }} collab</div>
+      </div>
+    </div>
+    <div class="col-6 col-md-4 col-xl-2">
+      <div class="cv-mini-stat h-100">
+        <div class="small text-body-secondary">Valid Certificates</div>
+        <div class="cv-mini-stat-value">{{ stats.certificates_valid }}</div>
+        <div class="small text-muted">{{ stats.journals_active }} journals</div>
+      </div>
+    </div>
+    <div class="col-6 col-md-4 col-xl-2">
+      <a href="/admin/content" class="cv-mini-stat d-block text-decoration-none text-dark h-100">
+        <div class="small text-body-secondary">Published Pages</div>
+        <div class="cv-mini-stat-value">{{ stats.pages_published }}</div>
+        <div class="small text-muted">CMS</div>
+      </a>
+    </div>
+    <div class="col-6 col-md-4 col-xl-2">
+      <a href="/admin/banners" class="cv-mini-stat d-block text-decoration-none text-dark h-100">
+        <div class="small text-body-secondary">Active Banners</div>
+        <div class="cv-mini-stat-value">{{ stats.banners_active }}</div>
+        <div class="small text-muted">Home hero</div>
+      </a>
+    </div>
+    <div class="col-6 col-md-4 col-xl-2">
+      <a href="/admin/news" class="cv-mini-stat d-block text-decoration-none text-dark h-100">
+        <div class="small text-body-secondary">Published News</div>
+        <div class="cv-mini-stat-value">{{ stats.news_published }}</div>
+        <div class="small text-muted">{{ stats.news_draft }} draft</div>
+      </a>
+    </div>
+    <div class="col-6 col-md-4 col-xl-2">
+      <a href="/admin/testimonials" class="cv-mini-stat d-block text-decoration-none text-dark h-100">
+        <div class="small text-body-secondary">Testimonials</div>
+        <div class="cv-mini-stat-value">{{ stats.testimonials_approved }}</div>
+        <div class="small text-muted">{{ stats.testimonials_pending }} pending</div>
+      </a>
+    </div>
+    <div class="col-6 col-md-4 col-xl-2">
+      <a href="/admin/contact" class="cv-mini-stat d-block text-decoration-none text-dark h-100">
+        <div class="small text-body-secondary">Contact New</div>
+        <div class="cv-mini-stat-value">{{ stats.contact_new }}</div>
+        <div class="small text-muted">{{ stats.contact_total }} total</div>
+      </a>
+    </div>
+    <div class="col-6 col-md-4 col-xl-2">
+      <a href="/admin/newsletter" class="cv-mini-stat d-block text-decoration-none text-dark h-100">
+        <div class="small text-body-secondary">Subscribers</div>
+        <div class="cv-mini-stat-value">{{ stats.newsletter_active }}</div>
+        <div class="small text-muted">Newsletter</div>
+      </a>
+    </div>
+  </div>
+</div>
+
+<!-- Quick Management Actions -->
+<div class="cv-card p-3 p-md-4">
+  <h2 class="h6 fw-bold mb-3">Quick Management</h2>
+  <div class="d-flex flex-wrap gap-2">
+    <a href="/admin/content" class="btn btn-sm btn-cv-primary"><i class="bi bi-layout-text-window me-1"></i>Pages &amp; Menus</a>
+    <a href="/admin/banners" class="btn btn-sm btn-cv-outline"><i class="bi bi-image me-1"></i>Banners</a>
+    <a href="/admin/news" class="btn btn-sm btn-cv-outline"><i class="bi bi-newspaper me-1"></i>News &amp; Notifications</a>
+    <a href="/admin/testimonials" class="btn btn-sm btn-cv-outline"><i class="bi bi-chat-quote me-1"></i>Testimonials</a>
+    <a href="/admin/contact" class="btn btn-sm btn-cv-outline"><i class="bi bi-envelope me-1"></i>Contact Inbox</a>
+    <a href="/admin/newsletter" class="btn btn-sm btn-cv-outline"><i class="bi bi-mailbox me-1"></i>Newsletter Subscribers</a>
+    <a href="/admin/events" class="btn btn-sm btn-cv-outline"><i class="bi bi-calendar-event me-1"></i>Events</a>
+    <a href="/admin/payments" class="btn btn-sm btn-cv-outline"><i class="bi bi-cash-stack me-1"></i>Payment Records</a>
+    <a href="/admin/journals" class="btn btn-sm btn-cv-outline"><i class="bi bi-link-45deg me-1"></i>Journal Links</a>
+    <a href="/search" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-secondary"><i class="bi bi-search me-1"></i>Test Search</a>
+  </div>
+</div>
+
+<script type="application/json" id="admin-dashboard-data">{{ overview | tojson }}</script>
+{% endblock %}
+
+{% block extra_js %}
+<script src="/static/js/pages/admin_dashboard.js"></script>
+{% endblock %}

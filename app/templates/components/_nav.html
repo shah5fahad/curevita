@@ -1,0 +1,34 @@
+<nav aria-label="Primary navigation" class="cv-primary-nav d-flex align-items-center">
+  {% for item in nav_menus.primary %}
+    {% if not item.is_cta %}
+      {% if item.children %}
+        <div class="dropdown cv-nav-dropdown">
+          <a
+            class="nav-link dropdown-toggle cv-nav-link {% if current_path == item.url %}active{% endif %}"
+            href="{{ item.url }}"
+            role="button"
+            data-bs-toggle="dropdown"
+            aria-expanded="false"
+          >
+            <span>{{ item.label }}</span>
+          </a>
+          <ul class="dropdown-menu cv-nav-dropdown-menu">
+            {% for child in item.children %}
+              <li>
+                <a class="dropdown-item cv-nav-dropdown-item" href="{{ child.url }}"{% if child.open_in_new_tab %} target="_blank" rel="noopener noreferrer"{% endif %}>
+                  {{ child.label }}
+                </a>
+              </li>
+            {% endfor %}
+          </ul>
+        </div>
+      {% else %}
+        <a
+          class="nav-link cv-nav-link {% if current_path == item.url %}active{% endif %}"
+          href="{{ item.url }}"
+          {% if item.open_in_new_tab %}target="_blank" rel="noopener noreferrer"{% endif %}
+        >{{ item.label }}</a>
+      {% endif %}
+    {% endif %}
+  {% endfor %}
+</nav>

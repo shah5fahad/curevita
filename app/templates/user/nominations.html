@@ -1,0 +1,55 @@
+{% extends "user/base_user.html" %}
+{% import "components/_status_badge.html" as badges %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+  <div>
+    <h1 class="h3 fw-bold mb-1">My Award Nominations</h1>
+    <p class="small text-body-secondary mb-0">Track all individual, institutional, and honorary doctorate nominations submitted under your account.</p>
+  </div>
+  <a href="/awards" class="btn btn-sm btn-cv-primary">Browse Awards</a>
+</div>
+
+<div class="cv-card p-4">
+  {% if nominations %}
+    <div class="table-responsive">
+      <table class="table table-sm align-middle mb-0">
+        <thead>
+          <tr>
+            <th>Ref / Nominee</th>
+            <th>Award &amp; Category</th>
+            <th>Docs</th>
+            <th>Status</th>
+            <th class="text-end">Submitted</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for n in nominations %}
+            <tr>
+              <td>
+                <div class="fw-semibold">
+                  {% if n.application_id %}<a href="/dashboard/applications/{{ n.application_id }}" class="text-dark text-decoration-none">{{ n.nominee_name }}</a>{% else %}{{ n.nominee_name }}{% endif %}
+                </div>
+                <div class="small text-muted"><code>{{ n.reference_no }}</code> &middot; {{ n.nominee_type }}</div>
+              </td>
+              <td class="small">
+                <a href="{{ n.award_url }}" class="text-decoration-none">{{ n.award_title }}</a>
+                <div class="text-muted">{{ n.category_name }}</div>
+              </td>
+              <td class="small">{{ n.attachments_count }}</td>
+              <td>{{ badges.status_badge(n.status) }}</td>
+              <td class="small text-muted text-end text-nowrap">{{ n.date_label }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="text-center text-body-secondary py-5">
+      <i class="bi bi-trophy fs-1 d-block mb-2 opacity-50"></i>
+      <p class="small mb-2">You have not submitted any award nominations yet.</p>
+      <a href="/awards" class="btn btn-sm btn-cv-outline">Explore Open Awards</a>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

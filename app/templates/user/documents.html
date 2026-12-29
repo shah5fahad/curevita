@@ -1,0 +1,82 @@
+{% extends "user/base_user.html" %}
+{% import "components/_forms.html" as forms %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+  <div>
+    <h1 class="h3 fw-bold mb-1">My Documents</h1>
+    <p class="small text-body-secondary mb-0">Upload, download, and manage your private supporting documents (stored safely outside the web root).</p>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-12 col-xl-4">
+    <div class="cv-card p-4">
+      <h2 class="h5 fw-bold mb-3">Upload Document</h2>
+      <form method="post" action="/dashboard/documents" enctype="multipart/form-data" data-prevent-double-submit>
+        {{ forms.csrf_input(csrf_token) }}
+        <div class="mb-3">
+          <label for="doc-purpose" class="form-label fw-semibold small">Document Category</label>
+          <select id="doc-purpose" name="purpose" class="form-select">
+            <option value="other">General Document</option>
+            <option value="application">Application / CV / Dossier</option>
+            <option value="enquiry">Enquiry Attachment</option>
+          </select>
+        </div>
+        {{ forms.file_input("document", "Choose File", accept=".pdf,.doc,.docx,.jpg,.jpeg,.png", required=True, help_text="Accepted: PDF, DOC, DOCX, JPG, PNG (max 20 MB).") }}
+        {{ forms.submit_button("Upload Securely", full_width=True) }}
+      </form>
+    </div>
+  </div>
+
+  <div class="col-12 col-xl-8">
+    <div class="cv-card p-4">
+      <h2 class="h5 fw-bold mb-3">Uploaded Files</h2>
+      {% if documents %}
+        <div class="table-responsive">
+          <table class="table table-sm align-middle mb-0">
+            <thead>
+              <tr>
+                <th>Filename</th>
+                <th>Category</th>
+                <th>Size</th>
+                <th>Uploaded</th>
+                <th class="text-end">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for doc in documents %}
+                <tr>
+                  <td>
+                    <div class="fw-semibold small">{{ doc.original_name }}</div>
+                    <div class="small text-muted">{{ doc.mime_type }}</div>
+                  </td>
+                  <td class="small">{{ doc.purpose }}</td>
+                  <td class="small text-nowrap">{{ doc.size_display }}</td>
+                  <td class="small text-muted text-nowrap">{{ doc.date_label }}</td>
+                  <td class="text-end text-nowrap">
+                    <a href="{{ doc.download_url }}" class="btn btn-sm btn-outline-primary">
+                      <i class="bi bi-download"></i>
+                    </a>
+                    <form method="post" action="/dashboard/documents/{{ doc.id }}/delete" class="d-inline" data-confirm="Remove '{{ doc.original_name }}'?">
+                      {{ forms.csrf_input(csrf_token) }}
+                      <button type="submit" class="btn btn-sm btn-outline-danger" aria-label="Delete {{ doc.original_name }}">
+                        <i class="bi bi-trash"></i>
+                      </button>
+                    </form>
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <div class="text-center text-body-secondary py-5">
+          <i class="bi bi-folder2-open fs-1 d-block mb-2 opacity-50"></i>
+          <p class="small mb-0">You have not uploaded any documents yet.</p>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

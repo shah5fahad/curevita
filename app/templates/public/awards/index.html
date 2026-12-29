@@ -1,0 +1,65 @@
+{% extends "public/base_public.html" %}
+{% import "components/_status_badge.html" as badges %}
+
+{% block content %}
+<section class="py-5 text-white" style="background: linear-gradient(135deg, #0f172a 0%, #0f766e 100%);">
+  <div class="container-xl">
+    <div class="row align-items-center g-3">
+      <div class="col-12 col-lg-8">
+        <span class="badge text-bg-light text-dark mb-2">Recognition &amp; Honors</span>
+        <h1 class="display-6 fw-bold mb-2">Curevita Research Awards</h1>
+        <p class="lead opacity-90 mb-3">
+          Celebrating excellence in research, academic leadership, institutional innovation, and honorary doctorate achievements.
+        </p>
+        <div class="d-flex flex-wrap gap-2">
+          <a href="/awards/categories" class="btn btn-light text-dark fw-semibold">Categories &amp; Tracks</a>
+          <a href="/awards/honorary-doctorate" class="btn btn-outline-light">Honorary Doctorate</a>
+          <a href="/awards/winners" class="btn btn-outline-light">Winners Gallery</a>
+          <a href="/awards/track" class="btn btn-outline-light">Track Nomination</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="cv-section">
+  <div class="container-xl">
+    <div class="d-flex flex-wrap gap-2 mb-4">
+      <a href="/awards" class="btn btn-sm {% if not selected_type %}btn-dark{% else %}btn-outline-secondary{% endif %}">All Awards</a>
+      {% for val, lbl in [("research", "Research"), ("academic", "Academic"), ("institutional", "Institutional"), ("professional", "Professional"), ("honorary_doctorate", "Honorary Doctorate")] %}
+        <a href="/awards?type={{ val }}" class="btn btn-sm {% if selected_type == val %}btn-dark{% else %}btn-outline-secondary{% endif %}">{{ lbl }}</a>
+      {% endfor %}
+    </div>
+
+    <div class="row g-4">
+      {% for a in awards %}
+        <div class="col-12 col-md-6 col-lg-4">
+          <article class="cv-card p-4 h-100 d-flex flex-column">
+            <div class="d-flex justify-content-between align-items-center gap-2 mb-2">
+              <span class="badge text-bg-light border">{{ a.award_type_label }} &middot; {{ a.year }}</span>
+              {{ badges.status_badge(a.status) }}
+            </div>
+            <h2 class="h5 fw-bold mb-1">
+              <a href="{{ a.url }}" class="text-dark text-decoration-none">{{ a.title }}</a>
+            </h2>
+            <p class="small text-body-secondary mb-3">{{ a.summary }}</p>
+            {% if a.nomination_deadline %}
+              <div class="small text-muted mb-3">
+                <i class="bi bi-calendar-check me-1"></i>Deadline: <strong>{{ a.nomination_deadline }}</strong>
+              </div>
+            {% endif %}
+            <div class="mt-auto d-flex flex-wrap gap-2 pt-2 border-top">
+              <a href="{{ a.url }}" class="btn btn-sm btn-cv-outline">Details</a>
+              {% if a.status == 'open' %}
+                <a href="{{ a.url }}/nominate" class="btn btn-sm btn-cv-primary">Nominate Now</a>
+              {% endif %}
+            </div>
+          </article>
+        </div>
+      {% else %}
+        <div class="col-12"><div class="cv-card p-5 text-center text-body-secondary">No awards found for this filter.</div></div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}

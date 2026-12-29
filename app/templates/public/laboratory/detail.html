@@ -1,0 +1,53 @@
+{% extends "public/base_public.html" %}
+
+{% block content %}
+<section class="cv-section">
+  <div class="container-xl">
+    <div class="row g-4">
+      <div class="col-12 col-lg-8">
+        <span class="badge text-bg-light border mb-2">{{ service.category_label }}</span>
+        <h1 class="h2 fw-bold mb-3">{{ service.title }}</h1>
+        <p class="lead text-body-secondary mb-4">{{ service.summary }}</p>
+
+        <div class="cv-card p-4 mb-4">
+          <h2 class="h5 fw-bold mb-3">Technical Capabilities &amp; Specifications</h2>
+          {% if service.specs_html %}
+            <div>{{ service.specs_html | safe }}</div>
+          {% else %}
+            <p class="small text-body-secondary mb-0">
+              Contact our laboratory team for detailed protocol specifications and validated methods.
+            </p>
+          {% endif %}
+        </div>
+
+        {% if service.sample_info %}
+          <div class="cv-card p-4">
+            <h2 class="h5 fw-bold mb-2">Sample Submission Information</h2>
+            <p class="small text-body-secondary mb-0">{{ service.sample_info }}</p>
+          </div>
+        {% endif %}
+      </div>
+
+      <div class="col-12 col-lg-4">
+        <div class="cv-card p-4 sticky-top" style="top: 90px;">
+          <h2 class="h5 fw-bold mb-2">Need a Quotation?</h2>
+          <p class="small text-body-secondary mb-3">
+            Share your project details, sample count, and optional protocol documents for a tailored quote.
+          </p>
+          <div class="d-grid gap-2">
+            <a href="/laboratory/enquiry?service={{ service.slug }}" class="btn btn-cv-primary">
+              <i class="bi bi-envelope-paper me-1"></i>Enquire / Request Quote
+            </a>
+            <a href="/laboratory/track" class="btn btn-cv-outline">
+              <i class="bi bi-search me-1"></i>Track Existing Enquiry
+            </a>
+            <a href="/laboratory" class="btn btn-outline-secondary btn-sm">
+              <i class="bi bi-arrow-left me-1"></i>All Lab Services
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

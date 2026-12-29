@@ -1,0 +1,80 @@
+{% extends "public/base_public.html" %}
+{% import "components/_external_link.html" as ext %}
+
+{% block content %}
+<section class="py-5 text-white" style="background: linear-gradient(135deg, #0f172a 0%, #0f766e 100%);">
+  <div class="container-xl">
+    <span class="badge text-bg-light text-dark mb-2">Centralized Application Hub</span>
+    <h1 class="display-6 fw-bold mb-2">Apply Now (P09)</h1>
+    <p class="lead opacity-90 mb-0">
+      Select a category below to complete a dynamic application form. All forms run on our unified Application Framework with status tracking.
+    </p>
+  </div>
+</section>
+
+<section class="cv-section">
+  <div class="container-xl">
+    <!-- External Research Paper Submission Card (always points to curevitajournals.com) -->
+    <div class="cv-card p-4 mb-4 border-primary" style="background-color: #f0fdfa;">
+      <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+        <div>
+          <span class="badge text-bg-dark mb-1">External Journal Portal</span>
+          <h2 class="h5 fw-bold mb-1">Research Paper / Manuscript Submission (P47)</h2>
+          <p class="small text-body-secondary mb-0">
+            Journal manuscript submissions and peer review for FHIMA, FERI, CRIN, CIBDI &amp; FAAI are hosted directly on <strong>curevitajournals.com</strong>.
+          </p>
+        </div>
+        {{ ext.external_journal_button("Submit on curevitajournals.com", journal_submit_url, variant="btn-cv-primary", size="btn-md") }}
+      </div>
+    </div>
+
+    <!-- Category Filter -->
+    <div class="d-flex flex-wrap gap-2 mb-4">
+      <a href="/apply" class="btn btn-sm {% if not selected_module %}btn-dark{% else %}btn-outline-secondary{% endif %}">All Categories</a>
+      {% for mod in modules %}
+        <a href="/apply?module={{ mod }}" class="btn btn-sm {% if selected_module == mod %}btn-dark{% else %}btn-outline-secondary{% endif %}">
+          {{ mod | title }}
+        </a>
+      {% endfor %}
+    </div>
+
+    <div class="row g-4">
+      {% for f in forms %}
+        <div class="col-12 col-md-6 col-lg-4">
+          <article class="cv-card p-4 h-100 d-flex flex-column">
+            <div class="d-flex justify-content-between align-items-center gap-2 mb-2">
+              <span class="badge text-bg-light border">{{ f.module | title }}</span>
+              {% if f.requires_login %}
+                <span class="badge text-bg-warning">Login Required</span>
+              {% else %}
+                <span class="badge text-bg-success">Open Access</span>
+              {% endif %}
+            </div>
+            <h2 class="h5 fw-bold mb-2">{{ f.title }}</h2>
+            <p class="small text-body-secondary mb-3">{{ f.description }}</p>
+            {% if f.fee_note %}
+              <div class="small text-muted mb-3"><i class="bi bi-info-circle me-1"></i>{{ f.fee_note }}</div>
+            {% endif %}
+            <div class="mt-auto pt-2 border-top d-flex justify-content-between align-items-center">
+              <span class="small fw-semibold">{{ f.fee_display }}</span>
+              <a href="/apply/{{ f.form_key }}" class="btn btn-sm btn-cv-primary">Start Application &rarr;</a>
+            </div>
+          </article>
+        </div>
+      {% else %}
+        <div class="col-12"><div class="cv-card p-5 text-center text-body-secondary">No active forms found in this category.</div></div>
+      {% endfor %}
+    </div>
+
+    <div class="mt-5 pt-3 border-top">
+      <h2 class="h6 fw-bold mb-3">Quick Links to Program &amp; Enquiry Directories</h2>
+      <div class="d-flex flex-wrap gap-2">
+        <a href="/programs" class="btn btn-sm btn-outline-secondary">Browse Internships &amp; Programs</a>
+        <a href="/events" class="btn btn-sm btn-outline-secondary">Browse Conferences &amp; Events</a>
+        <a href="/awards" class="btn btn-sm btn-outline-secondary">Browse Awards</a>
+        <a href="/laboratory/enquiry" class="btn btn-sm btn-outline-secondary">Lab Quotation Enquiry</a>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

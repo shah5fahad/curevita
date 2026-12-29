@@ -1,0 +1,176 @@
+{% extends "admin/base_admin.html" %}
+{% import "components/_forms.html" as forms %}
+{% import "components/_admin_crud.html" as crud %}
+
+{% block title %}Curevita Shop Management – {{ app_name }}{% endblock %}
+
+{% block content %}
+{{ crud.crud_header(
+  "Curevita Shop Management (ADM19)",
+  "Manage product categories, catalog listings, informational prices, and external marketplace links.",
+  export_url="/admin/shop/products/export",
+  badge_text="Editor"
+) }}
+
+<div class="alert alert-info small mb-4">
+  <i class="bi bi-info-circle me-1"></i>
+  Curevita Shop displays curated catalog items with external marketplace links only (no in-app cart or payment gateway). Enter marketplace links as one per line: <code>Label | https://example.com/item</code>.
+</div>
+
+{{ crud.crud_filter_bar(
+  "/admin/shop",
+  q=filter_q,
+  placeholder="Search product title or description...",
+  filters=[
+    {
+      "name": "category",
+      "label": "Category",
+      "value": selected_category,
+      "all_label": "All",
+      "options": category_options,
+    },
+    {
+      "name": "status",
+      "label": "Status",
+      "value": selected_status,
+      "all_label": "All",
+      "options": [
+        {"value": "active", "label": "Active"},
+        {"value": "hidden", "label": "Hidden"},
+      ],
+    },
+  ],
+  shown=(products | length),
+  total=(products | length)
+) }}
+
+<!-- Product Categories CRUD -->
+<h2 class="h4 fw-bold mb-3">Product Categories ({{ categories | length }})</h2>
+<div class="row g-4 mb-5">
+  <div class="col-12 col-lg-5">
+    <div class="cv-card p-4">
+      <h3 class="h6 fw-bold mb-3">{{ "Edit Category" if editing_cat else "Add Category" }}</h3>
+      <form method="post" action="/admin/shop/categories">
+        {{ forms.csrf_input(csrf_token) }}
+        <input type="hidden" name="cat_id" value="{{ editing_cat.id if editing_cat else '' }}">
+        {{ forms.text_input("name", "Category Name", value=(editing_cat.name if editing_cat else ""), required=True) }}
+        {{ forms.text_input("slug", "Slug", value=(editing_cat.slug if editing_cat else ""), placeholder="auto-generated") }}
+        {{ forms.text_input("description", "Description", value=(editing_cat.description if editing_cat else "")) }}
+        {{ forms.text_input("sort_order", "Sort Order", type="number", value=(editing_cat.sort_order if editing_cat else 0)) }}
+        <div class="mb-3">
+          {{ forms.checkbox_field("is_active", "Active", checked=(editing_cat.is_active if editing_cat else True)) }}
+        </div>
+        <div class="d-flex gap-2">
+          {{ forms.submit_button("Save Category") }}
+          {% if editing_cat %}<a href="/admin/shop" class="btn btn-outline-secondary">Cancel</a>{% endif %}
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="col-12 col-lg-7">
+    <div class="cv-card p-4 h-100">
+      <h3 class="h6 fw-bold mb-3">All Categories</h3>
+      <div class="table-responsive">
+        <table class="table table-sm align-middle mb-0">
+          <thead><tr><th>Name</th><th>Order</th><th>Status</th><th class="text-end">Actions</th></tr></thead>
+          <tbody>
+            {% for c in categories %}
+              <tr>
+                <td>
+                  <div class="fw-semibold">{{ c.name }}</div>
+                  <div class="small text-muted"><code>{{ c.slug }}</code></div>
+                </td>
+                <td class="small">{{ c.sort_order }}</td>
+                <td><span class="badge {% if c.is_active %}text-bg-success{% else %}text-bg-secondary{% endif %}">{{ "Active" if c.is_active else "Hidden" }}</span></td>
+                <td class="text-end text-nowrap">
+                  <a href="/admin/shop?edit_cat={{ c.id }}" class="btn btn-sm btn-outline-primary">Edit</a>
+                  <form method="post" action="/admin/shop/categories/{{ c.id }}/delete" class="d-inline" data-confirm="Delete category '{{ c.name }}'?">
+                    {{ forms.csrf_input(csrf_token) }}
+                    <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                  </form>
+                </td>
+              </tr>
+            {% else %}
+              {{ crud.empty_row(4, "No product categories configured yet.") }}
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Products CRUD -->
+<h2 class="h4 fw-bold mb-3">Catalog Products ({{ products | length }})</h2>
+<div class="row g-4">
+  <div class="col-12 col-lg-5">
+    <div class="cv-card p-4">
+      <h3 class="h6 fw-bold mb-3">{{ "Edit Product" if editing_prod else "Add Product" }}</h3>
+      <form method="post" action="/admin/shop/products">
+        {{ forms.csrf_input(csrf_token) }}
+        <input type="hidden" name="prod_id" value="{{ editing_prod.id if editing_prod else '' }}">
+        <div class="mb-3">
+          <label class="form-label fw-semibold" for="prod_cat_field">Category</label>
+          <select id="prod_cat_field" name="category_id" class="form-select">
+            <option value="">Uncategorized</option>
+            {% for c in categories %}
+              <option value="{{ c.id }}" {% if editing_prod and editing_prod.category_id == c.id %}selected{% endif %}>{{ c.name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        {{ forms.text_input("title", "Product Title", value=(editing_prod.title if editing_prod else ""), required=True) }}
+        {{ forms.text_input("slug", "Slug", value=(editing_prod.slug if editing_prod else ""), placeholder="auto-generated") }}
+        {{ forms.text_input("price_display", "Price Display (informational)", value=(editing_prod.price_display if editing_prod else ""), placeholder="e.g. INR 1,299") }}
+        {{ forms.text_input("image_url", "Image URL (https://...)", value=(editing_prod.image_url if editing_prod else ""), placeholder="https://...") }}
+        {{ forms.textarea_field("description", "Description", value=(editing_prod.description if editing_prod else ""), rows=3) }}
+        {{ forms.textarea_field("marketplace_links", "External Marketplace Links (one per line: Label | https://...)", value=editing_links_text, rows=4) }}
+        <div class="d-flex gap-4 mb-3">
+          {{ forms.checkbox_field("is_featured", "Featured", checked=(editing_prod.is_featured if editing_prod else False)) }}
+          {{ forms.checkbox_field("is_active", "Active", checked=(editing_prod.is_active if editing_prod else True)) }}
+        </div>
+        <div class="d-flex gap-2">
+          {{ forms.submit_button("Save Product") }}
+          {% if editing_prod %}<a href="/admin/shop" class="btn btn-outline-secondary">Cancel</a>{% endif %}
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="col-12 col-lg-7">
+    <div class="cv-card p-4 h-100">
+      <h3 class="h6 fw-bold mb-3">All Products</h3>
+      <div class="table-responsive">
+        <table class="table table-sm align-middle mb-0">
+          <thead><tr><th>Product</th><th>Price</th><th>Links</th><th>Status</th><th class="text-end">Actions</th></tr></thead>
+          <tbody>
+            {% for p in products %}
+              <tr>
+                <td>
+                  <div class="fw-semibold">{{ p.title }} {% if p.is_featured %}<span class="badge text-bg-warning">Featured</span>{% endif %}</div>
+                  <div class="small text-muted">{{ p.category.name if p.category else "Uncategorized" }} &middot; <code>{{ p.slug }}</code></div>
+                </td>
+                <td class="small">{{ p.price_display or "—" }}</td>
+                <td class="small">{{ p.marketplace_links_json | length }}</td>
+                <td><span class="badge {% if p.is_active %}text-bg-success{% else %}text-bg-secondary{% endif %}">{{ "Active" if p.is_active else "Hidden" }}</span></td>
+                <td class="text-end text-nowrap">
+                  {% if p.is_active %}
+                    <a href="/shop/{{ p.slug }}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-secondary" title="View public page"><i class="bi bi-box-arrow-up-right"></i></a>
+                  {% endif %}
+                  <a href="/admin/shop?edit_prod={{ p.id }}" class="btn btn-sm btn-outline-primary">Edit</a>
+                  <form method="post" action="/admin/shop/products/{{ p.id }}/delete" class="d-inline" data-confirm="Delete '{{ p.title }}'?">
+                    {{ forms.csrf_input(csrf_token) }}
+                    <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                  </form>
+                </td>
+              </tr>
+            {% else %}
+              {{ crud.empty_row(5, "No products found.") }}
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

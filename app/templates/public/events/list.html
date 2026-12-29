@@ -1,0 +1,75 @@
+{% extends "public/base_public.html" %}
+{% import "components/_status_badge.html" as badges %}
+
+{% block content %}
+<section class="py-4 bg-white border-bottom">
+  <div class="container-xl">
+    <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-3">
+      <div>
+        <h1 class="h2 fw-bold mb-1">{{ heading }}</h1>
+        <p class="text-body-secondary small mb-0">{{ subtitle }}</p>
+      </div>
+      <a href="/events/gallery" class="btn btn-sm btn-cv-outline"><i class="bi bi-images me-1"></i>Event Gallery</a>
+    </div>
+
+    <div class="d-flex flex-wrap gap-2 mb-3">
+      <a href="/events" class="btn btn-sm {% if active_tab == 'all' %}btn-dark{% else %}btn-outline-secondary{% endif %}">All Events</a>
+      <a href="/events?type=conference" class="btn btn-sm {% if active_tab == 'conference' %}btn-dark{% else %}btn-outline-secondary{% endif %}">Conferences</a>
+      <a href="/events/workshops" class="btn btn-sm {% if active_tab == 'workshop' %}btn-dark{% else %}btn-outline-secondary{% endif %}">Workshops</a>
+      <a href="/events/webinars" class="btn btn-sm {% if active_tab == 'webinar' %}btn-dark{% else %}btn-outline-secondary{% endif %}">Webinars &amp; Seminars</a>
+      <a href="/events?type=fdp" class="btn btn-sm {% if active_tab == 'fdp' %}btn-dark{% else %}btn-outline-secondary{% endif %}">FDPs</a>
+    </div>
+
+    <form method="get" action="{{ request.url.path }}" class="row g-2 align-items-end">
+      <div class="col-12 col-md-7">
+        <input name="q" value="{{ q }}" class="form-control" placeholder="Search events by title or topic...">
+      </div>
+      <div class="col-12 col-md-3">
+        <select name="scope" class="form-select">
+          <option value="">All scopes</option>
+          <option value="national" {% if scope == 'national' %}selected{% endif %}>National</option>
+          <option value="international" {% if scope == 'international' %}selected{% endif %}>International</option>
+        </select>
+      </div>
+      <div class="col-12 col-md-2 d-grid">
+        <button type="submit" class="btn btn-cv-primary">Filter</button>
+      </div>
+    </form>
+  </div>
+</section>
+
+<section class="cv-section">
+  <div class="container-xl">
+    <div class="row g-4">
+      {% for ev in events %}
+        <div class="col-12 col-md-6 col-lg-4">
+          <article class="cv-card p-4 h-100 d-flex flex-column">
+            <div class="d-flex justify-content-between align-items-center gap-2 mb-2">
+              <span class="badge text-bg-light border">{{ ev.event_type_label }} &middot; {{ ev.scope_label }}</span>
+              {{ badges.status_badge(ev.status) }}
+            </div>
+            <h2 class="h5 fw-bold mb-1">
+              <a href="{{ ev.url }}" class="text-dark text-decoration-none">{{ ev.title }}</a>
+            </h2>
+            <div class="small text-muted mb-2">
+              <i class="bi bi-calendar-event me-1"></i>{{ ev.start_date }}{% if ev.end_date %} &ndash; {{ ev.end_date }}{% endif %}<br>
+              <i class="bi bi-geo-alt me-1"></i>{{ ev.mode_label }}{% if ev.venue %} &middot; {{ ev.venue }}{% endif %}
+            </div>
+            <p class="small text-body-secondary mb-3">{{ ev.summary }}</p>
+            <div class="mt-auto d-flex justify-content-between align-items-center gap-2 pt-2 border-top">
+              <span class="small fw-semibold">
+                {% if ev.is_free %}Free{% else %}{{ ev.fee_currency }} {{ "{:,.0f}".format(ev.fee_amount) }}{% endif %}
+              </span>
+              <a href="{{ ev.url }}" class="btn btn-sm btn-cv-primary">View Details</a>
+            </div>
+          </article>
+        </div>
+      {% else %}
+        <div class="col-12">
+          <div class="cv-card p-5 text-center text-body-secondary">No events matched your filters.</div>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}

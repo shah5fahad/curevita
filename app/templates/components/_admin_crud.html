@@ -1,0 +1,132 @@
+{# Reusable Admin CRUD macros aligned with WIREFRAMES.md §6.2 #}
+{% import "components/_pagination.html" as pg %}
+
+{% macro crud_header(title, subtitle="", export_url="", create_url="", create_label="New", badge_text="", badge_class="text-bg-dark") %}
+  <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+    <div>
+      <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+        <h1 class="h3 fw-bold mb-0">{{ title }}</h1>
+        {% if badge_text %}
+          <span class="badge {{ badge_class }}">{{ badge_text }}</span>
+        {% endif %}
+      </div>
+      {% if subtitle %}
+        <p class="small text-body-secondary mb-0">{{ subtitle }}</p>
+      {% endif %}
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+      {% if export_url %}
+        <a href="{{ export_url }}" class="btn btn-sm btn-outline-secondary">
+          <i class="bi bi-download me-1"></i>Export CSV
+        </a>
+      {% endif %}
+      {% if create_url %}
+        <a href="{{ create_url }}" class="btn btn-sm btn-cv-primary">
+          <i class="bi bi-plus-lg me-1"></i>{{ create_label }}
+        </a>
+      {% endif %}
+    </div>
+  </div>
+{% endmacro %}
+
+{% macro crud_filter_bar(action_url, q="", placeholder="Search...", filters=[], sort_options=[], selected_sort="", reset_url="", shown=None, total=None) %}
+  <form method="get" action="{{ action_url }}" class="cv-card p-3 mb-4">
+    <div class="row g-2 align-items-end">
+      <div class="col-12 col-md-4">
+        <label for="crud-filter-q" class="form-label small fw-semibold mb-1">Search</label>
+        <input
+          id="crud-filter-q"
+          type="search"
+          name="q"
+          value="{{ q }}"
+          class="form-control form-control-sm"
+          placeholder="{{ placeholder }}"
+        >
+      </div>
+      {% for f in filters %}
+        <div class="col-6 col-md-2">
+          <label for="crud-filter-{{ f.name }}" class="form-label small fw-semibold mb-1">{{ f.label }}</label>
+          <select id="crud-filter-{{ f.name }}" name="{{ f.name }}" class="form-select form-select-sm">
+            <option value="">{{ f.all_label or "All" }}</option>
+            {% for opt in f.options %}
+              <option value="{{ opt.value }}" {% if f.value == opt.value %}selected{% endif %}>{{ opt.label }}</option>
+            {% endfor %}
+          </select>
+        </div>
+      {% endfor %}
+      {% if sort_options %}
+        <div class="col-6 col-md-2">
+          <label for="crud-filter-sort" class="form-label small fw-semibold mb-1">Sort</label>
+          <select id="crud-filter-sort" name="sort" class="form-select form-select-sm">
+            {% for opt in sort_options %}
+              <option value="{{ opt.value }}" {% if selected_sort == opt.value %}selected{% endif %}>{{ opt.label }}</option>
+            {% endfor %}
+          </select>
+        </div>
+      {% endif %}
+    </div>
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-3">
+      <span class="small text-body-secondary">
+        {% if total is not none and shown is not none %}
+          Showing {{ shown }} of {{ total }} record(s)
+        {% endif %}
+      </span>
+      <div class="d-flex gap-2">
+        <a href="{{ reset_url or action_url }}" class="btn btn-sm btn-outline-secondary">Reset</a>
+        <button type="submit" class="btn btn-sm btn-cv-primary">
+          <i class="bi bi-funnel me-1"></i>Filter
+        </button>
+      </div>
+    </div>
+  </form>
+{% endmacro %}
+
+{% macro crud_pagination_footer(page, total_pages, total, per_page, base_url, query_params="") %}
+  {% set start_idx = 0 if total == 0 else ((page - 1) * per_page + 1) %}
+  {% set end_idx = 0 if total == 0 else ([page * per_page, total] | min) %}
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 pt-3 border-top mt-3">
+    <div class="small text-body-secondary">
+      {% if total > 0 %}
+        Showing {{ start_idx }}–{{ end_idx }} of {{ total }}
+      {% else %}
+        Showing 0 records
+      {% endif %}
+    </div>
+    <div>
+      {{ pg.render_pagination(page, total_pages, base_url, query_params) }}
+    </div>
+  </div>
+{% endmacro %}
+
+{% macro status_change_form(action_url, csrf_token, current_status, statuses, next_url="", note_name="", note_value="", note_placeholder="Optional note", button_label="Save") %}
+  <form method="post" action="{{ action_url }}" class="d-flex flex-column gap-1" style="min-width: 170px;">
+    <input type="hidden" name="_csrf_token" value="{{ csrf_token }}">
+    {% if next_url %}
+      <input type="hidden" name="next_url" value="{{ next_url }}">
+    {% endif %}
+    <div class="d-flex gap-1">
+      <select name="status" class="form-select form-select-sm" aria-label="Change status">
+        {% for st in statuses %}
+          <option value="{{ st }}" {% if st == current_status %}selected{% endif %}>{{ st | replace('_', ' ') | title }}</option>
+        {% endfor %}
+      </select>
+      <button type="submit" class="btn btn-sm btn-outline-primary">{{ button_label }}</button>
+    </div>
+    {% if note_name %}
+      <input
+        type="text"
+        name="{{ note_name }}"
+        value="{{ note_value }}"
+        class="form-control form-control-sm"
+        placeholder="{{ note_placeholder }}"
+        maxlength="255"
+      >
+    {% endif %}
+  </form>
+{% endmacro %}
+
+{% macro empty_row(colspan, message="No records match the selected filters.") %}
+  <tr>
+    <td colspan="{{ colspan }}" class="text-center text-body-secondary py-4">{{ message }}</td>
+  </tr>
+{% endmacro %}

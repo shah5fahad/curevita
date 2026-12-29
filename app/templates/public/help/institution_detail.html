@@ -1,0 +1,24 @@
+{% extends "public/base_public.html" %}
+{% block title %}{{ inst.name }} – Institutional Directory – {{ app_name }}{% endblock %}
+
+{% block content %}
+<section class="cv-section">
+  <div class="container-xl" style="max-width: 820px;">
+    <a href="/curevitahelp/institutions" class="small text-decoration-none"><i class="bi bi-arrow-left me-1"></i>Back to Directory</a>
+    <div class="cv-card p-4 p-md-5 mt-2">
+      <span class="badge text-bg-light text-dark border mb-2">{{ inst.institution_type | replace('_', ' ') | title }}</span>
+      <h1 class="h2 fw-bold mb-2">{{ inst.name }}</h1>
+      <div class="small text-body-secondary mb-4">
+        {% if inst.city %}{{ inst.city }}{% endif %}{% if inst.city and inst.state %}, {% endif %}{% if inst.state %}{{ inst.state }}{% endif %}
+        {% if inst.contact_email %} &middot; <a href="mailto:{{ inst.contact_email }}">{{ inst.contact_email }}</a>{% endif %}
+      </div>
+      <p class="mb-4">{{ inst.description or 'No additional description provided.' }}</p>
+      {% if inst.website_url %}
+        <a href="{{ inst.website_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-cv-outline btn-sm">
+          Visit Official Website <i class="bi bi-box-arrow-up-right ms-1"></i>
+        </a>
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,164 @@
+/* ============================================================================
+   Curevita Research – Base Styles & Design Tokens
+   Classic academic navy, royal blue, and warm gold theme layered on Bootstrap 5.3.
+   ========================================================================== */
+
+:root {
+  --cv-primary: #0b419b;
+  --cv-primary-bright: #1557c0;
+  --cv-primary-dark: #082d6e;
+  --cv-primary-light: #e6f0fc;
+  --cv-navy: #18354b;
+  --cv-navy-soft: #103b6b;
+  --cv-gold: #facc15;
+  --cv-gold-hover: #eab308;
+  --cv-gold-line: #f5c542;
+  --cv-accent: #f59e0b;
+  --cv-accent-light: #fef3c7;
+  --cv-surface: #ffffff;
+  --cv-bg: #f3f7fc;
+  --cv-border: #e2e8f0;
+  --cv-text: #0f172a;
+  --cv-text-muted: #475569;
+  --cv-radius: 0.875rem;
+  --cv-radius-lg: 1rem;
+  --cv-shadow-sm: 0 2px 8px rgba(8, 33, 74, 0.05);
+  --cv-shadow: 0 10px 30px rgba(8, 33, 74, 0.09);
+  --cv-shadow-lg: 0 16px 40px rgba(8, 33, 74, 0.14);
+  --cv-font-sans: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --cv-font-serif: "Merriweather", Georgia, "Times New Roman", Times, serif;
+  --cv-sidebar-width: 260px;
+}
+
+html {
+  font-size: 16px;
+  scroll-behavior: smooth;
+  overflow-x: hidden;
+}
+
+body {
+  font-family: var(--cv-font-sans);
+  background: linear-gradient(180deg, #f3f7fc 0%, #f8fafd 45%, #f1f5fb 100%);
+  color: var(--cv-text);
+  line-height: 1.55;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+main {
+  flex: 1 0 auto;
+}
+
+.cv-font-serif {
+  font-family: var(--cv-font-serif);
+}
+
+a {
+  color: var(--cv-primary-bright);
+  text-decoration: none;
+  transition: color 0.15s ease;
+}
+
+a:hover {
+  color: var(--cv-primary-dark);
+}
+
+:focus-visible {
+  outline: 3px solid rgba(21, 87, 192, 0.45);
+  outline-offset: 2px;
+}
+
+/* Skip link for keyboard accessibility */
+.cv-skip-link {
+  position: absolute;
+  top: -100%;
+  left: 1rem;
+  z-index: 2000;
+  padding: 0.5rem 1rem;
+  background: var(--cv-navy);
+  color: #fff;
+  border-radius: 0 0 0.5rem 0.5rem;
+}
+
+.cv-skip-link:focus {
+  top: 0;
+  color: #fff;
+}
+
+/* Brand Button Overrides */
+.btn-cv-primary {
+  background-color: var(--cv-primary);
+  border-color: var(--cv-primary);
+  color: #fff;
+  font-weight: 600;
+  transition: background-color 0.16s ease, border-color 0.16s ease, transform 0.16s ease, box-shadow 0.16s ease;
+}
+
+.btn-cv-primary:hover,
+.btn-cv-primary:focus {
+  background-color: var(--cv-primary-dark);
+  border-color: var(--cv-primary-dark);
+  color: #fff;
+  box-shadow: 0 6px 16px rgba(11, 65, 155, 0.25);
+}
+
+.btn-cv-gold {
+  background-color: var(--cv-gold);
+  border-color: var(--cv-gold);
+  color: var(--cv-navy);
+  font-weight: 700;
+  transition: background-color 0.16s ease, border-color 0.16s ease, transform 0.16s ease, box-shadow 0.16s ease;
+}
+
+.btn-cv-gold:hover,
+.btn-cv-gold:focus {
+  background-color: var(--cv-gold-hover);
+  border-color: var(--cv-gold-hover);
+  color: var(--cv-navy);
+  transform: translateY(-1px);
+  box-shadow: 0 8px 20px rgba(250, 204, 21, 0.35);
+}
+
+.btn-cv-outline {
+  background-color: transparent;
+  border: 1.5px solid var(--cv-primary);
+  color: var(--cv-primary);
+  font-weight: 600;
+  transition: background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+}
+
+.btn-cv-outline:hover,
+.btn-cv-outline:focus {
+  background-color: var(--cv-primary);
+  border-color: var(--cv-primary);
+  color: #fff;
+}
+
+.btn-cv-pill {
+  border-radius: 999px;
+}
+
+.text-cv-primary {
+  color: var(--cv-primary) !important;
+}
+
+.text-cv-navy {
+  color: var(--cv-navy) !important;
+}
+
+.bg-cv-navy {
+  background-color: var(--cv-navy) !important;
+}
+
+.cv-section {
+  padding-block: 3.25rem;
+}
+
+@media (max-width: 767.98px) {
+  .cv-section {
+    padding-block: 2.25rem;
+  }
+}

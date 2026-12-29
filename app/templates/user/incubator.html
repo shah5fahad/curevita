@@ -1,0 +1,119 @@
+{% extends "user/base_user.html" %}
+{% import "components/_forms.html" as forms %}
+{% import "components/_status_badge.html" as badges %}
+{% block title %}Incubator Dashboard – {{ app_name }}{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+  <div>
+    <h1 class="h3 fw-bold mb-1">My Incubator Dashboard (P106)</h1>
+    <p class="text-body-secondary mb-0">Track startups, assigned mentors, IP/patent status, funding notes, commercialization stage, and project milestones.</p>
+  </div>
+  <div class="d-flex gap-2">
+    <a href="/incubator/apply" class="btn btn-sm btn-outline-primary">New Startup Application</a>
+    <a href="/incubator/projects/new" class="btn btn-sm btn-cv-primary">Submit Project</a>
+  </div>
+</div>
+
+{% for s in startups %}
+  <div class="cv-card p-4 mb-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+      <div>
+        <h2 class="h5 fw-bold mb-1">{{ s.name }}</h2>
+        <div class="small text-muted">
+          {{ vertical_map.get(s.vertical, {}).get("name", s.vertical) }} &middot; {{ s.stage | replace("_", " ") | title }}
+          {% if s.is_public %}&middot; <span class="text-success">Listed in Public Portfolio</span>{% endif %}
+        </div>
+      </div>
+      {{ badges.status_badge(s.status) }}
+    </div>
+
+    {% if s.summary %}<p class="small text-body-secondary mb-3">{{ s.summary }}</p>{% endif %}
+
+    {% if s.founders %}
+      <div class="mb-3">
+        <div class="small fw-semibold text-uppercase text-muted mb-1">Founders</div>
+        <div class="d-flex flex-wrap gap-2">
+          {% for f in s.founders %}
+            <span class="badge text-bg-light text-dark border fw-normal">{{ f.full_name }}{% if f.role_title %} ({{ f.role_title }}){% endif %}</span>
+          {% endfor %}
+        </div>
+      </div>
+    {% endif %}
+
+    <hr>
+    <h3 class="h6 fw-bold mb-3">Innovation Projects ({{ s.projects | length }})</h3>
+    {% for p in s.projects %}
+      <div class="border rounded p-3 mb-3">
+        <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-2">
+          <div>
+            <div class="fw-bold">{{ p.title }}</div>
+            <div class="small text-muted">{{ p.summary }}</div>
+          </div>
+          {{ badges.status_badge(p.status) }}
+        </div>
+
+        <div class="row g-2 small mb-3">
+          <div class="col-12 col-md-4"><div class="p-2 bg-light rounded"><strong>IP / Patent:</strong> {{ p.ip_status or "—" }}</div></div>
+          <div class="col-12 col-md-4"><div class="p-2 bg-light rounded"><strong>Commercialization:</strong> {{ p.commercialization_stage or "—" }}</div></div>
+          <div class="col-12 col-md-4"><div class="p-2 bg-light rounded"><strong>Funding:</strong> {{ p.funding_info or "—" }}</div></div>
+        </div>
+
+        {% if p.mentor_assignments %}
+          <div class="mb-3 small">
+            <strong>Assigned Mentors:</strong>
+            {% for a in p.mentor_assignments %}
+              <span class="badge text-bg-light text-dark border">{{ a.mentor.full_name }} ({{ a.mentor.expertise }})</span>
+            {% endfor %}
+          </div>
+        {% endif %}
+
+        {% if p.milestones %}
+          <div class="table-responsive">
+            <table class="table table-sm align-middle mb-0">
+              <thead><tr><th>Milestone</th><th>Due</th><th>Progress</th><th>Status</th><th>Update</th></tr></thead>
+              <tbody>
+                {% for ms in p.milestones %}
+                  <tr>
+                    <td>
+                      <div class="fw-semibold">{{ ms.title }}</div>
+                      {% if ms.notes %}<div class="small text-muted">{{ ms.notes }}</div>{% endif %}
+                    </td>
+                    <td class="small">{{ ms.due_date.isoformat() if ms.due_date else "—" }}</td>
+                    <td style="min-width: 120px;">
+                      <div class="progress" style="height: 8px;">
+                        <div class="progress-bar" role="progressbar" style="width: {{ ms.progress_pct }}%;" aria-valuenow="{{ ms.progress_pct }}" aria-valuemin="0" aria-valuemax="100"></div>
+                      </div>
+                      <div class="small text-muted">{{ ms.progress_pct }}%</div>
+                    </td>
+                    <td>{{ badges.status_badge(ms.status) }}</td>
+                    <td>
+                      <form method="post" action="/dashboard/incubator/projects/{{ p.id }}/milestones/{{ ms.id }}" class="d-flex flex-wrap gap-1 align-items-center">
+                        {{ forms.csrf_input(csrf_token) }}
+                        <input type="number" name="progress_pct" value="{{ ms.progress_pct }}" min="0" max="100" class="form-control form-control-sm" style="width: 72px;" aria-label="Progress percentage">
+                        <input type="text" name="notes" value="{{ ms.notes }}" placeholder="Note" class="form-control form-control-sm" style="width: 130px;">
+                        <button type="submit" class="btn btn-sm btn-outline-primary">Save</button>
+                      </form>
+                    </td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        {% else %}
+          <div class="small text-muted">No milestones assigned yet. Our incubation team will add milestones during onboarding.</div>
+        {% endif %}
+      </div>
+    {% else %}
+      <p class="small text-muted mb-0">No innovation projects submitted yet. <a href="/incubator/projects/new">Submit one now</a>.</p>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="cv-card p-5 text-center">
+    <i class="bi bi-rocket-takeoff display-5 text-muted d-block mb-2"></i>
+    <h2 class="h5 fw-bold mb-1">No Startup Applications Yet</h2>
+    <p class="text-body-secondary mb-3">Apply to CBAT-TBI to access mentorship, laboratory collaboration, IP guidance, and milestone tracking.</p>
+    <a href="/incubator/apply" class="btn btn-cv-primary">Apply as a Startup</a>
+  </div>
+{% endfor %}
+{% endblock %}

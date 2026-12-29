@@ -1,0 +1,190 @@
+{% extends "admin/base_admin.html" %}
+{% import "components/_forms.html" as forms %}
+{% import "components/_status_badge.html" as badges %}
+{% import "components/_admin_crud.html" as crud %}
+
+{% block title %}Books &amp; Authors – {{ app_name }}{% endblock %}
+
+{% block content %}
+{{ crud.crud_header(
+  "Books & Authors (ADM13)",
+  "Manage published books with manual ISBN/DOI, external purchase links, and author spotlight profiles.",
+  export_url="/admin/books/export",
+  badge_text="Editor"
+) }}
+
+{{ crud.crud_filter_bar(
+  "/admin/books",
+  q=filter_q,
+  placeholder="Search title, ISBN, DOI, or category...",
+  filters=[
+    {
+      "name": "status",
+      "label": "Status",
+      "value": selected_status,
+      "all_label": "All",
+      "options": [
+        {"value": "published", "label": "Published"},
+        {"value": "draft", "label": "Draft"},
+      ],
+    },
+  ],
+  shown=(books | length),
+  total=(books | length)
+) }}
+
+<div class="row g-4 mb-5">
+  <div class="col-12 col-lg-5">
+    <div class="cv-card p-4">
+      <h2 class="h5 fw-bold mb-3">{{ "Edit Book" if editing_book else "Add Book" }}</h2>
+      <form method="post" action="/admin/books">
+        {{ forms.csrf_input(csrf_token) }}
+        <input type="hidden" name="book_id" value="{{ editing_book.id if editing_book else '' }}">
+        {{ forms.text_input("title", "Title", value=(editing_book.title if editing_book else ""), required=True) }}
+        {{ forms.text_input("slug", "Slug", value=(editing_book.slug if editing_book else ""), placeholder="auto-generated") }}
+        <div class="row g-2">
+          <div class="col-6">{{ forms.text_input("isbn", "ISBN (manual)", value=(editing_book.isbn if editing_book else "")) }}</div>
+          <div class="col-6">{{ forms.text_input("doi", "DOI (manual)", value=(editing_book.doi if editing_book else "")) }}</div>
+        </div>
+        <div class="row g-2">
+          <div class="col-6">{{ forms.text_input("category", "Category", value=(editing_book.category if editing_book else "General")) }}</div>
+          <div class="col-3">{{ forms.text_input("publication_year", "Year", type="number", value=(editing_book.publication_year if editing_book and editing_book.publication_year else "")) }}</div>
+          <div class="col-3">{{ forms.text_input("price_display", "Price", value=(editing_book.price_display if editing_book else ""), placeholder="₹899") }}</div>
+        </div>
+        <div class="row g-2">
+          <div class="col-6">{{ forms.text_input("publisher", "Publisher", value=(editing_book.publisher if editing_book else "Curevita Research")) }}</div>
+          <div class="col-6">{{ forms.text_input("format_label", "Format", value=(editing_book.format if editing_book else "Paperback / eBook")) }}</div>
+        </div>
+        {{ forms.textarea_field("summary", "Summary", value=(editing_book.summary if editing_book else ""), rows=2) }}
+        <div class="mb-3">
+          <label for="purchase-links" class="form-label small fw-semibold">Purchase Links JSON</label>
+          <textarea id="purchase-links" name="purchase_links" rows="2" class="form-control form-control-sm font-monospace" placeholder='[{"label":"Amazon","url":"https://..."}]'>{{ (editing_book.purchase_links_json | tojson) if editing_book else '[]' }}</textarea>
+        </div>
+        <div class="mb-3">
+          <label class="form-label small fw-semibold d-block">Authors</label>
+          <div class="border rounded p-2 bg-light-subtle" style="max-height: 130px; overflow-y: auto;">
+            {% for a in authors %}
+              <div class="form-check form-check-sm">
+                <input class="form-check-input" type="checkbox" name="author_ids" value="{{ a.id }}" id="ba-{{ a.id }}" {% if a.id in selected_author_ids %}checked{% endif %}>
+                <label class="form-check-label small" for="ba-{{ a.id }}">{{ a.full_name }}</label>
+              </div>
+            {% else %}
+              <span class="small text-muted">Add authors below first.</span>
+            {% endfor %}
+          </div>
+        </div>
+        <div class="row g-2 align-items-center mb-3">
+          <div class="col-6">
+            <select name="status" class="form-select form-select-sm">
+              {% for st in statuses %}
+                <option value="{{ st }}" {% if editing_book and editing_book.status == st %}selected{% elif not editing_book and st == 'published' %}selected{% endif %}>{{ st | title }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="col-6">{{ forms.checkbox_field("is_featured", "Featured", checked=(editing_book.is_featured if editing_book else False)) }}</div>
+        </div>
+        <div class="d-flex gap-2">
+          {{ forms.submit_button("Save Book") }}
+          {% if editing_book %}<a href="/admin/books" class="btn btn-outline-secondary">Cancel</a>{% endif %}
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="col-12 col-lg-7">
+    <div class="cv-card p-4">
+      <h2 class="h5 fw-bold mb-3">Books Catalog ({{ books | length }})</h2>
+      <div class="table-responsive">
+        <table class="table table-sm align-middle mb-0">
+          <thead><tr><th>Title / Identifiers</th><th>Authors</th><th>Status</th><th class="text-end">Actions</th></tr></thead>
+          <tbody>
+            {% for b in books %}
+              <tr>
+                <td>
+                  <div class="fw-semibold">{{ b.title }}</div>
+                  <div class="small text-muted">
+                    {% if b.isbn %}ISBN: <code>{{ b.isbn }}</code>{% endif %}
+                    {% if b.doi %} &middot; DOI: <code>{{ b.doi }}</code>{% endif %}
+                  </div>
+                </td>
+                <td class="small">{{ b.author_links | map(attribute='author.full_name') | join(', ') or '—' }}</td>
+                <td>{{ badges.status_badge(b.status) }}</td>
+                <td class="text-end text-nowrap">
+                  <a href="/admin/books?edit_book={{ b.id }}" class="btn btn-sm btn-outline-primary">Edit</a>
+                  <form method="post" action="/admin/books/{{ b.id }}/delete" class="d-inline" data-confirm="Delete '{{ b.title }}'?">
+                    {{ forms.csrf_input(csrf_token) }}
+                    <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                  </form>
+                </td>
+              </tr>
+            {% else %}
+              {{ crud.empty_row(4, "No books match the selected filters.") }}
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Authors Section -->
+<h2 class="h4 fw-bold mb-3" id="authors">Authors &amp; Spotlight</h2>
+<div class="row g-4">
+  <div class="col-12 col-lg-5">
+    <div class="cv-card p-4">
+      <h3 class="h6 fw-bold mb-3">{{ "Edit Author" if editing_author else "Add Author" }}</h3>
+      <form method="post" action="/admin/books/authors">
+        {{ forms.csrf_input(csrf_token) }}
+        <input type="hidden" name="author_id" value="{{ editing_author.id if editing_author else '' }}">
+        {{ forms.text_input("full_name", "Full Name", value=(editing_author.full_name if editing_author else ""), required=True) }}
+        {{ forms.text_input("slug", "Slug", value=(editing_author.slug if editing_author else ""), placeholder="auto-generated") }}
+        <div class="row g-2">
+          <div class="col-6">{{ forms.text_input("designation", "Designation", value=(editing_author.designation if editing_author else "")) }}</div>
+          <div class="col-6">{{ forms.text_input("organization", "Organization", value=(editing_author.organization if editing_author else "")) }}</div>
+        </div>
+        {{ forms.text_input("orcid", "ORCID", value=(editing_author.orcid if editing_author else ""), placeholder="0000-0000-0000-0000") }}
+        {{ forms.textarea_field("bio", "Bio", value=(editing_author.bio if editing_author else ""), rows=3) }}
+        <div class="d-flex gap-4 mb-3">
+          {{ forms.checkbox_field("is_spotlight", "Spotlight Author (P41)", checked=(editing_author.is_spotlight if editing_author else False)) }}
+          {{ forms.checkbox_field("is_active", "Active", checked=(editing_author.is_active if editing_author else True)) }}
+        </div>
+        <div class="d-flex gap-2">
+          {{ forms.submit_button("Save Author") }}
+          {% if editing_author %}<a href="/admin/books#authors" class="btn btn-outline-secondary">Cancel</a>{% endif %}
+        </div>
+      </form>
+    </div>
+  </div>
+  <div class="col-12 col-lg-7">
+    <div class="cv-card p-4">
+      <h3 class="h6 fw-bold mb-3">All Authors ({{ authors | length }})</h3>
+      <div class="table-responsive">
+        <table class="table table-sm align-middle mb-0">
+          <thead><tr><th>Name</th><th>Organization</th><th>Spotlight</th><th class="text-end">Actions</th></tr></thead>
+          <tbody>
+            {% for a in authors %}
+              <tr>
+                <td>
+                  <div class="fw-semibold">{{ a.full_name }}</div>
+                  {% if a.orcid %}<div class="small text-muted"><code>{{ a.orcid }}</code></div>{% endif %}
+                </td>
+                <td class="small">{{ a.organization or '—' }}</td>
+                <td>{% if a.is_spotlight %}<span class="badge text-bg-warning">Spotlight</span>{% else %}—{% endif %}</td>
+                <td class="text-end text-nowrap">
+                  <a href="/admin/books?edit_author={{ a.id }}#authors" class="btn btn-sm btn-outline-primary">Edit</a>
+                  <form method="post" action="/admin/books/authors/{{ a.id }}/delete" class="d-inline" data-confirm="Delete '{{ a.full_name }}'?">
+                    {{ forms.csrf_input(csrf_token) }}
+                    <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                  </form>
+                </td>
+              </tr>
+            {% else %}
+              {{ crud.empty_row(4, "No authors added yet.") }}
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

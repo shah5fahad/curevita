@@ -1,0 +1,207 @@
+/* ============================================================================
+   ADM02 – Admin Overview Dashboard Styles & SVG Chart Theme
+   ========================================================================== */
+
+.cv-kpi-card {
+  position: relative;
+  overflow: hidden;
+}
+
+.cv-kpi-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 0.65rem;
+  font-size: 1.15rem;
+  flex-shrink: 0;
+}
+
+.cv-kpi-icon--teal {
+  background-color: #ccfbf1;
+  color: #0f766e;
+}
+
+.cv-kpi-icon--navy {
+  background-color: #e2e8f0;
+  color: #0f172a;
+}
+
+.cv-kpi-icon--amber {
+  background-color: #fef3c7;
+  color: #b45309;
+}
+
+.cv-kpi-icon--rose {
+  background-color: #ffe4e6;
+  color: #be123c;
+}
+
+.cv-kpi-value {
+  font-size: 1.75rem;
+  line-height: 1.15;
+  font-weight: 700;
+  color: var(--cv-navy);
+  font-variant-numeric: tabular-nums;
+}
+
+.cv-chart-container {
+  position: relative;
+  min-height: 230px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.cv-chart-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  overflow: visible;
+}
+
+.cv-chart-gridline {
+  stroke: #e2e8f0;
+  stroke-width: 1;
+  stroke-dasharray: 3 3;
+}
+
+.cv-chart-axis-label {
+  fill: #64748b;
+  font-size: 11px;
+  font-family: inherit;
+}
+
+.cv-chart-value-label {
+  fill: #334155;
+  font-size: 11px;
+  font-weight: 600;
+  font-family: inherit;
+}
+
+.cv-chart-point {
+  cursor: pointer;
+  transition: r 0.14s ease, stroke-width 0.14s ease;
+}
+
+.cv-chart-point:hover {
+  r: 6;
+  stroke-width: 3;
+}
+
+.cv-chart-bar {
+  cursor: pointer;
+  transition: opacity 0.14s ease;
+}
+
+.cv-chart-bar:hover {
+  opacity: 0.82;
+}
+
+.cv-chart-donut-seg {
+  cursor: pointer;
+  transition: stroke-width 0.14s ease, opacity 0.14s ease;
+}
+
+.cv-chart-donut-seg:hover {
+  opacity: 0.88;
+}
+
+.cv-chart-tooltip {
+  position: fixed;
+  z-index: 1090;
+  pointer-events: none;
+  background-color: #0f172a;
+  color: #f8fafc;
+  font-size: 0.78rem;
+  line-height: 1.35;
+  padding: 0.4rem 0.65rem;
+  border-radius: 0.45rem;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.25);
+  opacity: 0;
+  transform: translate(-50%, -115%);
+  transition: opacity 0.12s ease;
+  white-space: nowrap;
+}
+
+.cv-chart-tooltip.is-visible {
+  opacity: 1;
+}
+
+.cv-legend-dot {
+  display: inline-block;
+  width: 0.65rem;
+  height: 0.65rem;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.cv-mini-stat {
+  border-radius: 0.65rem;
+  border: 1px solid var(--cv-border);
+  background: var(--cv-surface);
+  padding: 0.75rem 0.9rem;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+a.cv-mini-stat:hover {
+  border-color: var(--cv-primary);
+  box-shadow: var(--cv-shadow-sm);
+}
+
+.cv-mini-stat-value {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--cv-navy);
+  font-variant-numeric: tabular-nums;
+}
+
+.cv-attention-item {
+  border-bottom: 1px solid #f1f5f9;
+  padding: 0.7rem 0;
+}
+
+.cv-attention-item:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+
+.cv-attention-icon {
+  width: 2rem;
+  height: 2rem;
+  border-radius: 0.5rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.cv-activity-item {
+  border-bottom: 1px solid #f1f5f9;
+  padding: 0.6rem 0;
+}
+
+.cv-activity-item:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+
+.cv-period-group .btn.active {
+  background-color: var(--cv-primary);
+  border-color: var(--cv-primary);
+  color: #fff;
+}
+
+.cv-chart-empty {
+  text-align: center;
+  color: #64748b;
+  font-size: 0.875rem;
+  padding: 2rem 1rem;
+}
+
+.cv-dashboard-loading {
+  opacity: 0.55;
+  pointer-events: none;
+  transition: opacity 0.15s ease;
+}

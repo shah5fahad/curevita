@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+
+{% block layout %}
+  {% include "components/_header.html" %}
+
+  <main id="main-content" tabindex="-1">
+    {% if breadcrumbs %}
+      <div class="container-xl pt-3">
+        {% include "components/_breadcrumbs.html" %}
+      </div>
+    {% endif %}
+
+    <div class="container-xl pt-2">
+      {% include "components/_alerts.html" %}
+    </div>
+
+    {% block content %}{% endblock %}
+  </main>
+
+  {% block pre_footer %}{% endblock %}
+  {% include "components/_footer.html" %}
+{% endblock %}

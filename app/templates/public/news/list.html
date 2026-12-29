@@ -1,0 +1,54 @@
+{% extends "public/base_public.html" %}
+{% import "components/_filters.html" as filters %}
+{% import "components/_pagination.html" as pagination %}
+
+{% block content %}
+<section class="cv-section">
+  <div class="container-xl">
+    <div class="mb-4">
+      <h1 class="h2 fw-bold mb-1">News &amp; Notifications</h1>
+      <p class="text-body-secondary mb-0">
+        Latest announcements, academic updates, conference alerts, internship notices, and institutional news.
+      </p>
+    </div>
+
+    {{ filters.filter_bar("/news", q=q, categories=category_options, selected_category=selected_category, placeholder="Search announcements...") }}
+
+    {% if news_items %}
+      <div class="row g-4">
+        {% for item in news_items %}
+          <div class="col-12 col-md-6 col-lg-4">
+            <article class="cv-card cv-card-hover p-4 h-100 d-flex flex-column">
+              <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+                {% if item.is_featured %}
+                  <span class="badge text-bg-warning">Featured</span>
+                {% endif %}
+                {% if item.category %}
+                  <span class="badge text-bg-light border">{{ item.category.name }}</span>
+                {% endif %}
+              </div>
+              <h2 class="h6 fw-bold mb-2">
+                <a href="/news/{{ item.slug }}" class="text-dark">{{ item.title }}</a>
+              </h2>
+              {% if item.summary %}
+                <p class="small text-body-secondary flex-grow-1 mb-3">{{ item.summary }}</p>
+              {% endif %}
+              <div class="d-flex justify-content-between align-items-center small text-muted mt-auto pt-2 border-top">
+                <span><i class="bi bi-calendar3 me-1"></i>{{ item.published_date }}</span>
+                <a href="/news/{{ item.slug }}" class="fw-semibold">Read More &rarr;</a>
+              </div>
+            </article>
+          </div>
+        {% endfor %}
+      </div>
+
+      {{ pagination.render_pagination(meta.page, meta.total_pages, "/news", query_suffix) }}
+    {% else %}
+      <div class="cv-card p-5 text-center text-body-secondary">
+        <i class="bi bi-newspaper fs-2 d-block mb-2"></i>
+        <p class="mb-0">No matching announcements found.</p>
+      </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

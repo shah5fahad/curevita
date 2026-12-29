@@ -1,0 +1,96 @@
+{% extends "admin/base_admin.html" %}
+{% import "components/_admin_crud.html" as crud %}
+
+{% block title %}Reports &amp; Analytics – {{ app_name }}{% endblock %}
+
+{% block content %}
+{{ crud.crud_header(
+  "Reports & Analytics (ADM25)",
+  "Preview platform reports by date range and export as CSV, Excel (.xlsx), or PDF.",
+  badge_text="Admin"
+) }}
+
+<!-- Summary Strip -->
+<div class="row g-3 mb-4">
+  {% for key, label in [
+    ("applications", "Applications"),
+    ("users", "Users"),
+    ("payments", "Payment Recs"),
+    ("events", "Event Reg."),
+    ("nominations", "Nominations"),
+    ("enquiries", "Enquiries"),
+  ] %}
+    <div class="col-6 col-md-4 col-xl-2">
+      <a href="/admin/reports?report={{ key }}" class="cv-card cv-card-hover p-3 d-block text-decoration-none text-dark h-100 {% if selected_report == key %}border-primary{% endif %}">
+        <div class="small text-body-secondary">{{ label }}</div>
+        <div class="fs-4 fw-bold">{{ summary[key] }}</div>
+      </a>
+    </div>
+  {% endfor %}
+</div>
+
+<!-- Report Selector & Export Buttons -->
+<form method="get" action="/admin/reports" class="cv-card p-3 mb-4">
+  <div class="row g-2 align-items-end">
+    <div class="col-12 col-md-4">
+      <label for="rep-name" class="form-label small fw-semibold mb-1">Report</label>
+      <select id="rep-name" name="report" class="form-select form-select-sm">
+        {% for rname in report_names %}
+          <option value="{{ rname }}" {% if selected_report == rname %}selected{% endif %}>{{ report_titles[rname] }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-6 col-md-3">
+      <label for="rep-from" class="form-label small fw-semibold mb-1">From Date</label>
+      <input id="rep-from" type="date" name="date_from" value="{{ date_from }}" class="form-control form-control-sm">
+    </div>
+    <div class="col-6 col-md-3">
+      <label for="rep-to" class="form-label small fw-semibold mb-1">To Date</label>
+      <input id="rep-to" type="date" name="date_to" value="{{ date_to }}" class="form-control form-control-sm">
+    </div>
+    <div class="col-12 col-md-2 d-grid">
+      <button type="submit" class="btn btn-sm btn-cv-primary">Load</button>
+    </div>
+  </div>
+</form>
+
+<div class="cv-card p-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <div>
+      <h2 class="h5 fw-bold mb-0">{{ report_title }}</h2>
+      <div class="small text-body-secondary">Showing {{ rows | length }} of {{ total_rows }} row(s)</div>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+      {% set range_qs = "&date_from=" ~ date_from ~ "&date_to=" ~ date_to %}
+      <a href="/admin/reports/{{ selected_report }}/export?format=csv{{ range_qs }}" class="btn btn-sm btn-outline-secondary">
+        <i class="bi bi-filetype-csv me-1"></i>CSV
+      </a>
+      <a href="/admin/reports/{{ selected_report }}/export?format=xlsx{{ range_qs }}" class="btn btn-sm btn-outline-success">
+        <i class="bi bi-file-earmark-excel me-1"></i>Excel (.xlsx)
+      </a>
+      <a href="/admin/reports/{{ selected_report }}/export?format=pdf{{ range_qs }}" class="btn btn-sm btn-outline-danger">
+        <i class="bi bi-file-earmark-pdf me-1"></i>PDF
+      </a>
+    </div>
+  </div>
+
+  <div class="table-responsive">
+    <table class="table table-sm table-hover align-middle mb-0">
+      <thead>
+        <tr>
+          {% for h in headers %}<th>{{ h }}</th>{% endfor %}
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in rows %}
+          <tr>
+            {% for cell in row %}<td class="small">{{ cell }}</td>{% endfor %}
+          </tr>
+        {% else %}
+          {{ crud.empty_row(headers | length, "No records found for this report and date range.") }}
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

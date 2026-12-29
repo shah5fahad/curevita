@@ -1,0 +1,77 @@
+{% extends "public/base_public.html" %}
+{% import "components/_external_link.html" as ext %}
+
+{% block content %}
+<section class="py-5 text-white" style="background: linear-gradient(135deg, #0f172a 0%, #0f766e 100%);">
+  <div class="container-xl">
+    <div class="row align-items-center g-3">
+      <div class="col-12 col-lg-8">
+        <span class="badge text-bg-light text-dark mb-2">External Journal Portal</span>
+        <h1 class="display-6 fw-bold mb-2">Curevita Research Journals</h1>
+        <p class="lead opacity-90 mb-0">
+          All peer-reviewed journals, manuscript submissions, author guidelines, peer review policies, published articles, and editorial boards are hosted externally on <strong>curevitajournals.com</strong>.
+        </p>
+      </div>
+      <div class="col-12 col-lg-4 text-lg-end">
+        {{ ext.external_journal_button("Open Curevita Journals", journals_site_url, variant="btn-light text-dark", size="btn-lg") }}
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="cv-section">
+  <div class="container-xl">
+    <div class="alert alert-light border small mb-4">
+      <i class="bi bi-info-circle me-1"></i>
+      This directory contains lightweight reference links managed from the database. Clicking any external journal link opens <strong>curevitajournals.com</strong> in a new tab.
+    </div>
+
+    <div class="row g-4">
+      {% for j in journals %}
+        <div class="col-12 col-lg-6">
+          <article class="cv-card p-4 h-100 d-flex flex-column">
+            <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+              <div>
+                <span class="badge text-bg-dark mb-1">{{ j.code }}</span>
+                <h2 class="h5 fw-bold mb-0">
+                  <a href="/journals/{{ j.code }}" class="text-dark text-decoration-none">{{ j.name }}</a>
+                </h2>
+              </div>
+              <a href="/journals/{{ j.code }}" class="btn btn-sm btn-outline-secondary text-nowrap">Overview</a>
+            </div>
+            <p class="small text-body-secondary mb-3">{{ j.description }}</p>
+
+            <div class="d-flex flex-wrap gap-2 mt-auto pt-3 border-top">
+              {{ ext.external_journal_button("Visit Journal", j.links.home, variant="btn-cv-primary") }}
+              {% if j.links.submission %}
+                {{ ext.external_journal_button("Submit Paper", j.links.submission) }}
+              {% endif %}
+              {% if j.links.author_guidelines %}
+                {{ ext.external_journal_button("Author Guidelines", j.links.author_guidelines, variant="btn-outline-secondary") }}
+              {% endif %}
+              {% if j.links.peer_review %}
+                {{ ext.external_journal_button("Peer Review", j.links.peer_review, variant="btn-outline-secondary") }}
+              {% endif %}
+              {% if j.links.current_issue %}
+                {{ ext.external_journal_button("Current Issue", j.links.current_issue, variant="btn-outline-secondary") }}
+              {% endif %}
+              {% if j.links.published_articles %}
+                {{ ext.external_journal_button("Archive", j.links.published_articles, variant="btn-outline-secondary") }}
+              {% endif %}
+              {% if j.links.editorial_board %}
+                {{ ext.external_journal_button("Editorial Board", j.links.editorial_board, variant="btn-outline-secondary") }}
+              {% endif %}
+            </div>
+          </article>
+        </div>
+      {% else %}
+        <div class="col-12"><div class="cv-card p-4 text-center text-body-secondary">No active journal references configured.</div></div>
+      {% endfor %}
+    </div>
+
+    <div class="text-center mt-5">
+      <a href="/books" class="btn btn-cv-outline"><i class="bi bi-book me-1"></i>Browse Published Books Catalog (P53)</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

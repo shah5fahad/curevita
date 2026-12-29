@@ -1,0 +1,77 @@
+{% extends "public/base_public.html" %}
+{% import "components/_forms.html" as forms %}
+{% block title %}Apply to Incubator – {{ app_name }}{% endblock %}
+
+{% block content %}
+<section class="cv-section">
+  <div class="container-xl" style="max-width: 820px;">
+    <a href="/incubator" class="small text-decoration-none"><i class="bi bi-arrow-left me-1"></i>Back to Incubator</a>
+    <h1 class="h2 fw-bold mt-2 mb-1">Startup Incubation Application (P104)</h1>
+    <p class="text-body-secondary mb-4">Submit your venture and lead founder profile for review by the CBAT-TBI committee.</p>
+
+    {% if error %}
+      <div class="alert alert-danger">{{ error }}</div>
+    {% endif %}
+
+    {% if created_startup %}
+      <div class="cv-card p-4">
+        <div class="alert alert-success mb-3">
+          <strong>Application submitted!</strong> Startup <strong>{{ created_startup.name }}</strong> is now recorded with status <code>{{ created_startup.status }}</code>.
+        </div>
+        <p class="small text-body-secondary mb-3">Next steps: you can submit an innovation project and track reviews, mentors, and milestones from your Founder Dashboard.</p>
+        <div class="d-flex flex-wrap gap-2">
+          <a href="/incubator/projects/new" class="btn btn-cv-primary">Submit Innovation Project</a>
+          <a href="/dashboard/incubator" class="btn btn-outline-primary">Open Founder Dashboard</a>
+        </div>
+      </div>
+    {% else %}
+      <div class="cv-card p-4">
+        <form method="post" action="/incubator/apply">
+          {{ forms.csrf_input(csrf_token) }}
+          <h2 class="h5 fw-bold mb-3">Startup Profile</h2>
+          {{ forms.text_input("name", "Startup / Venture Name", required=True) }}
+          <div class="row g-3">
+            <div class="col-12 col-md-6">
+              <div class="mb-3">
+                <label class="form-label fw-semibold" for="inc_vertical">Vertical</label>
+                <select id="inc_vertical" name="vertical" class="form-select" required>
+                  <option value="">Select a vertical...</option>
+                  {% for v in verticals %}
+                    <option value="{{ v.key }}">{{ v.name }}</option>
+                  {% endfor %}
+                </select>
+              </div>
+            </div>
+            <div class="col-12 col-md-6">
+              <div class="mb-3">
+                <label class="form-label fw-semibold" for="inc_stage">Preferred Track</label>
+                <select id="inc_stage" name="stage" class="form-select">
+                  {% for s in stages %}
+                    <option value="{{ s }}">{{ stage_info[s].track }} ({{ s | replace("_", " ") | title }})</option>
+                  {% endfor %}
+                </select>
+              </div>
+            </div>
+          </div>
+          {{ forms.text_input("website_url", "Website URL (optional)", placeholder="https://example.org") }}
+          {{ forms.textarea_field("summary", "Venture Summary & Problem Statement", rows=4, required=True) }}
+
+          <hr class="my-4">
+          <h2 class="h5 fw-bold mb-3">Lead Founder Profile</h2>
+          <div class="row g-3">
+            <div class="col-12 col-md-6">{{ forms.text_input("founder_name", "Founder Full Name", required=True) }}</div>
+            <div class="col-12 col-md-6">{{ forms.text_input("founder_role", "Role / Title", placeholder="CEO & Co-Founder") }}</div>
+          </div>
+          <div class="row g-3">
+            <div class="col-12 col-md-6">{{ forms.text_input("founder_email", "Founder Email", type="email") }}</div>
+            <div class="col-12 col-md-6">{{ forms.text_input("founder_linkedin", "LinkedIn URL (optional)", placeholder="https://linkedin.com/in/...") }}</div>
+          </div>
+          {{ forms.textarea_field("founder_bio", "Short Founder Bio", rows=3) }}
+
+          {{ forms.submit_button("Submit Startup Application") }}
+        </form>
+      </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

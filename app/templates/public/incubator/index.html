@@ -1,0 +1,119 @@
+{% extends "public/base_public.html" %}
+{% block title %}Technology Business Incubator (CBAT-TBI) – {{ app_name }}{% endblock %}
+
+{% block content %}
+<section class="cv-section">
+  <div class="container-xl">
+    <div class="cv-card p-4 p-lg-5 mb-5">
+      <span class="badge text-bg-light text-dark border mb-2">CBAT-TBI (P16, P98)</span>
+      <h1 class="display-6 fw-bold mb-2">Technology Business Incubator</h1>
+      <p class="lead text-body-secondary mb-4">
+        Translating life-science, biomedical, diagnostics, and digital health research into scalable ventures through structured incubation, mentorship, IP advisory, and commercialization tracks.
+      </p>
+      <div class="d-flex flex-wrap gap-2">
+        <a href="/incubator/apply" class="btn btn-cv-primary"><i class="bi bi-rocket-takeoff me-1"></i>Apply as a Startup</a>
+        <a href="/incubator/projects/new" class="btn btn-outline-primary">Submit Innovation Project</a>
+        <a href="/incubator/mentorship" class="btn btn-outline-secondary">Meet Mentors</a>
+        <a href="/dashboard/incubator" class="btn btn-outline-secondary">Founder Dashboard</a>
+      </div>
+    </div>
+
+    <!-- Three Tracks -->
+    <h2 class="h4 fw-bold mb-3">Incubation Model &amp; Tracks</h2>
+    <div class="row g-3 mb-5">
+      {% for st in stages %}
+        <div class="col-12 col-md-4">
+          <div class="cv-card cv-card-hover p-4 h-100 d-flex flex-column">
+            <span class="badge text-bg-light text-dark border align-self-start mb-2">{{ st.duration }}</span>
+            <h3 class="h5 fw-bold mb-1">{{ st.track }}</h3>
+            <p class="small text-body-secondary flex-grow-1">{{ st.summary }}</p>
+            <a href="/incubator/{{ st.key | replace('_', '-') }}" class="fw-semibold small">Explore track &rarr;</a>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+
+    <!-- Six Verticals -->
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h2 class="h4 fw-bold mb-0">Six Specialized Verticals (P99)</h2>
+      <a href="/incubator/verticals" class="small fw-semibold">View all &rarr;</a>
+    </div>
+    <div class="row g-3 mb-5">
+      {% for v in verticals %}
+        <div class="col-12 col-md-6 col-lg-4">
+          <div class="cv-card p-3 h-100 d-flex align-items-start gap-3">
+            <i class="bi {{ v.icon }} fs-3 text-primary"></i>
+            <div>
+              <h3 class="h6 fw-bold mb-1">{{ v.name }}</h3>
+              <p class="small text-body-secondary mb-0">{{ v.summary }}</p>
+            </div>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+
+    <!-- Startup Portfolio -->
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+      <h2 class="h4 fw-bold mb-0">Startup Portfolio ({{ portfolio | length }})</h2>
+      <form method="get" action="/incubator" class="d-flex flex-wrap gap-2">
+        <input type="search" name="q" value="{{ filter_q }}" class="form-control form-control-sm" placeholder="Search startups...">
+        <select name="vertical" class="form-select form-select-sm">
+          <option value="">All Verticals</option>
+          {% for v in verticals %}
+            <option value="{{ v.key }}" {% if selected_vertical == v.key %}selected{% endif %}>{{ v.name }}</option>
+          {% endfor %}
+        </select>
+        <select name="stage" class="form-select form-select-sm">
+          <option value="">All Stages</option>
+          {% for st in stages %}
+            <option value="{{ st.key }}" {% if selected_stage == st.key %}selected{% endif %}>{{ st.track }}</option>
+          {% endfor %}
+        </select>
+        <button type="submit" class="btn btn-sm btn-cv-primary">Filter</button>
+      </form>
+    </div>
+
+    <div class="row g-3 mb-5">
+      {% for s in portfolio %}
+        <div class="col-12 col-md-6 col-lg-4">
+          <div class="cv-card cv-card-hover p-4 h-100 d-flex flex-column">
+            <div class="d-flex justify-content-between align-items-center gap-2 mb-2">
+              <span class="badge text-bg-light text-dark border">{{ vertical_map.get(s.vertical, {}).get("name", s.vertical) }}</span>
+              <span class="badge {% if s.status == 'graduated' %}text-bg-success{% else %}text-bg-primary{% endif %}">{{ s.status | title }}</span>
+            </div>
+            <h3 class="h6 fw-bold mb-1">{{ s.name }}</h3>
+            <div class="small text-muted mb-2">{{ s.stage | replace("_", " ") | title }}</div>
+            <p class="small text-body-secondary flex-grow-1 mb-2">{{ s.summary | truncate(120) }}</p>
+            {% if s.website_url %}
+              <a href="{{ s.website_url }}" target="_blank" rel="noopener noreferrer" class="small fw-semibold">
+                Website <i class="bi bi-box-arrow-up-right"></i>
+              </a>
+            {% endif %}
+          </div>
+        </div>
+      {% else %}
+        <div class="col-12"><div class="cv-card p-4 text-center text-body-secondary">No public startups match your filter.</div></div>
+      {% endfor %}
+    </div>
+
+    <!-- Mentors preview -->
+    {% if mentors %}
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="h4 fw-bold mb-0">Featured Mentors</h2>
+        <a href="/incubator/mentorship" class="small fw-semibold">All mentors &rarr;</a>
+      </div>
+      <div class="row g-3">
+        {% for m in mentors %}
+          <div class="col-12 col-md-6 col-lg-3">
+            <div class="cv-card p-3 h-100">
+              <h3 class="h6 fw-bold mb-1">{{ m.full_name }}</h3>
+              <div class="small text-primary mb-1">{{ m.expertise }}</div>
+              <div class="small text-muted">{{ m.affiliation }}</div>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

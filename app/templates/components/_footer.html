@@ -1,0 +1,115 @@
+{% import "components/_brand_mark.html" as brand %}
+{% set display_name = app_name or 'Curevita Research' %}
+{% set name_parts = display_name.split(' ', 1) %}
+{% set _site = site_settings if (site_settings is defined and site_settings) else {} %}
+{% set social = _site.social_links if (_site.social_links is defined and _site.social_links) else {} %}
+{% set _email = _site.contact_email if (_site.contact_email is defined and _site.contact_email) else 'info@curevita.org' %}
+{% set _phone = _site.contact_phone if (_site.contact_phone is defined and _site.contact_phone) else '+91-79870-82627' %}
+
+<footer class="cv-footer mt-auto pt-5 pb-4">
+  <!-- Decorative subtle crest watermark on bottom right -->
+  <div class="cv-footer-watermark d-none d-md-block" aria-hidden="true">
+    {{ brand.crest(220, '#ffffff') }}
+  </div>
+
+  <div class="container-xl cv-footer-inner">
+    <div class="row g-4">
+      <!-- Brand Column -->
+      <div class="col-12 col-md-6 col-lg-3">
+        <a href="/" class="d-inline-flex align-items-center gap-2 text-decoration-none mb-3">
+          {{ brand.crest(46, '#ffffff') }}
+          <span class="cv-brand-wordmark">
+            <span class="cv-brand-title text-white fs-5">{{ name_parts[0] }}</span>
+            {% if name_parts|length > 1 %}
+              <span class="cv-brand-subtitle text-white">{{ name_parts[1] }}</span>
+            {% endif %}
+          </span>
+        </a>
+        <p class="small mb-3" style="color: #c5d7f2;">
+          Learn &bull; Research &bull; Innovate
+        </p>
+        <p class="small mb-3 opacity-75">
+          Integrated platform for research &amp; laboratory solutions, academic publishing, internships, conferences, awards, and innovation.
+        </p>
+        <div class="cv-footer-social d-flex gap-2">
+          <a href="{{ social.linkedin or 'https://www.linkedin.com/company/curevita-research-pvt-ltd/' }}" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn"><i class="bi bi-linkedin"></i></a>
+          <a href="{{ social.x or 'https://x.com/curevitares' }}" target="_blank" rel="noopener noreferrer" aria-label="X"><i class="bi bi-twitter-x"></i></a>
+          <a href="{{ social.youtube or 'https://www.youtube.com/@curevitaresearch' }}" target="_blank" rel="noopener noreferrer" aria-label="YouTube"><i class="bi bi-youtube"></i></a>
+        </div>
+      </div>
+
+      <!-- Quick Links Column -->
+      <div class="col-6 col-md-3 col-lg-2">
+        <h3 class="cv-footer-heading">Quick Links</h3>
+        <ul class="list-unstyled small d-grid gap-2 mb-0">
+          <li><a href="/">Home</a></li>
+          <li><a href="/about">About Us</a></li>
+          <li><a href="/laboratory">R&amp;D &amp; Labs</a></li>
+          <li><a href="/programs">Internships</a></li>
+          <li><a href="/publishing">Publishing</a></li>
+          <li><a href="/events">Events</a></li>
+          <li><a href="/awards">Awards</a></li>
+        </ul>
+      </div>
+
+      <!-- Resources / Journals Column -->
+      <div class="col-6 col-md-3 col-lg-4">
+        <h3 class="cv-footer-heading">Journals &amp; Resources</h3>
+        <ul class="list-unstyled small d-grid gap-2 mb-0">
+          {% for journal in footer_journals %}
+            <li>
+              <a href="{{ journal.url }}" target="_blank" rel="noopener noreferrer">
+                <strong>{{ journal.code }}</strong> &ndash; {{ journal.name }}
+                <i class="bi bi-box-arrow-up-right ms-1 opacity-75" style="font-size: 0.7rem;"></i>
+              </a>
+            </li>
+          {% endfor %}
+          <li><a href="/certificates/verify"><i class="bi bi-patch-check me-1"></i>Verify Certificate</a></li>
+          <li><a href="/shop"><i class="bi bi-bag me-1"></i>Shop Books &amp; Journals</a></li>
+        </ul>
+      </div>
+
+      <!-- Contact Column -->
+      <div class="col-12 col-lg-3">
+        <h3 class="cv-footer-heading">Contact Us</h3>
+        <ul class="list-unstyled small d-grid gap-3 mb-0">
+          <li class="d-flex align-items-start gap-2">
+            <i class="bi bi-geo-alt-fill mt-1" style="color: var(--cv-gold);"></i>
+            <span>{{ display_name }}<br>India</span>
+          </li>
+          <li class="d-flex align-items-center gap-2">
+            <i class="bi bi-telephone-fill" style="color: var(--cv-gold);"></i>
+            <a href="tel:{{ _phone | replace(' ', '') }}">{{ _phone }}</a>
+          </li>
+          <li class="d-flex align-items-center gap-2">
+            <i class="bi bi-envelope-fill" style="color: var(--cv-gold);"></i>
+            <a href="mailto:{{ _email }}">{{ _email }}</a>
+          </li>
+          <li>
+            <a href="/contact" class="btn btn-sm btn-outline-light btn-cv-pill px-3">
+              Send an Enquiry <i class="bi bi-arrow-right ms-1"></i>
+            </a>
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <hr class="cv-footer-divider my-4">
+
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-center gap-2 small">
+      <span class="opacity-75">&copy; {{ current_year }} {{ display_name }}. All Rights Reserved.</span>
+      <div class="d-flex flex-wrap align-items-center justify-content-center gap-2 gap-md-3">
+        <a href="/privacy-policy">Privacy Policy</a>
+        <span class="opacity-50">|</span>
+        <a href="/terms">Terms of Use</a>
+        <span class="opacity-50">|</span>
+        <a href="/refund-policy">Refund Policy</a>
+        <span class="opacity-50">|</span>
+        <a href="/cookie-policy">Cookies</a>
+        <a href="/admin/login" class="btn btn-sm btn-outline-light btn-cv-pill py-0 px-3 ms-md-2">
+          <i class="bi bi-shield-lock me-1"></i>Admin
+        </a>
+      </div>
+    </div>
+  </div>
+</footer>

@@ -1,0 +1,66 @@
+{% extends "admin/base_admin.html" %}
+{% import "components/_forms.html" as forms %}
+
+{% block content %}
+<div class="mb-4">
+  <h1 class="h3 fw-bold mb-1">External Journal Reference Links (ADM11)</h1>
+  <p class="small text-body-secondary mb-0">
+    Edit outbound <code>https://curevitajournals.com</code> links directly in SQLite without code changes.
+  </p>
+</div>
+
+<div class="row g-4">
+  <div class="col-12 col-xl-5">
+    <div class="cv-card p-4">
+      <h2 class="h5 fw-bold mb-3">All Journals</h2>
+      <div class="list-group">
+        {% for j in journals %}
+          <a href="/admin/journals?edit={{ j.id }}" class="list-group-item list-group-item-action {% if editing and editing.id == j.id %}active{% endif %}">
+            <div class="d-flex justify-content-between align-items-center">
+              <span class="fw-bold">{{ j.code }}</span>
+              <span class="badge {% if j.is_active %}text-bg-success{% else %}text-bg-secondary{% endif %}">
+                {{ "Active" if j.is_active else "Hidden" }}
+              </span>
+            </div>
+            <div class="small">{{ j.name }}</div>
+          </a>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <div class="col-12 col-xl-7">
+    <div class="cv-card p-4">
+      {% if editing %}
+        <h2 class="h5 fw-bold mb-3">Edit {{ editing.code }} Links</h2>
+        <form method="post" action="/admin/journals/{{ editing.id }}">
+          {{ forms.csrf_input(csrf_token) }}
+          {{ forms.text_input("name", "Journal Name", value=editing.name, required=True) }}
+          {{ forms.textarea_field("description", "Short Description", value=editing.description, rows=3) }}
+          {{ forms.text_input("home_url", "Home URL (https://)", value=editing.home_url, required=True) }}
+          {{ forms.text_input("about_url", "About URL (https://)", value=editing.about_url) }}
+          {{ forms.text_input("submission_url", "Submission URL (https://)", value=editing.submission_url) }}
+          {{ forms.text_input("author_guidelines_url", "Author Guidelines URL (https://)", value=editing.author_guidelines_url) }}
+          {{ forms.text_input("peer_review_url", "Peer Review URL (https://)", value=editing.peer_review_url) }}
+          {{ forms.text_input("current_issue_url", "Current Issue URL (https://)", value=editing.current_issue_url) }}
+          {{ forms.text_input("archive_url", "Archive URL (https://)", value=editing.archive_url) }}
+          {{ forms.text_input("editorial_board_url", "Editorial Board URL (https://)", value=editing.editorial_board_url) }}
+          <div class="d-flex gap-4 mb-3">
+            {{ forms.checkbox_field("is_featured", "Featured on Home", checked=editing.is_featured) }}
+            {{ forms.checkbox_field("is_active", "Active in directory", checked=editing.is_active) }}
+          </div>
+          <div class="d-flex gap-2">
+            {{ forms.submit_button("Save Journal Links") }}
+            <a href="/journals/{{ editing.code }}" target="_blank" rel="noopener noreferrer" class="btn btn-outline-secondary">Preview</a>
+          </div>
+        </form>
+      {% else %}
+        <div class="text-center text-body-secondary py-5">
+          <i class="bi bi-link-45deg fs-1 d-block mb-2 opacity-50"></i>
+          <p class="small mb-0">Select a journal on the left to update its verified <code>curevitajournals.com</code> URLs.</p>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

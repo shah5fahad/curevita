@@ -1,0 +1,197 @@
+{% extends "admin/base_admin.html" %}
+{% import "components/_forms.html" as forms %}
+{% import "components/_status_badge.html" as badges %}
+{% import "components/_admin_crud.html" as crud %}
+
+{% block title %}Laboratory Management – {{ app_name }}{% endblock %}
+
+{% block content %}
+{{ crud.crud_header(
+  "Laboratory Management (ADM09)",
+  "Manage R&D and lab service catalog, review enquiries, and issue offline price quotations.",
+  export_url="/admin/laboratory/enquiries/export",
+  badge_text="Editor"
+) }}
+
+<!-- Enquiries Filter & Inbox -->
+{{ crud.crud_filter_bar(
+  "/admin/laboratory",
+  q=filter_q,
+  placeholder="Search ref no, name, email, or organization...",
+  filters=[
+    {
+      "name": "status",
+      "label": "Status",
+      "value": selected_status,
+      "all_label": "All",
+      "options": [
+        {"value": "new", "label": "New"},
+        {"value": "in_progress", "label": "In Progress"},
+        {"value": "quoted", "label": "Quoted"},
+        {"value": "resolved", "label": "Resolved"},
+        {"value": "closed", "label": "Closed"},
+      ],
+    },
+  ],
+  shown=(enquiries | length),
+  total=(enquiries | length)
+) }}
+
+<div class="row g-4 mb-5">
+  <div class="col-12 col-lg-7">
+    <div class="cv-card p-4 h-100">
+      <h2 class="h5 fw-bold mb-3">Lab Enquiries &amp; Quotation Requests</h2>
+      <div class="table-responsive">
+        <table class="table table-sm table-hover align-middle mb-0">
+          <thead>
+            <tr><th>Ref / Client</th><th>Type</th><th>Quotes</th><th>Status</th><th class="text-end">Action</th></tr>
+          </thead>
+          <tbody>
+            {% for e in enquiries %}
+              <tr class="{% if selected_enquiry and selected_enquiry.id == e.id %}table-active{% endif %}">
+                <td>
+                  <div class="fw-semibold">{{ e.full_name }}</div>
+                  <div class="small text-muted"><code>{{ e.reference_no }}</code> &middot; {{ e.email }}</div>
+                </td>
+                <td class="small">{{ e.request_type | title }}</td>
+                <td class="small">{{ e.quotations | length }}</td>
+                <td>{{ badges.status_badge(e.status) }}</td>
+                <td class="text-end">
+                  <a href="/admin/laboratory?view_enquiry={{ e.id }}" class="btn btn-sm btn-outline-primary">View</a>
+                </td>
+              </tr>
+            {% else %}
+              {{ crud.empty_row(5, "No laboratory enquiries found.") }}
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-12 col-lg-5">
+    <div class="cv-card p-4 h-100">
+      {% if selected_enquiry %}
+        <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+          <h2 class="h6 fw-bold mb-0"><code>{{ selected_enquiry.reference_no }}</code></h2>
+          {{ badges.status_badge(selected_enquiry.status) }}
+        </div>
+        <div class="small text-body-secondary mb-2">
+          <strong>{{ selected_enquiry.full_name }}</strong> &lt;{{ selected_enquiry.email }}&gt;
+          {% if selected_enquiry.organization %}<br>{{ selected_enquiry.organization }}{% endif %}
+          {% if selected_enquiry.sample_type %}<br>Samples: {{ selected_enquiry.sample_type }}{% if selected_enquiry.sample_count %} ({{ selected_enquiry.sample_count }}){% endif %}{% endif %}
+        </div>
+        {% if selected_enquiry.description %}
+          <div class="p-2 bg-light rounded border small mb-3" style="white-space: pre-wrap;">{{ selected_enquiry.description }}</div>
+        {% endif %}
+
+        <form method="post" action="/admin/laboratory/enquiries/{{ selected_enquiry.id }}/status" class="d-flex gap-2 mb-4">
+          {{ forms.csrf_input(csrf_token) }}
+          <select name="status" class="form-select form-select-sm">
+            {% for st in enquiry_statuses %}
+              <option value="{{ st }}" {% if selected_enquiry.status == st %}selected{% endif %}>{{ st | replace('_', ' ') | title }}</option>
+            {% endfor %}
+          </select>
+          <button type="submit" class="btn btn-sm btn-outline-primary text-nowrap">Update Status</button>
+        </form>
+
+        <h3 class="h6 fw-bold mb-2">Issue Quotation</h3>
+        <form method="post" action="/admin/laboratory/enquiries/{{ selected_enquiry.id }}/quotations" class="border rounded p-3 bg-light-subtle mb-3">
+          {{ forms.csrf_input(csrf_token) }}
+          <div class="row g-2 mb-2">
+            <div class="col-7">{{ forms.text_input("amount", "Amount", type="number", required=True, placeholder="15000") }}</div>
+            <div class="col-5">{{ forms.text_input("currency", "Currency", value="INR", required=True) }}</div>
+          </div>
+          <div class="mb-2">
+            <label for="qt-valid" class="form-label small fw-semibold">Valid Until</label>
+            <input id="qt-valid" type="date" name="validity_date" class="form-control form-control-sm">
+          </div>
+          {{ forms.textarea_field("notes", "Quotation Notes", rows=2, placeholder="Turnaround, deliverables, offline payment note") }}
+          <button type="submit" class="btn btn-sm btn-cv-primary">Issue Quotation</button>
+        </form>
+
+        {% if selected_enquiry.quotations %}
+          <h3 class="h6 fw-bold mb-2">Issued Quotations</h3>
+          <ul class="list-group list-group-flush small">
+            {% for qt in selected_enquiry.quotations %}
+              <li class="list-group-item px-0 d-flex justify-content-between">
+                <span><code>{{ qt.quote_no }}</code>{% if qt.validity_date %} &middot; valid till {{ qt.validity_date }}{% endif %}</span>
+                <strong>{{ qt.currency }} {{ "{:,.2f}".format(qt.amount) }}</strong>
+              </li>
+            {% endfor %}
+          </ul>
+        {% endif %}
+      {% else %}
+        <div class="text-center text-body-secondary py-5">
+          <i class="bi bi-eyedropper fs-1 d-block mb-2 opacity-50"></i>
+          <p class="small mb-0">Select an enquiry to review details and issue a quotation.</p>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<!-- Lab Services Catalog -->
+<h2 class="h4 fw-bold mb-3">Laboratory Service Catalog</h2>
+<div class="row g-4">
+  <div class="col-12 col-lg-5">
+    <div class="cv-card p-4">
+      <h3 class="h6 fw-bold mb-3">{{ "Edit Service" if editing_service else "Add Lab Service" }}</h3>
+      <form method="post" action="/admin/laboratory/services">
+        {{ forms.csrf_input(csrf_token) }}
+        <input type="hidden" name="service_id" value="{{ editing_service.id if editing_service else '' }}">
+        <div class="mb-3">
+          <label for="lab-cat" class="form-label small fw-semibold">Category</label>
+          <select id="lab-cat" name="category" class="form-select form-select-sm">
+            {% for c in categories %}
+              <option value="{{ c }}" {% if editing_service and editing_service.category == c %}selected{% endif %}>{{ c | replace('_', ' ') | title }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        {{ forms.text_input("title", "Title", value=(editing_service.title if editing_service else ""), required=True) }}
+        {{ forms.text_input("slug", "Slug", value=(editing_service.slug if editing_service else ""), placeholder="auto-generated") }}
+        {{ forms.textarea_field("summary", "Summary", value=(editing_service.summary if editing_service else ""), rows=2) }}
+        {{ forms.textarea_field("specs_html", "Specifications HTML (sanitized)", value=(editing_service.specs_html if editing_service else ""), rows=3) }}
+        {{ forms.textarea_field("sample_info", "Sample Submission Info", value=(editing_service.sample_info if editing_service else ""), rows=2) }}
+        {{ forms.text_input("sort_order", "Sort Order", type="number", value=(editing_service.sort_order if editing_service else 0)) }}
+        {{ forms.checkbox_field("is_active", "Active", checked=(editing_service.is_active if editing_service else True)) }}
+        <div class="d-flex gap-2">
+          {{ forms.submit_button("Save Service") }}
+          {% if editing_service %}<a href="/admin/laboratory" class="btn btn-outline-secondary">Cancel</a>{% endif %}
+        </div>
+      </form>
+    </div>
+  </div>
+  <div class="col-12 col-lg-7">
+    <div class="cv-card p-4">
+      <h3 class="h6 fw-bold mb-3">All Services ({{ services | length }})</h3>
+      <div class="table-responsive">
+        <table class="table table-sm align-middle mb-0">
+          <thead><tr><th>Title</th><th>Category</th><th>Status</th><th class="text-end">Actions</th></tr></thead>
+          <tbody>
+            {% for s in services %}
+              <tr>
+                <td>
+                  <div class="fw-semibold">{{ s.title }}</div>
+                  <div class="small text-muted"><code>{{ s.slug }}</code></div>
+                </td>
+                <td class="small">{{ s.category | replace('_', ' ') | title }}</td>
+                <td><span class="badge {% if s.is_active %}text-bg-success{% else %}text-bg-secondary{% endif %}">{{ "Active" if s.is_active else "Hidden" }}</span></td>
+                <td class="text-end text-nowrap">
+                  <a href="/admin/laboratory?edit_service={{ s.id }}" class="btn btn-sm btn-outline-primary">Edit</a>
+                  <form method="post" action="/admin/laboratory/services/{{ s.id }}/delete" class="d-inline" data-confirm="Delete '{{ s.title }}'?">
+                    {{ forms.csrf_input(csrf_token) }}
+                    <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                  </form>
+                </td>
+              </tr>
+            {% else %}
+              {{ crud.empty_row(4, "No lab services configured yet.") }}
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

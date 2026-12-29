@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+
+{% set user_nav_items = [
+  {"label": "Overview", "url": "/dashboard", "icon": "bi-speedometer2"},
+  {"label": "My Profile", "url": "/dashboard/profile", "icon": "bi-person-badge"},
+  {"label": "My Applications", "url": "/dashboard/applications", "icon": "bi-file-earmark-text"},
+  {"label": "My Submissions", "url": "/dashboard/submissions", "icon": "bi-journal-arrow-up"},
+  {"label": "Registrations", "url": "/dashboard/registrations", "icon": "bi-calendar-check"},
+  {"label": "Nominations", "url": "/dashboard/nominations", "icon": "bi-trophy"},
+  {"label": "My Payments", "url": "/dashboard/payments", "icon": "bi-receipt"},
+  {"label": "My Certificates", "url": "/dashboard/certificates", "icon": "bi-award"},
+  {"label": "My Documents", "url": "/dashboard/documents", "icon": "bi-folder2-open"},
+  {"label": "Notifications", "url": "/dashboard/notifications", "icon": "bi-bell"},
+  {"label": "Support Tickets", "url": "/dashboard/support", "icon": "bi-life-preserver"},
+] %}
+
+{% block layout %}
+<header class="cv-dashboard-topbar sticky-top d-flex align-items-center px-3 gap-2">
+  <button
+    class="btn btn-outline-secondary btn-sm d-lg-none"
+    type="button"
+    data-bs-toggle="offcanvas"
+    data-bs-target="#userSidebarDrawer"
+    aria-controls="userSidebarDrawer"
+    aria-label="Toggle dashboard navigation"
+  >
+    <i class="bi bi-list fs-5"></i>
+  </button>
+
+  <a href="/" class="d-flex align-items-center gap-2 text-dark fw-bold me-auto">
+    <span class="cv-brand-mark">CR</span>
+    <span class="d-none d-sm-inline">{{ app_name or 'Curevita Research' }}</span>
+    <span class="badge text-bg-light border fw-normal">Dashboard</span>
+  </a>
+
+  <a href="/dashboard/notifications" class="btn btn-sm btn-light position-relative" aria-label="Notifications">
+    <i class="bi bi-bell"></i>
+  </a>
+
+  <div class="dropdown">
+    <button class="btn btn-sm btn-outline-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+      <i class="bi bi-person-circle me-1"></i>
+      <span class="d-none d-sm-inline">{{ current_user.full_name if current_user else 'Account' }}</span>
+    </button>
+    <ul class="dropdown-menu dropdown-menu-end shadow-sm">
+      <li><a class="dropdown-item" href="/dashboard/profile"><i class="bi bi-person me-2"></i>My Profile</a></li>
+      <li><a class="dropdown-item" href="/"><i class="bi bi-globe me-2"></i>Public Website</a></li>
+      <li><hr class="dropdown-divider"></li>
+      <li>
+        <form method="post" action="/auth/logout" class="px-2">
+          <input type="hidden" name="_csrf_token" value="{{ csrf_token }}">
+          <button type="submit" class="dropdown-item text-danger"><i class="bi bi-box-arrow-right me-2"></i>Sign Out</button>
+        </form>
+      </li>
+    </ul>
+  </div>
+</header>
+
+<div class="cv-dashboard-shell">
+  <aside class="cv-sidebar d-none d-lg-block" aria-label="User navigation">
+    <nav class="nav flex-column gap-1">
+      {% for item in user_nav_items %}
+        <a class="nav-link {% if current_path == item.url %}active{% endif %}" href="{{ item.url }}">
+          <i class="bi {{ item.icon }}"></i><span>{{ item.label }}</span>
+        </a>
+      {% endfor %}
+      <hr class="my-2">
+      <a class="nav-link" href="/dashboard/incubator"><i class="bi bi-rocket-takeoff"></i><span>Incubator</span></a>
+      <a class="nav-link" href="/dashboard/affiliate"><i class="bi bi-share"></i><span>Earn with Curevita</span></a>
+      <a class="nav-link" href="{{ journals_site_url or 'https://curevitajournals.com' }}" target="_blank" rel="noopener noreferrer">
+        <i class="bi bi-box-arrow-up-right"></i><span>Journals Portal</span>
+      </a>
+    </nav>
+  </aside>
+
+  <!-- Mobile offcanvas sidebar -->
+  <div class="offcanvas offcanvas-start" tabindex="-1" id="userSidebarDrawer" aria-labelledby="userSidebarLabel">
+    <div class="offcanvas-header border-bottom">
+      <h2 class="offcanvas-title fs-6 fw-bold" id="userSidebarLabel">My Dashboard</h2>
+      <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+    </div>
+    <div class="offcanvas-body cv-sidebar w-100 border-0 p-2">
+      <nav class="nav flex-column gap-1">
+        {% for item in user_nav_items %}
+          <a class="nav-link {% if current_path == item.url %}active{% endif %}" href="{{ item.url }}">
+            <i class="bi {{ item.icon }}"></i><span>{{ item.label }}</span>
+          </a>
+        {% endfor %}
+      </nav>
+    </div>
+  </div>
+
+  <main id="main-content" class="cv-dashboard-content" tabindex="-1">
+    {% include "components/_alerts.html" %}
+    {% block content %}{% endblock %}
+  </main>
+</div>
+{% endblock %}

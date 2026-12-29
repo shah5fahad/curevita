@@ -1,0 +1,4 @@
+{% macro status_badge(status) %}
+  {% set key = (status or '') | lower | replace(' ', '_') %}
+  <span class="badge rounded-pill cv-badge-{{ key }}">{{ (status or 'unknown') | replace('_', ' ') | title }}</span>
+{% endmacro %}

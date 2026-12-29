@@ -1,0 +1,67 @@
+{% extends "public/base_public.html" %}
+{% import "components/_external_link.html" as ext %}
+
+{% block content %}
+<section class="py-4 bg-white border-bottom">
+  <div class="container-xl">
+    <span class="badge text-bg-light border mb-2">{{ book.category }}</span>
+    <h1 class="h2 fw-bold mb-1">{{ book.title }}</h1>
+    {% if book.authors %}
+      <p class="text-body-secondary mb-0">By {{ book.authors | join(", ") }}</p>
+    {% endif %}
+  </div>
+</section>
+
+<section class="cv-section">
+  <div class="container-xl">
+    <div class="row g-4">
+      <div class="col-12 col-lg-8">
+        <div class="cv-card p-4 p-md-5 mb-4">
+          <h2 class="h5 fw-bold mb-3">About This Book</h2>
+          <p class="text-body-secondary mb-0">{{ book.summary }}</p>
+        </div>
+
+        <div class="cv-card p-4">
+          <h2 class="h6 fw-bold mb-3">Bibliographic Metadata</h2>
+          <dl class="row small mb-0">
+            <dt class="col-sm-4 text-muted">Publisher</dt>
+            <dd class="col-sm-8">{{ book.publisher }}</dd>
+            {% if book.publication_year %}
+              <dt class="col-sm-4 text-muted">Publication Year</dt>
+              <dd class="col-sm-8">{{ book.publication_year }}</dd>
+            {% endif %}
+            <dt class="col-sm-4 text-muted">Format</dt>
+            <dd class="col-sm-8">{{ book.format }}</dd>
+            {% if book.isbn %}
+              <dt class="col-sm-4 text-muted">ISBN (manual entry)</dt>
+              <dd class="col-sm-8"><code>{{ book.isbn }}</code></dd>
+            {% endif %}
+            {% if book.doi %}
+              <dt class="col-sm-4 text-muted">DOI (manual entry)</dt>
+              <dd class="col-sm-8"><code>{{ book.doi }}</code></dd>
+            {% endif %}
+          </dl>
+        </div>
+      </div>
+
+      <div class="col-12 col-lg-4">
+        <div class="cv-card p-4 sticky-top" style="top: 90px;">
+          {% if book.price_display %}
+            <div class="small text-muted">Indicative Price</div>
+            <div class="fs-3 fw-bold text-cv-primary mb-3">{{ book.price_display }}</div>
+          {% endif %}
+          <h2 class="h6 fw-bold mb-2">Purchase &amp; Access Links</h2>
+          <div class="d-grid gap-2 mb-3">
+            {% for lnk in book.purchase_links %}
+              {{ ext.external_journal_button(lnk.label, lnk.url, variant="btn-cv-primary", size="btn-sm") }}
+            {% else %}
+              <div class="small text-body-secondary">Contact our publishing desk for print/institutional orders.</div>
+            {% endfor %}
+          </div>
+          <a href="/publishing/enquiry" class="btn btn-sm btn-outline-secondary w-100">Bulk / Institutional Enquiry</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,56 @@
+{% extends "public/base_public.html" %}
+
+{% block content %}
+<section class="py-4 bg-white border-bottom">
+  <div class="container-xl">
+    <h1 class="h2 fw-bold mb-1">Award Winners (P74)</h1>
+    <p class="text-body-secondary small mb-3">Honoring verified recipients across academic, research, and institutional categories.</p>
+    <form method="get" action="/awards/winners" class="row g-2 align-items-end">
+      <div class="col-12 col-md-4">
+        <label for="win-year" class="form-label small fw-semibold">Year</label>
+        <select id="win-year" name="year" class="form-select">
+          <option value="">All years</option>
+          {% for y in years %}
+            <option value="{{ y }}" {% if selected_year == y %}selected{% endif %}>{{ y }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-12 col-md-6">
+        <label for="win-award" class="form-label small fw-semibold">Award</label>
+        <select id="win-award" name="award" class="form-select">
+          <option value="">All awards</option>
+          {% for a in awards %}
+            <option value="{{ a.slug }}" {% if selected_award == a.slug %}selected{% endif %}>{{ a.title }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-12 col-md-2 d-grid">
+        <button type="submit" class="btn btn-cv-primary">Filter</button>
+      </div>
+    </form>
+  </div>
+</section>
+
+<section class="cv-section">
+  <div class="container-xl">
+    <div class="row g-4">
+      {% for w in winners %}
+        <div class="col-12 col-md-6 col-lg-4">
+          <article class="cv-card p-4 h-100">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <span class="badge text-bg-warning">{{ w.year }}</span>
+              {% if w.category_name %}<span class="badge text-bg-light border">{{ w.category_name }}</span>{% endif %}
+            </div>
+            <h2 class="h5 fw-bold mb-1">{{ w.winner_name }}</h2>
+            <div class="small text-muted mb-2">{{ w.affiliation }}</div>
+            <div class="small fw-semibold text-cv-primary mb-2">{{ w.award_title }}</div>
+            <p class="small text-body-secondary mb-0">{{ w.citation }}</p>
+          </article>
+        </div>
+      {% else %}
+        <div class="col-12"><div class="cv-card p-5 text-center text-body-secondary">No published winners match this filter.</div></div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}

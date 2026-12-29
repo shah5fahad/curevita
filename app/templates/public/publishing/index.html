@@ -1,0 +1,106 @@
+{% extends "public/base_public.html" %}
+{% import "components/_card.html" as cards %}
+{% import "components/_external_link.html" as ext %}
+
+{% block content %}
+<section class="py-5 text-white" style="background: linear-gradient(135deg, #0f172a 0%, #0f766e 100%);">
+  <div class="container-xl">
+    <div class="row align-items-center g-4">
+      <div class="col-12 col-lg-8">
+        <span class="badge text-bg-light text-dark mb-2">Writing &amp; Publishing</span>
+        <h1 class="display-6 fw-bold mb-3">Academic Writing, Editing &amp; Book Publishing</h1>
+        <p class="lead opacity-90 mb-4">
+          End-to-end support for manuscripts, literature reviews, theses, editing, ISBN/DOI books, audiobooks, and multiformat editions.
+        </p>
+        <div class="d-flex flex-wrap gap-2">
+          <a href="/publishing/enquiry" class="btn btn-light fw-semibold text-dark">Submit Enquiry</a>
+          <a href="/publishing/book-registration" class="btn btn-outline-light">Register a Book</a>
+          <a href="/publishing/packages" class="btn btn-outline-light">View Packages</a>
+          <a href="/publishing/track" class="btn btn-outline-light">Track Enquiry</a>
+        </div>
+      </div>
+      <div class="col-12 col-lg-4">
+        <div class="p-4 rounded-3" style="background: rgba(255,255,255,0.12);">
+          <h2 class="h6 fw-bold mb-2">Looking to submit to a journal?</h2>
+          <p class="small opacity-90 mb-3">
+            Journal submissions and peer review are hosted externally on <strong>curevitajournals.com</strong>.
+          </p>
+          {{ ext.external_journal_button("Visit Curevita Journals", journals_site_url, variant="btn-light text-dark") }}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="cv-section">
+  <div class="container-xl">
+    <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-4">
+      <div>
+        <h2 class="h3 fw-bold mb-1">Publishing Services Catalog</h2>
+        <p class="text-body-secondary small mb-0">Choose a service to inspect deliverables, turnaround times, and submit an enquiry.</p>
+      </div>
+      <a href="/publishing/guidelines" class="small fw-semibold">Publication Guidelines &rarr;</a>
+    </div>
+    <div class="row g-3 g-md-4">
+      {% for svc in services %}
+        <div class="col-12 col-md-6 col-lg-3">
+          {{ cards.info_card(svc.title, svc.summary, svc.url, "View Details", svc.category_label) }}
+        </div>
+      {% else %}
+        <div class="col-12"><div class="cv-card p-4 text-center text-body-secondary">Publishing services will appear here shortly.</div></div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="cv-section bg-white border-top border-bottom">
+  <div class="container-xl">
+    <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-4">
+      <div>
+        <h2 class="h3 fw-bold mb-1">Featured Packages</h2>
+        <p class="text-body-secondary small mb-0">Prices are informational only &mdash; final fees are quoted and collected offline.</p>
+      </div>
+      <a href="/publishing/packages" class="btn btn-sm btn-cv-outline">Compare All Packages</a>
+    </div>
+    <div class="row g-4">
+      {% for pkg in packages %}
+        <div class="col-12 col-md-4">
+          <div class="cv-card p-4 h-100 d-flex flex-column {% if pkg.is_featured %}border-primary{% endif %}">
+            {% if pkg.is_featured %}<span class="badge text-bg-primary align-self-start mb-2">Popular</span>{% endif %}
+            <h3 class="h5 fw-bold mb-1">{{ pkg.name }}</h3>
+            <div class="fs-4 fw-bold text-cv-primary mb-2">{{ pkg.price_display }}</div>
+            <p class="small text-body-secondary mb-3">{{ pkg.tagline }}</p>
+            <ul class="small ps-3 mb-4">
+              {% for f in pkg.features[:4] %}<li>{{ f }}</li>{% endfor %}
+            </ul>
+            <a href="/publishing/enquiry?package={{ pkg.slug }}" class="btn btn-sm btn-cv-primary mt-auto">Request Quotation</a>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="cv-section">
+  <div class="container-xl">
+    <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-4">
+      <div>
+        <h2 class="h3 fw-bold mb-1">Author Spotlight</h2>
+        <p class="text-body-secondary small mb-0">Researchers and educators published with Curevita Research.</p>
+      </div>
+      <a href="/publishing/authors" class="small fw-semibold">View All Authors &rarr;</a>
+    </div>
+    <div class="row g-3 g-md-4">
+      {% for author in spotlight_authors %}
+        <div class="col-12 col-md-4">
+          <div class="cv-card p-4 h-100">
+            <h3 class="h6 fw-bold mb-1">{{ author.full_name }}</h3>
+            <div class="small text-muted mb-2">{{ author.designation }}{% if author.organization %} &middot; {{ author.organization }}{% endif %}</div>
+            <p class="small text-body-secondary mb-0">{{ author.bio }}</p>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,251 @@
+{% extends "admin/base_admin.html" %}
+{% import "components/_forms.html" as forms %}
+{% import "components/_status_badge.html" as badges %}
+{% import "components/_admin_crud.html" as crud %}
+
+{% block title %}Incubator Management – {{ app_name }}{% endblock %}
+
+{% block content %}
+{{ crud.crud_header(
+  "Technology Business Incubator (ADM20)",
+  "Review startup applications, curate the public portfolio, manage mentors, and track projects, IP, funding, and milestones.",
+  export_url="/admin/incubator/startups/export",
+  badge_text="Editor"
+) }}
+
+{{ crud.crud_filter_bar(
+  "/admin/incubator",
+  q=filter_q,
+  placeholder="Search startups...",
+  filters=[
+    {"name": "vertical", "label": "Vertical", "value": selected_vertical, "all_label": "All", "options": vertical_options},
+    {"name": "stage", "label": "Stage", "value": selected_stage, "all_label": "All", "options": stage_options},
+    {"name": "status", "label": "Status", "value": selected_status, "all_label": "All", "options": startup_status_options},
+  ],
+  shown=(startups | length),
+  total=(startups | length)
+) }}
+
+<!-- Startups Management -->
+<h2 class="h4 fw-bold mb-3">Startups &amp; Applications ({{ startups | length }})</h2>
+<div class="cv-card p-4 mb-5">
+  <div class="table-responsive">
+    <table class="table table-sm align-middle mb-0">
+      <thead><tr><th>Startup / Founders</th><th>Vertical</th><th>Status</th><th>Update Stage / Visibility</th><th class="text-end">Actions</th></tr></thead>
+      <tbody>
+        {% for s in startups %}
+          <tr>
+            <td>
+              <div class="fw-semibold">{{ s.name }} {% if s.is_public %}<span class="badge text-bg-info">Public</span>{% endif %}</div>
+              <div class="small text-muted">
+                {% if s.founders %}{{ s.founders | map(attribute='full_name') | join(', ') }}{% else %}No founders listed{% endif %}
+                &middot; {{ s.projects | length }} project(s)
+              </div>
+            </td>
+            <td class="small">{{ vertical_map.get(s.vertical, {}).get("name", s.vertical) }}</td>
+            <td>{{ badges.status_badge(s.status) }}</td>
+            <td>
+              <form method="post" action="/admin/incubator/startups/{{ s.id }}/update" class="d-flex flex-wrap gap-1 align-items-center">
+                {{ forms.csrf_input(csrf_token) }}
+                <select name="status" class="form-select form-select-sm" style="width: auto;">
+                  {% for st in startup_statuses %}
+                    <option value="{{ st }}" {% if s.status == st %}selected{% endif %}>{{ st | title }}</option>
+                  {% endfor %}
+                </select>
+                <select name="stage" class="form-select form-select-sm" style="width: auto;">
+                  {% for sg in stages %}
+                    <option value="{{ sg }}" {% if s.stage == sg %}selected{% endif %}>{{ sg | replace("_", " ") | title }}</option>
+                  {% endfor %}
+                </select>
+                <div class="form-check ms-1 me-1 mb-0">
+                  <input class="form-check-input" type="checkbox" name="is_public" value="on" id="pub_{{ s.id }}" {% if s.is_public %}checked{% endif %}>
+                  <label class="form-check-label small" for="pub_{{ s.id }}">Public</label>
+                </div>
+                <button type="submit" class="btn btn-sm btn-outline-primary">Save</button>
+              </form>
+            </td>
+            <td class="text-end">
+              <form method="post" action="/admin/incubator/startups/{{ s.id }}/delete" class="d-inline" data-confirm="Remove '{{ s.name }}'?">
+                {{ forms.csrf_input(csrf_token) }}
+                <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+              </form>
+            </td>
+          </tr>
+        {% else %}
+          {{ crud.empty_row(5, "No startups match the filter.") }}
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Projects, IP/Funding, Mentor Assignment & Milestones -->
+<h2 class="h4 fw-bold mb-3">Projects, IP/Funding &amp; Milestones ({{ projects | length }})</h2>
+{% for p in projects %}
+  <div class="cv-card p-4 mb-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+      <div>
+        <h3 class="h6 fw-bold mb-0">{{ p.title }}</h3>
+        <div class="small text-muted">Startup: <strong>{{ p.startup.name }}</strong></div>
+      </div>
+      {{ badges.status_badge(p.status) }}
+    </div>
+
+    <form method="post" action="/admin/incubator/projects/{{ p.id }}/update" class="row g-2 align-items-end mb-3">
+      {{ forms.csrf_input(csrf_token) }}
+      <div class="col-12 col-md-3">
+        <label class="form-label small fw-semibold mb-1">IP / Patent Status</label>
+        <input type="text" name="ip_status" value="{{ p.ip_status }}" class="form-control form-control-sm">
+      </div>
+      <div class="col-12 col-md-3">
+        <label class="form-label small fw-semibold mb-1">Commercialization Stage</label>
+        <input type="text" name="commercialization_stage" value="{{ p.commercialization_stage }}" class="form-control form-control-sm">
+      </div>
+      <div class="col-12 col-md-3">
+        <label class="form-label small fw-semibold mb-1">Funding Info</label>
+        <input type="text" name="funding_info" value="{{ p.funding_info }}" class="form-control form-control-sm">
+      </div>
+      <div class="col-8 col-md-2">
+        <label class="form-label small fw-semibold mb-1">Status</label>
+        <select name="status" class="form-select form-select-sm">
+          {% for ps in project_statuses %}
+            <option value="{{ ps }}" {% if p.status == ps %}selected{% endif %}>{{ ps | replace("_", " ") | title }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-4 col-md-1">
+        <button type="submit" class="btn btn-sm btn-primary w-100">Save</button>
+      </div>
+    </form>
+
+    <!-- Mentor assignment -->
+    <div class="border-top pt-3 mb-3">
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+        <div class="small fw-semibold">Assigned Mentors:
+          {% for a in p.mentor_assignments %}
+            <span class="badge text-bg-light text-dark border me-1">
+              {{ a.mentor.full_name }}
+              <form method="post" action="/admin/incubator/projects/{{ p.id }}/mentors/{{ a.mentor.id }}/remove" class="d-inline">
+                {{ forms.csrf_input(csrf_token) }}
+                <button type="submit" class="btn btn-link btn-sm text-danger p-0 ms-1 text-decoration-none" title="Unassign">&times;</button>
+              </form>
+            </span>
+          {% else %}
+            <span class="text-muted fw-normal">None</span>
+          {% endfor %}
+        </div>
+        {% if mentors %}
+          <form method="post" action="/admin/incubator/projects/{{ p.id }}/mentors" class="d-flex gap-1">
+            {{ forms.csrf_input(csrf_token) }}
+            <select name="mentor_id" class="form-select form-select-sm" style="width: auto;">
+              {% for m in mentors %}
+                <option value="{{ m.id }}">{{ m.full_name }}</option>
+              {% endfor %}
+            </select>
+            <button type="submit" class="btn btn-sm btn-outline-primary">Assign</button>
+          </form>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Milestones -->
+    <div class="border-top pt-3">
+      <div class="small fw-semibold mb-2">Milestones ({{ p.milestones | length }})</div>
+      {% if p.milestones %}
+        <div class="table-responsive mb-2">
+          <table class="table table-sm align-middle mb-0">
+            <thead><tr><th>Title</th><th>Due</th><th>Progress</th><th>Status</th><th class="text-end">Action</th></tr></thead>
+            <tbody>
+              {% for ms in p.milestones %}
+                <tr>
+                  <td class="small">{{ ms.title }}</td>
+                  <td class="small">{{ ms.due_date.isoformat() if ms.due_date else "—" }}</td>
+                  <td class="small">{{ ms.progress_pct }}%</td>
+                  <td>{{ badges.status_badge(ms.status) }}</td>
+                  <td class="text-end">
+                    <form method="post" action="/admin/incubator/milestones/{{ ms.id }}/delete" class="d-inline">
+                      {{ forms.csrf_input(csrf_token) }}
+                      <button type="submit" class="btn btn-sm btn-outline-danger">Remove</button>
+                    </form>
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% endif %}
+      <form method="post" action="/admin/incubator/projects/{{ p.id }}/milestones" class="row g-2">
+        {{ forms.csrf_input(csrf_token) }}
+        <div class="col-12 col-md-5"><input type="text" name="title" placeholder="New milestone title" class="form-control form-control-sm" required></div>
+        <div class="col-6 col-md-2"><input type="date" name="due_date" class="form-control form-control-sm"></div>
+        <div class="col-6 col-md-3"><input type="text" name="notes" placeholder="Notes" class="form-control form-control-sm"></div>
+        <div class="col-12 col-md-2"><button type="submit" class="btn btn-sm btn-outline-success w-100">Add Milestone</button></div>
+      </form>
+    </div>
+  </div>
+{% else %}
+  <div class="cv-card p-4 text-center text-muted mb-5">No innovation projects submitted yet.</div>
+{% endfor %}
+
+<!-- Mentors CRUD -->
+<h2 class="h4 fw-bold mb-3 mt-5">Mentors Directory ({{ mentors | length }})</h2>
+<div class="row g-4">
+  <div class="col-12 col-lg-5">
+    <div class="cv-card p-4">
+      <h3 class="h6 fw-bold mb-3">{{ "Edit Mentor" if editing_mentor else "Add Mentor" }}</h3>
+      <form method="post" action="/admin/incubator/mentors">
+        {{ forms.csrf_input(csrf_token) }}
+        <input type="hidden" name="mentor_id" value="{{ editing_mentor.id if editing_mentor else '' }}">
+        {{ forms.text_input("full_name", "Full Name", value=(editing_mentor.full_name if editing_mentor else ""), required=True) }}
+        {{ forms.text_input("expertise", "Expertise", value=(editing_mentor.expertise if editing_mentor else "")) }}
+        <div class="mb-3">
+          <label class="form-label fw-semibold" for="mentor_vertical">Vertical</label>
+          <select id="mentor_vertical" name="vertical" class="form-select">
+            <option value="">Cross-vertical</option>
+            {% for v in verticals %}
+              <option value="{{ v.key }}" {% if editing_mentor and editing_mentor.vertical == v.key %}selected{% endif %}>{{ v.name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        {{ forms.text_input("affiliation", "Affiliation", value=(editing_mentor.affiliation if editing_mentor else "")) }}
+        {{ forms.textarea_field("bio", "Bio", value=(editing_mentor.bio if editing_mentor else ""), rows=3) }}
+        <div class="mb-3">{{ forms.checkbox_field("is_active", "Active", checked=(editing_mentor.is_active if editing_mentor else True)) }}</div>
+        <div class="d-flex gap-2">
+          {{ forms.submit_button("Save Mentor") }}
+          {% if editing_mentor %}<a href="/admin/incubator" class="btn btn-outline-secondary">Cancel</a>{% endif %}
+        </div>
+      </form>
+    </div>
+  </div>
+  <div class="col-12 col-lg-7">
+    <div class="cv-card p-4 h-100">
+      <div class="table-responsive">
+        <table class="table table-sm align-middle mb-0">
+          <thead><tr><th>Mentor</th><th>Vertical</th><th>Status</th><th class="text-end">Actions</th></tr></thead>
+          <tbody>
+            {% for m in mentors %}
+              <tr>
+                <td>
+                  <div class="fw-semibold">{{ m.full_name }}</div>
+                  <div class="small text-muted">{{ m.expertise }}{% if m.affiliation %} &middot; {{ m.affiliation }}{% endif %}</div>
+                </td>
+                <td class="small">{{ vertical_map.get(m.vertical, {}).get("name", "All") }}</td>
+                <td><span class="badge {% if m.is_active %}text-bg-success{% else %}text-bg-secondary{% endif %}">{{ "Active" if m.is_active else "Hidden" }}</span></td>
+                <td class="text-end text-nowrap">
+                  <a href="/admin/incubator?edit_mentor={{ m.id }}" class="btn btn-sm btn-outline-primary">Edit</a>
+                  <form method="post" action="/admin/incubator/mentors/{{ m.id }}/delete" class="d-inline" data-confirm="Delete mentor '{{ m.full_name }}'?">
+                    {{ forms.csrf_input(csrf_token) }}
+                    <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                  </form>
+                </td>
+              </tr>
+            {% else %}
+              {{ crud.empty_row(4, "No mentors added yet.") }}
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

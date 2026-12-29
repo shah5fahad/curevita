@@ -1,0 +1,124 @@
+{% extends "admin/base_admin.html" %}
+{% import "components/_forms.html" as forms %}
+{% import "components/_admin_crud.html" as crud %}
+
+{% block title %}Banners – {{ app_name }}{% endblock %}
+
+{% block content %}
+{{ crud.crud_header(
+  "Homepage Banners (ADM05)",
+  "Manage hero banners, ordering, visibility, and optional scheduling displayed on the homepage (P01).",
+  export_url="/admin/banners/export",
+  badge_text="Editor"
+) }}
+
+{{ crud.crud_filter_bar(
+  "/admin/banners",
+  q=filter_q,
+  placeholder="Search title, subtitle, or CTA...",
+  filters=[
+    {
+      "name": "status",
+      "label": "Visibility",
+      "value": selected_status,
+      "all_label": "All",
+      "options": [
+        {"value": "active", "label": "Active"},
+        {"value": "hidden", "label": "Hidden"},
+      ],
+    },
+  ],
+  shown=(banners | length),
+  total=(banners | length)
+) }}
+
+<div class="row g-4">
+  <div class="col-12 col-lg-5">
+    <div class="cv-card p-4">
+      <h2 class="h5 fw-bold mb-3">{{ "Edit Banner" if editing else "Add Banner" }}</h2>
+      <form method="post" action="/admin/banners">
+        {{ forms.csrf_input(csrf_token) }}
+        <input type="hidden" name="banner_id" value="{{ editing.id if editing else '' }}">
+        {{ forms.text_input("title", "Title", value=(editing.title if editing else ""), required=True) }}
+        {{ forms.textarea_field("subtitle", "Subtitle", value=(editing.subtitle if editing else ""), rows=3) }}
+        {{ forms.text_input("image_url", "Image URL", value=(editing.image_url if editing else ""), placeholder="/static/images/hero.jpg") }}
+        {{ forms.text_input("cta_label", "CTA Button Label", value=(editing.cta_label if editing else ""), placeholder="Apply Now") }}
+        {{ forms.text_input("cta_url", "CTA Button URL", value=(editing.cta_url if editing else ""), placeholder="/apply") }}
+        <div class="row g-2 mb-3">
+          <div class="col-6">
+            <label for="starts-at" class="form-label fw-semibold small">Starts At (optional)</label>
+            <input id="starts-at" name="starts_at" type="datetime-local" value="{{ editing.starts_at.strftime('%Y-%m-%dT%H:%M') if editing and editing.starts_at else '' }}" class="form-control form-control-sm">
+          </div>
+          <div class="col-6">
+            <label for="ends-at" class="form-label fw-semibold small">Ends At (optional)</label>
+            <input id="ends-at" name="ends_at" type="datetime-local" value="{{ editing.ends_at.strftime('%Y-%m-%dT%H:%M') if editing and editing.ends_at else '' }}" class="form-control form-control-sm">
+          </div>
+        </div>
+        {{ forms.text_input("sort_order", "Sort Order", type="number", value=(editing.sort_order if editing else 0)) }}
+        {{ forms.checkbox_field("is_active", "Active (visible on homepage)", checked=(editing.is_active if editing else True)) }}
+        <div class="d-flex gap-2">
+          {{ forms.submit_button("Save Banner") }}
+          {% if editing %}
+            <a href="/admin/banners" class="btn btn-outline-secondary">Cancel</a>
+          {% endif %}
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="col-12 col-lg-7">
+    <div class="cv-card p-4">
+      <h2 class="h5 fw-bold mb-3">All Banners</h2>
+      <div class="table-responsive">
+        <table class="table table-sm table-hover align-middle mb-0">
+          <thead>
+            <tr>
+              <th>Title</th>
+              <th>Order</th>
+              <th>Schedule</th>
+              <th>Status</th>
+              <th class="text-end">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for b in banners %}
+              <tr>
+                <td>
+                  <div class="fw-semibold">{{ b.title }}</div>
+                  {% if b.cta_url %}<div class="small text-muted">{{ b.cta_label }} &rarr; <code>{{ b.cta_url }}</code></div>{% endif %}
+                </td>
+                <td>{{ b.sort_order }}</td>
+                <td class="small text-muted">
+                  {% if b.starts_at or b.ends_at %}
+                    {{ b.starts_at.strftime('%Y-%m-%d') if b.starts_at else 'Now' }} &ndash; {{ b.ends_at.strftime('%Y-%m-%d') if b.ends_at else '∞' }}
+                  {% else %}
+                    Always
+                  {% endif %}
+                </td>
+                <td>
+                  <span class="badge {% if b.is_active %}text-bg-success{% else %}text-bg-secondary{% endif %}">
+                    {{ "Active" if b.is_active else "Hidden" }}
+                  </span>
+                </td>
+                <td class="text-end text-nowrap">
+                  <a href="/admin/banners?edit={{ b.id }}" class="btn btn-sm btn-outline-primary">Edit</a>
+                  <form method="post" action="/admin/banners/{{ b.id }}/toggle" class="d-inline">
+                    {{ forms.csrf_input(csrf_token) }}
+                    <button type="submit" class="btn btn-sm btn-outline-secondary">Toggle</button>
+                  </form>
+                  <form method="post" action="/admin/banners/{{ b.id }}/delete" class="d-inline" data-confirm="Delete banner '{{ b.title }}'?">
+                    {{ forms.csrf_input(csrf_token) }}
+                    <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                  </form>
+                </td>
+              </tr>
+            {% else %}
+              {{ crud.empty_row(5, "No banners match the selected filters.") }}
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

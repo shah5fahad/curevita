@@ -1,0 +1,22 @@
+{% if error %}
+  <div class="alert alert-danger alert-dismissible fade show" role="alert">
+    <i class="bi bi-exclamation-triangle me-2"></i>{{ error }}
+    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+  </div>
+{% endif %}
+
+{% if message %}
+  <div class="alert alert-success alert-dismissible fade show" role="status">
+    <i class="bi bi-check-circle me-2"></i>{{ message }}
+    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+  </div>
+{% endif %}
+
+{% if flash_messages %}
+  {% for flash in flash_messages %}
+    <div class="alert alert-{{ flash.level or 'info' }} alert-dismissible fade show" role="alert">
+      {{ flash.text }}
+      <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+  {% endfor %}
+{% endif %}

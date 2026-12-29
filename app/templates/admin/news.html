@@ -1,0 +1,156 @@
+{% extends "admin/base_admin.html" %}
+{% import "components/_forms.html" as forms %}
+{% import "components/_status_badge.html" as badges %}
+{% import "components/_admin_crud.html" as crud %}
+
+{% block title %}News &amp; Notifications – {{ app_name }}{% endblock %}
+
+{% block content %}
+{{ crud.crud_header(
+  "News & Notifications (ADM06)",
+  "Published items are automatically synced to the SQLite FTS5 global search index.",
+  export_url="/admin/news/export",
+  badge_text="Editor"
+) }}
+
+<form method="get" action="/admin/news" class="cv-card p-3 mb-4">
+  <div class="row g-2 align-items-end">
+    <div class="col-12 col-md-5">
+      <label for="news-q" class="form-label small fw-semibold mb-1">Search</label>
+      <input id="news-q" type="search" name="q" value="{{ filter_q }}" class="form-control form-control-sm" placeholder="Search title, slug, or summary...">
+    </div>
+    <div class="col-6 col-md-3">
+      <label for="news-filter-cat" class="form-label small fw-semibold mb-1">Category</label>
+      <select id="news-filter-cat" name="category_id" class="form-select form-select-sm">
+        <option value="">All categories</option>
+        {% for cat in categories %}
+          <option value="{{ cat.id }}" {% if selected_category_id == cat.id %}selected{% endif %}>{{ cat.name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-6 col-md-2">
+      <label for="news-filter-st" class="form-label small fw-semibold mb-1">Status</label>
+      <select id="news-filter-st" name="status" class="form-select form-select-sm">
+        <option value="">All</option>
+        {% for st in statuses %}
+          <option value="{{ st }}" {% if selected_status == st %}selected{% endif %}>{{ st | title }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-12 col-md-2 d-flex gap-2">
+      <button type="submit" class="btn btn-sm btn-cv-primary flex-grow-1">Filter</button>
+      <a href="/admin/news" class="btn btn-sm btn-outline-secondary">Reset</a>
+    </div>
+  </div>
+</form>
+
+<div class="row g-4">
+  <div class="col-12 col-lg-5">
+    <div class="cv-card p-4 mb-4">
+      <h2 class="h5 fw-bold mb-3">{{ "Edit News Item" if editing else "Create News Item" }}</h2>
+      <form method="post" action="/admin/news">
+        {{ forms.csrf_input(csrf_token) }}
+        <input type="hidden" name="news_id" value="{{ editing.id if editing else '' }}">
+        {{ forms.text_input("title", "Title", value=(editing.title if editing else ""), required=True) }}
+        {{ forms.text_input("slug", "Slug", value=(editing.slug if editing else ""), placeholder="auto-generated-from-title") }}
+        <div class="mb-3">
+          <label for="news-category" class="form-label fw-semibold small">Category</label>
+          <select id="news-category" name="category_id" class="form-select">
+            <option value="">None</option>
+            {% for cat in categories %}
+              <option value="{{ cat.id }}" {% if editing and editing.category_id == cat.id %}selected{% endif %}>{{ cat.name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        {{ forms.textarea_field("summary", "Summary", value=(editing.summary if editing else ""), rows=2) }}
+        {{ forms.textarea_field("body_html", "Body HTML (sanitized)", value=(editing.body_html if editing else ""), rows=6) }}
+        <div class="mb-3">
+          <label for="news-status" class="form-label fw-semibold small">Status</label>
+          <select id="news-status" name="status" class="form-select">
+            {% for st in statuses %}
+              <option value="{{ st }}" {% if editing and editing.status == st %}selected{% elif not editing and st == 'published' %}selected{% endif %}>{{ st | title }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        {{ forms.checkbox_field("is_featured", "Featured on homepage", checked=(editing.is_featured if editing else False)) }}
+        <div class="d-flex gap-2">
+          {{ forms.submit_button("Save News Item") }}
+          {% if editing %}
+            <a href="/admin/news" class="btn btn-outline-secondary">Cancel</a>
+          {% endif %}
+        </div>
+      </form>
+    </div>
+
+    <div class="cv-card p-4">
+      <h2 class="h6 fw-bold mb-3">Add Category</h2>
+      <form method="post" action="/admin/news/categories" class="row g-2 align-items-end">
+        {{ forms.csrf_input(csrf_token) }}
+        <div class="col-6">
+          <label class="form-label small mb-1">Name</label>
+          <input name="name" class="form-control form-control-sm" required>
+        </div>
+        <div class="col-4">
+          <label class="form-label small mb-1">Slug</label>
+          <input name="slug" class="form-control form-control-sm" placeholder="optional">
+        </div>
+        <div class="col-2 d-grid">
+          <button type="submit" class="btn btn-sm btn-outline-primary">Add</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="col-12 col-lg-7">
+    <div class="cv-card p-4">
+      <h2 class="h5 fw-bold mb-3">News List ({{ news_items | length }})</h2>
+      <div class="table-responsive">
+        <table class="table table-sm table-hover align-middle mb-0">
+          <thead>
+            <tr>
+              <th>Title</th>
+              <th>Category</th>
+              <th>Status</th>
+              <th class="text-end">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for item in news_items %}
+              <tr>
+                <td>
+                  <div class="fw-semibold">{{ item.title }}</div>
+                  <div class="small text-muted">
+                    <code>/news/{{ item.slug }}</code>
+                    {% if item.is_featured %}&middot; <span class="badge text-bg-warning">Featured</span>{% endif %}
+                  </div>
+                </td>
+                <td class="small">{{ item.category.name if item.category else "—" }}</td>
+                <td>{{ badges.status_badge(item.status) }}</td>
+                <td class="text-end text-nowrap">
+                  <a href="/admin/news?edit={{ item.id }}" class="btn btn-sm btn-outline-primary">Edit</a>
+                  <form method="post" action="/admin/news/{{ item.id }}/feature" class="d-inline">
+                    {{ forms.csrf_input(csrf_token) }}
+                    <button type="submit" class="btn btn-sm btn-outline-warning">{{ "Unfeature" if item.is_featured else "Feature" }}</button>
+                  </form>
+                  <form method="post" action="/admin/news/{{ item.id }}/toggle" class="d-inline">
+                    {{ forms.csrf_input(csrf_token) }}
+                    <button type="submit" class="btn btn-sm btn-outline-secondary">
+                      {{ "Unpublish" if item.status == "published" else "Publish" }}
+                    </button>
+                  </form>
+                  <form method="post" action="/admin/news/{{ item.id }}/delete" class="d-inline" data-confirm="Delete '{{ item.title }}'?">
+                    {{ forms.csrf_input(csrf_token) }}
+                    <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                  </form>
+                </td>
+              </tr>
+            {% else %}
+              {{ crud.empty_row(4, "No news items match the selected filters.") }}
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

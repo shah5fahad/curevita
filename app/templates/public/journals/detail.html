@@ -1,0 +1,54 @@
+{% extends "public/base_public.html" %}
+{% import "components/_external_link.html" as ext %}
+
+{% block content %}
+<section class="py-4 bg-white border-bottom">
+  <div class="container-xl">
+    <span class="badge text-bg-dark mb-2">{{ journal.code }}</span>
+    <h1 class="h2 fw-bold mb-2">{{ journal.name }}</h1>
+    <p class="text-body-secondary mb-3">{{ journal.description }}</p>
+    <div class="d-flex flex-wrap gap-2">
+      {{ ext.external_journal_button("Visit Journal on curevitajournals.com", journal.links.home, variant="btn-cv-primary", size="btn-md") }}
+      <a href="/journals" class="btn btn-outline-secondary">All Journals</a>
+    </div>
+  </div>
+</section>
+
+<section class="cv-section">
+  <div class="container-xl" style="max-width: 900px;">
+    <div class="cv-card p-4 mb-4">
+      <h2 class="h5 fw-bold mb-3">Direct External Links</h2>
+      <p class="small text-body-secondary mb-3">
+        All workflows below are handled directly on the external journal portal. Links open safely in a new tab.
+      </p>
+      <div class="list-group">
+        {% set link_rows = [
+          ("Journal Homepage", journal.links.home, "Official journal page, aims & scope"),
+          ("Submit Manuscript (P47)", journal.links.submission, "External submission portal login"),
+          ("Author Guidelines (P48)", journal.links.author_guidelines, "Formatting & submission requirements"),
+          ("Peer Review Information (P49)", journal.links.peer_review, "Review model and editorial process"),
+          ("Current Issue (P50)", journal.links.current_issue, "Latest published volume and issue"),
+          ("Published Articles Archive (P51)", journal.links.published_articles, "Full archive of published articles"),
+          ("Editorial Board (P52)", journal.links.editorial_board, "Editors and advisory board listing"),
+        ] %}
+        {% for label, url, desc in link_rows %}
+          {% if url %}
+            <a href="{{ url }}" target="_blank" rel="noopener noreferrer" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center gap-3">
+              <div>
+                <div class="fw-semibold">{{ label }}</div>
+                <div class="small text-muted">{{ desc }}</div>
+              </div>
+              <i class="bi bi-box-arrow-up-right text-cv-primary"></i>
+            </a>
+          {% endif %}
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="alert alert-light border small mb-0">
+      Need manuscript editing or literature review preparation before submitting to <strong>{{ journal.code }}</strong>?
+      <a href="/publishing/enquiry" class="fw-semibold">Request Writing &amp; Editing Support &rarr;</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

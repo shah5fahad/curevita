@@ -1,0 +1,32 @@
+{% extends "public/base_public.html" %}
+
+{% block content %}
+<section class="py-4 bg-white border-bottom">
+  <div class="container-xl">
+    <h1 class="h2 fw-bold mb-1">Award Categories &amp; Subject Tracks (P67–P68)</h1>
+    <p class="text-body-secondary small mb-0">Explore discipline-specific recognition tracks across open and upcoming awards.</p>
+  </div>
+</section>
+
+<section class="cv-section">
+  <div class="container-xl">
+    <div class="row g-4">
+      {% for cat in categories %}
+        <div class="col-12 col-md-6 col-lg-4">
+          <div class="cv-card p-4 h-100 d-flex flex-column">
+            <span class="badge text-bg-light border align-self-start mb-2">{{ cat.subject_track or "General" }}</span>
+            <h2 class="h5 fw-bold mb-1">{{ cat.name }}</h2>
+            <div class="small text-muted mb-2">{{ cat.award_title }}</div>
+            <p class="small text-body-secondary mb-3">{{ cat.description }}</p>
+            {% if cat.award_slug %}
+              <a href="/awards/{{ cat.award_slug }}" class="small fw-semibold mt-auto">View Award &rarr;</a>
+            {% endif %}
+          </div>
+        </div>
+      {% else %}
+        <div class="col-12"><div class="cv-card p-5 text-center text-body-secondary">Award categories will be listed soon.</div></div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}

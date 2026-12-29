@@ -1,0 +1,133 @@
+{% extends "user/base_user.html" %}
+{% import "components/_status_badge.html" as badges %}
+{% import "components/_external_link.html" as ext %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+  <div>
+    <h1 class="h3 fw-bold mb-1">My Submissions</h1>
+    <p class="small text-body-secondary mb-0">Event abstracts, papers, speaker proposals, publishing enquiries, and book registrations.</p>
+  </div>
+  <a href="/publishing/enquiry" class="btn btn-sm btn-cv-primary">New Publishing Enquiry</a>
+</div>
+
+<div class="cv-card p-3 mb-4 border-primary" style="background-color: #f0fdfa;">
+  <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2">
+    <div class="small">
+      <strong><i class="bi bi-journal-text me-1"></i>Journal Manuscripts:</strong>
+      Submissions and peer review for FHIMA, FERI, CRIN, CIBDI &amp; FAAI are tracked exclusively on <strong>curevitajournals.com</strong>.
+    </div>
+    {{ ext.external_journal_button("Track on curevitajournals.com", journals_site_url ~ '/login', variant="btn-cv-outline") }}
+  </div>
+</div>
+
+<div class="d-grid gap-4">
+  <!-- Event Abstracts, Papers & Speakers -->
+  <div class="cv-card p-4">
+    <h2 class="h5 fw-bold mb-3">Event Abstracts, Papers &amp; Speaker Applications</h2>
+    {% if event_submissions %}
+      <div class="table-responsive">
+        <table class="table table-sm align-middle mb-0">
+          <thead>
+            <tr>
+              <th>Ref / Title</th>
+              <th>Type</th>
+              <th>Event</th>
+              <th>Status</th>
+              <th class="text-end">Submitted</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for s in event_submissions %}
+              <tr>
+                <td>
+                  <div class="fw-semibold">{{ s.title }}</div>
+                  <div class="small text-muted"><code>{{ s.reference_no }}</code></div>
+                </td>
+                <td class="small">{{ s.submission_type | title }}</td>
+                <td class="small"><a href="{{ s.event_url }}">{{ s.event_title }}</a></td>
+                <td>{{ badges.status_badge(s.status) }}</td>
+                <td class="small text-muted text-end text-nowrap">{{ s.date_label }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <p class="small text-body-secondary mb-0">No event submissions yet. <a href="/events">Explore upcoming events &rarr;</a></p>
+    {% endif %}
+  </div>
+
+  <!-- Writing & Publishing Enquiries -->
+  <div class="cv-card p-4">
+    <h2 class="h5 fw-bold mb-3">Writing &amp; Publishing Enquiries</h2>
+    {% if publishing_enquiries %}
+      <div class="table-responsive">
+        <table class="table table-sm align-middle mb-0">
+          <thead>
+            <tr>
+              <th>Ref / Working Title</th>
+              <th>Services</th>
+              <th>Status</th>
+              <th class="text-end">Submitted</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for p in publishing_enquiries %}
+              <tr>
+                <td>
+                  <div class="fw-semibold">
+                    {% if p.application_id %}<a href="/dashboard/applications/{{ p.application_id }}" class="text-dark text-decoration-none">{{ p.title }}</a>{% else %}{{ p.title }}{% endif %}
+                  </div>
+                  <div class="small text-muted"><code>{{ p.reference_no }}</code></div>
+                </td>
+                <td class="small">{{ p.services }}</td>
+                <td>{{ badges.status_badge(p.status) }}</td>
+                <td class="small text-muted text-end text-nowrap">{{ p.date_label }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <p class="small text-body-secondary mb-0">No publishing enquiries submitted yet.</p>
+    {% endif %}
+  </div>
+
+  <!-- Book Publication Registrations -->
+  <div class="cv-card p-4">
+    <h2 class="h5 fw-bold mb-3">Book Publication Registrations</h2>
+    {% if book_registrations %}
+      <div class="table-responsive">
+        <table class="table table-sm align-middle mb-0">
+          <thead>
+            <tr>
+              <th>Ref / Book Title</th>
+              <th>Format</th>
+              <th>Status</th>
+              <th class="text-end">Submitted</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for b in book_registrations %}
+              <tr>
+                <td>
+                  <div class="fw-semibold">
+                    {% if b.application_id %}<a href="/dashboard/applications/{{ b.application_id }}" class="text-dark text-decoration-none">{{ b.title }}</a>{% else %}{{ b.title }}{% endif %}
+                  </div>
+                  <div class="small text-muted"><code>{{ b.reference_no }}</code></div>
+                </td>
+                <td class="small">{{ b.format }}</td>
+                <td>{{ badges.status_badge(b.status) }}</td>
+                <td class="small text-muted text-end text-nowrap">{{ b.date_label }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <p class="small text-body-secondary mb-0">No book registrations submitted yet. <a href="/publishing/book-registration">Register a book &rarr;</a></p>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

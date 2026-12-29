@@ -1,0 +1,57 @@
+{% extends "public/base_public.html" %}
+{% import "components/_fee_info.html" as fees %}
+{% import "components/_forms.html" as forms %}
+
+{% block content %}
+<section class="py-4 bg-white border-bottom">
+  <div class="container-xl">
+    <h1 class="h2 fw-bold mb-1">Event Registration (P58)</h1>
+    <p class="text-body-secondary small mb-0">{{ event.title }} &middot; {{ event.start_date }}</p>
+  </div>
+</section>
+
+<section class="cv-section">
+  <div class="container-xl" style="max-width: 720px;">
+    {% if reference_no %}
+      <div class="cv-card p-4 p-md-5 text-center">
+        <i class="bi bi-check-circle-fill text-success fs-1 d-block mb-2"></i>
+        <h2 class="h4 fw-bold mb-2">Registration Confirmed</h2>
+        <p class="text-body-secondary mb-2">Your registration reference number:</p>
+        <div class="fs-4 fw-bold text-cv-primary mb-3"><code>{{ reference_no }}</code></div>
+        {% if not event.is_free %}
+          <p class="small text-muted mb-4">A pending offline payment record has been created. Fee verification will be updated manually by our team.</p>
+        {% endif %}
+        <a href="/events/{{ event.slug }}" class="btn btn-cv-primary">Back to Event</a>
+      </div>
+    {% elif existing_ref %}
+      <div class="cv-card p-4 text-center">
+        <h2 class="h5 fw-bold mb-2">Already Registered</h2>
+        <p class="small text-body-secondary mb-3">You are already registered for this event (Ref: <code>{{ existing_ref }}</code>).</p>
+        <a href="/events/{{ event.slug }}" class="btn btn-cv-outline">Back to Event</a>
+      </div>
+    {% else %}
+      <div class="cv-card p-4 p-md-5">
+        {{ fees.fee_info_box(event.fee_amount, event.fee_currency, event.fee_note) }}
+        <form method="post" action="/events/{{ event.slug }}/register" data-prevent-double-submit>
+          {{ forms.csrf_input(csrf_token) }}
+          {{ forms.text_input("participant_name", "Participant Full Name", value=form.get("participant_name", ""), required=True) }}
+          {{ forms.text_input("organization", "Institution / Organization", value=form.get("organization", "")) }}
+          <div class="mb-3">
+            <label for="ticket-type" class="form-label small fw-semibold">Registration Category</label>
+            <select id="ticket-type" name="ticket_type" class="form-select">
+              <option value="delegate" {% if form.get("ticket_type") == "delegate" %}selected{% endif %}>Delegate / Faculty</option>
+              <option value="student" {% if form.get("ticket_type") == "student" %}selected{% endif %}>Student / Research Scholar</option>
+              <option value="industry" {% if form.get("ticket_type") == "industry" %}selected{% endif %}>Industry Participant</option>
+            </select>
+          </div>
+          {{ forms.text_input("referral_code", "Referral Code (optional)", value=form.get("referral_code", "")) }}
+          <div class="d-flex gap-2">
+            {{ forms.submit_button("Complete Registration") }}
+            <a href="/events/{{ event.slug }}" class="btn btn-outline-secondary">Cancel</a>
+          </div>
+        </form>
+      </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

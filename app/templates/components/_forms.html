@@ -1,0 +1,85 @@
+{% macro csrf_input(token) %}
+  <input type="hidden" name="_csrf_token" value="{{ token }}">
+{% endmacro %}
+
+{% macro text_input(name, label, value="", type="text", required=False, placeholder="", autocomplete="", error="", help_text="", maxlength="") %}
+  <div class="mb-3">
+    <label for="field-{{ name }}" class="form-label fw-semibold small">
+      {{ label }}{% if required %} <span class="text-danger">*</span>{% endif %}
+    </label>
+    <input
+      id="field-{{ name }}"
+      name="{{ name }}"
+      type="{{ type }}"
+      value="{{ value }}"
+      class="form-control {% if error %}is-invalid{% endif %}"
+      {% if placeholder %}placeholder="{{ placeholder }}"{% endif %}
+      {% if autocomplete %}autocomplete="{{ autocomplete }}"{% endif %}
+      {% if maxlength %}maxlength="{{ maxlength }}"{% endif %}
+      {% if required %}required{% endif %}
+    >
+    {% if help_text %}<div class="form-text">{{ help_text }}</div>{% endif %}
+    {% if error %}<div class="invalid-feedback">{{ error }}</div>{% endif %}
+  </div>
+{% endmacro %}
+
+{% macro textarea_field(name, label, value="", rows=4, required=False, placeholder="", error="") %}
+  <div class="mb-3">
+    <label for="field-{{ name }}" class="form-label fw-semibold small">
+      {{ label }}{% if required %} <span class="text-danger">*</span>{% endif %}
+    </label>
+    <textarea
+      id="field-{{ name }}"
+      name="{{ name }}"
+      rows="{{ rows }}"
+      class="form-control {% if error %}is-invalid{% endif %}"
+      {% if placeholder %}placeholder="{{ placeholder }}"{% endif %}
+      {% if required %}required{% endif %}
+    >{{ value }}</textarea>
+    {% if error %}<div class="invalid-feedback">{{ error }}</div>{% endif %}
+  </div>
+{% endmacro %}
+
+{% macro select_field(name, label, options, selected="", required=False, error="") %}
+  <div class="mb-3">
+    <label for="field-{{ name }}" class="form-label fw-semibold small">
+      {{ label }}{% if required %} <span class="text-danger">*</span>{% endif %}
+    </label>
+    <select id="field-{{ name }}" name="{{ name }}" class="form-select {% if error %}is-invalid{% endif %}" {% if required %}required{% endif %}>
+      <option value="">Select&hellip;</option>
+      {% for opt in options %}
+        <option value="{{ opt.value }}" {% if opt.value == selected %}selected{% endif %}>{{ opt.label }}</option>
+      {% endfor %}
+    </select>
+    {% if error %}<div class="invalid-feedback">{{ error }}</div>{% endif %}
+  </div>
+{% endmacro %}
+
+{% macro checkbox_field(name, label, checked=False, required=False, value="true") %}
+  <div class="form-check mb-3">
+    <input
+      id="field-{{ name }}"
+      name="{{ name }}"
+      type="checkbox"
+      value="{{ value }}"
+      class="form-check-input"
+      {% if checked %}checked{% endif %}
+      {% if required %}required{% endif %}
+    >
+    <label for="field-{{ name }}" class="form-check-label small">{{ label }}</label>
+  </div>
+{% endmacro %}
+
+{% macro file_input(name, label, accept=".pdf,.doc,.docx,.jpg,.jpeg,.png", required=False, help_text="Max 20 MB per file.") %}
+  <div class="mb-3">
+    <label for="field-{{ name }}" class="form-label fw-semibold small">
+      {{ label }}{% if required %} <span class="text-danger">*</span>{% endif %}
+    </label>
+    <input id="field-{{ name }}" name="{{ name }}" type="file" accept="{{ accept }}" class="form-control" {% if required %}required{% endif %}>
+    {% if help_text %}<div class="form-text">{{ help_text }}</div>{% endif %}
+  </div>
+{% endmacro %}
+
+{% macro submit_button(label="Submit", variant="btn-cv-primary", full_width=False) %}
+  <button type="submit" class="btn {{ variant }} {% if full_width %}w-100{% endif %}">{{ label }}</button>
+{% endmacro %}

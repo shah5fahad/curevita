@@ -1,0 +1,45 @@
+{% extends "public/base_public.html" %}
+{% import "components/_forms.html" as forms %}
+{% block title %}Register – Earn with Curevita – {{ app_name }}{% endblock %}
+
+{% block content %}
+<section class="cv-section">
+  <div class="container-xl" style="max-width: 720px;">
+    <a href="/earn" class="small text-decoration-none"><i class="bi bi-arrow-left me-1"></i>Back to Earn with Curevita</a>
+    <h1 class="h2 fw-bold mt-2 mb-1">Affiliate / Partner Registration (P97)</h1>
+    <p class="text-body-secondary mb-4">Select a program track and briefly describe your community or outreach plan. Once approved, a unique referral code will appear in your dashboard.</p>
+
+    {% if error %}
+      <div class="alert alert-danger">{{ error }}</div>
+    {% endif %}
+
+    {% if created_affiliate %}
+      <div class="cv-card p-4">
+        <div class="alert alert-success mb-3">
+          <strong>Registration received!</strong> Your application is currently <code>{{ created_affiliate.status }}</code>. An administrator will review and activate your referral code.
+        </div>
+        <a href="/dashboard/affiliate" class="btn btn-cv-primary">Open Affiliate Dashboard</a>
+      </div>
+    {% else %}
+      <div class="cv-card p-4">
+        <form method="post" action="/earn/register">
+          {{ forms.csrf_input(csrf_token) }}
+          <div class="mb-3">
+            <label class="form-label fw-semibold" for="earn_program">Program Track</label>
+            <select id="earn_program" name="program_type" class="form-select" required>
+              <option value="">Select a program track...</option>
+              {% for p in programs %}
+                <option value="{{ p.key }}" {% if selected_program == p.key %}selected{% endif %}>
+                  {{ p.title }} ({{ p.default_commission_pct }}% default)
+                </option>
+              {% endfor %}
+            </select>
+          </div>
+          {{ forms.textarea_field("notes", "Institution, Audience & Outreach Notes", rows=4, placeholder="Share your affiliation, network size, or event mobilization plan.") }}
+          {{ forms.submit_button("Submit Registration") }}
+        </form>
+      </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

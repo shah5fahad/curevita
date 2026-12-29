@@ -1,0 +1,40 @@
+{% extends "public/base_public.html" %}
+
+{% block content %}
+<section class="py-4 bg-white border-bottom">
+  <div class="container-xl">
+    <h1 class="h2 fw-bold mb-2">Author Spotlight</h1>
+    <p class="text-body-secondary small mb-0">Celebrating researchers, educators, and domain experts publishing with Curevita Research.</p>
+  </div>
+</section>
+
+<section class="cv-section">
+  <div class="container-xl">
+    <div class="row g-4">
+      {% for author in authors %}
+        <div class="col-12 col-md-6 col-lg-4">
+          <article class="cv-card p-4 h-100 d-flex flex-column">
+            <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+              <h2 class="h5 fw-bold mb-0">{{ author.full_name }}</h2>
+              {% if author.is_spotlight %}<span class="badge text-bg-warning">Spotlight</span>{% endif %}
+            </div>
+            <div class="small text-muted mb-2">
+              {{ author.designation }}{% if author.organization %}<br>{{ author.organization }}{% endif %}
+            </div>
+            <p class="small text-body-secondary mb-3">{{ author.bio }}</p>
+            <div class="small mt-auto pt-2 border-top d-flex justify-content-between text-muted">
+              <span>Books published: <strong>{{ author.books_count }}</strong></span>
+              {% if author.orcid %}<span>ORCID: <code>{{ author.orcid }}</code></span>{% endif %}
+            </div>
+          </article>
+        </div>
+      {% else %}
+        <div class="col-12"><div class="cv-card p-4 text-center text-body-secondary">Author profiles will appear here once published.</div></div>
+      {% endfor %}
+    </div>
+    <div class="text-center mt-4">
+      <a href="/publishing/book-registration" class="btn btn-cv-primary">Publish Your Book With Us</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

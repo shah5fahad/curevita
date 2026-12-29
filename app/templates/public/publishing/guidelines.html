@@ -1,0 +1,58 @@
+{% extends "public/base_public.html" %}
+{% import "components/_external_link.html" as ext %}
+
+{% block content %}
+<section class="py-4 bg-white border-bottom">
+  <div class="container-xl">
+    <h1 class="h2 fw-bold mb-2">Publication Guidelines &amp; Policies</h1>
+    <p class="text-body-secondary small mb-0">Editorial ethics, formatting expectations, ISBN/DOI policies, and offline fee process.</p>
+  </div>
+</section>
+
+<section class="cv-section">
+  <div class="container-xl" style="max-width: 900px;">
+    <div class="d-grid gap-4">
+      <div class="cv-card p-4">
+        <h2 class="h5 fw-bold mb-2">1. Originality &amp; Research Ethics</h2>
+        <p class="small text-body-secondary mb-0">
+          All manuscripts, theses, and book proposals must represent original work free from plagiarism, data fabrication, or duplicate submission. Proper attribution and ethical clearance documentation are required where human or animal subjects are involved.
+        </p>
+      </div>
+
+      <div class="cv-card p-4">
+        <h2 class="h5 fw-bold mb-2">2. Manuscript Preparation &amp; File Formats</h2>
+        <p class="small text-body-secondary mb-2">Submit editable source documents (<code>.doc</code>, <code>.docx</code>) or clear review copies (<code>.pdf</code>). Figures and tables should be numbered sequentially with descriptive captions.</p>
+        <ul class="small text-body-secondary mb-0">
+          <li>Preferred reference styles: APA 7th, Vancouver, Harvard, or IEEE.</li>
+          <li>Maximum upload size on enquiry forms: 20 MB per file.</li>
+        </ul>
+      </div>
+
+      <div class="cv-card p-4">
+        <h2 class="h5 fw-bold mb-2">3. ISBN, DOI &amp; Copyright Policy</h2>
+        <p class="small text-body-secondary mb-0">
+          ISBN and DOI assignments for published books are handled manually through verified agency channels during the final production stage. Copyright terms and royalty agreements are finalized in writing prior to printing or release.
+        </p>
+      </div>
+
+      <div class="cv-card p-4">
+        <h2 class="h5 fw-bold mb-2">4. Fees &amp; Offline Payment</h2>
+        <p class="small text-body-secondary mb-0">
+          Package pricing listed on this website is informational only. Curevita Research does not process online card/gateway payments here; once a quotation is approved, offline settlement details are shared directly and verified by our team.
+        </p>
+      </div>
+
+      <div class="cv-card p-4 bg-light">
+        <h2 class="h5 fw-bold mb-2">5. Journal Submissions (External Portal)</h2>
+        <p class="small text-body-secondary mb-3">
+          Peer-reviewed journal submissions, author guidelines, and editorial board details are hosted exclusively on <strong>curevitajournals.com</strong>.
+        </p>
+        <div class="d-flex flex-wrap gap-2">
+          {{ ext.external_journal_button("Go to Curevita Journals", journals_site_url) }}
+          <a href="/publishing/enquiry" class="btn btn-cv-outline">Submit Publishing Enquiry</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

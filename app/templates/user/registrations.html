@@ -1,0 +1,101 @@
+{% extends "user/base_user.html" %}
+{% import "components/_status_badge.html" as badges %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+  <div>
+    <h1 class="h3 fw-bold mb-1">My Event &amp; Program Registrations</h1>
+    <p class="small text-body-secondary mb-0">Track your conference/workshop registrations and internship/training applications.</p>
+  </div>
+  <div class="d-flex gap-2">
+    <a href="/events" class="btn btn-sm btn-outline-secondary">Browse Events</a>
+    <a href="/programs" class="btn btn-sm btn-cv-primary">Browse Programs</a>
+  </div>
+</div>
+
+<div class="d-grid gap-4">
+  <!-- Event Registrations -->
+  <div class="cv-card p-4">
+    <h2 class="h5 fw-bold mb-3">Event Registrations</h2>
+    {% if event_registrations %}
+      <div class="table-responsive">
+        <table class="table table-sm align-middle mb-0">
+          <thead>
+            <tr>
+              <th>Ref / Event</th>
+              <th>Date</th>
+              <th>Category</th>
+              <th>Attendance</th>
+              <th class="text-end">Certificate</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for r in event_registrations %}
+              <tr>
+                <td>
+                  <div class="fw-semibold"><a href="{{ r.event_url }}" class="text-dark text-decoration-none">{{ r.event_title }}</a></div>
+                  <div class="small text-muted"><code>{{ r.reference_no }}</code></div>
+                </td>
+                <td class="small text-nowrap">{{ r.event_date }}</td>
+                <td class="small">{{ r.ticket_type }}</td>
+                <td>{{ badges.status_badge(r.attendance_status) }}</td>
+                <td class="text-end small">
+                  {% if r.certificate_no %}
+                    <a href="/certificates/verify/{{ r.certificate_no }}" target="_blank" rel="noopener noreferrer"><code>{{ r.certificate_no }}</code></a>
+                  {% else %}
+                    <span class="text-muted">&mdash;</span>
+                  {% endif %}
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <p class="small text-body-secondary mb-0">You have not registered for any events yet.</p>
+    {% endif %}
+  </div>
+
+  <!-- Internship / Training Applications -->
+  <div class="cv-card p-4">
+    <h2 class="h5 fw-bold mb-3">Internship &amp; Training Applications</h2>
+    {% if program_applications %}
+      <div class="table-responsive">
+        <table class="table table-sm align-middle mb-0">
+          <thead>
+            <tr>
+              <th>Ref / Program</th>
+              <th>Type</th>
+              <th>Batch</th>
+              <th>Eligibility</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for p in program_applications %}
+              <tr>
+                <td>
+                  <div class="fw-semibold">
+                    {% if p.application_id %}<a href="/dashboard/applications/{{ p.application_id }}" class="text-dark text-decoration-none">{{ p.program_title }}</a>{% else %}<a href="{{ p.program_url }}" class="text-dark text-decoration-none">{{ p.program_title }}</a>{% endif %}
+                  </div>
+                  <div class="small text-muted"><code>{{ p.reference_no }}</code> &middot; {{ p.date_label }}</div>
+                </td>
+                <td class="small">{{ p.program_type }}</td>
+                <td class="small">{{ p.batch_title }}</td>
+                <td>
+                  <span class="badge {% if p.is_eligible %}text-bg-success{% else %}text-bg-warning{% endif %}">
+                    {{ "Eligible" if p.is_eligible else "Review" }}
+                  </span>
+                </td>
+                <td>{{ badges.status_badge(p.status) }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <p class="small text-body-secondary mb-0">You have not applied to any internships or training programs yet.</p>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

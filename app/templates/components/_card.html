@@ -1,0 +1,26 @@
+{% macro info_card(title, summary="", url="", cta_label="View Details", badge="", image_url="", external=False) %}
+  <article class="cv-card cv-card-hover h-100 d-flex flex-column">
+    {% if image_url %}
+      <img src="{{ image_url }}" alt="{{ title }}" class="cv-card-img w-100" loading="lazy">
+    {% endif %}
+    <div class="p-3 p-md-4 d-flex flex-column flex-grow-1">
+      {% if badge %}
+        <span class="badge text-bg-light border align-self-start mb-2">{{ badge }}</span>
+      {% endif %}
+      <h3 class="h6 fw-bold mb-2">{{ title }}</h3>
+      {% if summary %}
+        <p class="small text-body-secondary flex-grow-1 mb-3">{{ summary }}</p>
+      {% endif %}
+      {% if url %}
+        <a
+          href="{{ url }}"
+          class="btn btn-sm btn-cv-outline align-self-start mt-auto"
+          {% if external %}target="_blank" rel="noopener noreferrer"{% endif %}
+        >
+          {{ cta_label }}
+          {% if external %}<i class="bi bi-box-arrow-up-right ms-1"></i>{% else %}<i class="bi bi-arrow-right ms-1"></i>{% endif %}
+        </a>
+      {% endif %}
+    </div>
+  </article>
+{% endmacro %}

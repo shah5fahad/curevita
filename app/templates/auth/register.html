@@ -1,0 +1,22 @@
+{% extends "auth/base_auth.html" %}
+{% import "components/_forms.html" as forms %}
+
+{% block title %}Create Account | {{ app_name or 'Curevita Research' }}{% endblock %}
+
+{% block content %}
+  <h1 class="h4 fw-bold mb-3">Create Account</h1>
+  <form method="post" action="/auth/register" data-prevent-double-submit>
+    {{ forms.csrf_input(csrf_token) }}
+    {{ forms.text_input("full_name", "Full Name", required=True, maxlength="150") }}
+    {{ forms.text_input("email", "Email Address", type="email", required=True, autocomplete="email") }}
+    {{ forms.text_input("mobile", "Mobile (optional)", maxlength="30") }}
+    {{ forms.text_input("organization", "Organization (optional)", maxlength="200") }}
+    {{ forms.text_input("country", "Country (optional)", maxlength="100") }}
+    {{ forms.text_input("password", "Password", type="password", required=True, autocomplete="new-password", help_text="Minimum 10 characters.") }}
+    {{ forms.checkbox_field("accepted_terms", "I accept the Terms and Conditions and Privacy Policy.", required=True) }}
+    {{ forms.submit_button("Register", full_width=True) }}
+  </form>
+  <p class="small text-center mt-3 mb-0">
+    Already have an account? <a href="/auth/login">Sign in</a>
+  </p>
+{% endblock %}

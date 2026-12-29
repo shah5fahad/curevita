@@ -1,0 +1,102 @@
+{% extends "public/base_public.html" %}
+{% import "components/_pagination.html" as pg %}
+
+{% block content %}
+<section class="py-4 bg-white border-bottom">
+  <div class="container-xl">
+    <h1 class="h2 fw-bold mb-2">Global Search</h1>
+    <p class="text-body-secondary small mb-3">
+      Search published news, notifications, internships, training programs, books, and events using SQLite FTS5.
+    </p>
+    <form method="get" action="/search" class="row g-2 align-items-end">
+      <div class="col-12 col-md-7">
+        <label for="search-q" class="form-label small fw-semibold">Search keywords</label>
+        <input
+          id="search-q"
+          name="q"
+          type="search"
+          value="{{ search.query }}"
+          class="form-control"
+          placeholder="e.g., internship, chromatography, conference, pharmacology"
+          autofocus
+        >
+      </div>
+      <div class="col-12 col-md-3">
+        <label for="search-type" class="form-label small fw-semibold">Content type</label>
+        <select id="search-type" name="type" class="form-select">
+          <option value="">All types</option>
+          {% for opt in search.type_options %}
+            <option value="{{ opt.value }}" {% if search.entity_type == opt.value %}selected{% endif %}>
+              {{ opt.label }}{% if search.query %} ({{ opt.count }}){% endif %}
+            </option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-12 col-md-2 d-grid">
+        <button type="submit" class="btn btn-cv-primary">
+          <i class="bi bi-search me-1"></i>Search
+        </button>
+      </div>
+    </form>
+  </div>
+</section>
+
+<section class="cv-section">
+  <div class="container-xl">
+    {% if not search.query %}
+      <div class="cv-card p-5 text-center text-body-secondary">
+        <i class="bi bi-search fs-1 d-block mb-2 opacity-50"></i>
+        <p class="mb-0">Enter one or more keywords above to search across Curevita Research.</p>
+      </div>
+    {% else %}
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <div class="small text-body-secondary">
+          Showing <strong>{{ search['items'] | length }}</strong> of <strong>{{ search.meta.total }}</strong>
+          result{% if search.meta.total != 1 %}s{% endif %} for &ldquo;<strong>{{ search.query }}</strong>&rdquo;.
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+          <a href="/search?q={{ search.query | urlencode }}" class="badge rounded-pill text-decoration-none {% if not search.entity_type %}text-bg-dark{% else %}text-bg-light border text-dark{% endif %}">
+            All
+          </a>
+          {% for opt in search.type_options %}
+            {% if opt.count > 0 or search.entity_type == opt.value %}
+              <a
+                href="/search?q={{ search.query | urlencode }}&amp;type={{ opt.value }}"
+                class="badge rounded-pill text-decoration-none {% if search.entity_type == opt.value %}text-bg-dark{% else %}text-bg-light border text-dark{% endif %}"
+              >
+                {{ opt.label }} ({{ opt.count }})
+              </a>
+            {% endif %}
+          {% endfor %}
+        </div>
+      </div>
+
+      {% if search['items'] %}
+        <div class="d-grid gap-3">
+          {% for item in search['items'] %}
+            <article class="cv-card p-3 p-md-4">
+              <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+                <span class="badge text-bg-light border">{{ item.entity_label }}</span>
+              </div>
+              <h2 class="h5 fw-bold mb-1">
+                <a href="{{ item.url }}" class="text-dark text-decoration-none">{{ item.title }}</a>
+              </h2>
+              {% if item.excerpt %}
+                <p class="small text-body-secondary mb-2">{{ item.excerpt }}</p>
+              {% endif %}
+              <a href="{{ item.url }}" class="small fw-semibold">View details &rarr;</a>
+            </article>
+          {% endfor %}
+        </div>
+        {{ pg.render_pagination(search.meta.page, search.meta.total_pages, "/search", query_suffix) }}
+      {% else %}
+        <div class="cv-card p-5 text-center text-body-secondary">
+          <i class="bi bi-inbox fs-1 d-block mb-2 opacity-50"></i>
+          <p class="mb-2">No matching records found for &ldquo;<strong>{{ search.query }}</strong>&rdquo;.</p>
+          <p class="small mb-0">Try fewer or broader keywords, or clear the content type filter.</p>
+        </div>
+      {% endif %}
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

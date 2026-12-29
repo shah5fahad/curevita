@@ -1,0 +1,42 @@
+# =============================================================================
+# Curevita Research Platform – Pinned Python Dependencies
+# Python 3.11+ (tested on Python 3.12)
+# Database: SQLite 3 (WAL + FTS5, stdlib)
+# Note: Production-only Linux packages use platform markers so Windows dev installs cleanly.
+# =============================================================================
+
+# Core Web Framework & Server
+fastapi==0.162.4
+uvicorn[standard]==0.54.0
+gunicorn==27.0.1; sys_platform != "win32"
+
+# ORM & Migrations (SQLAlchemy 2.x + Alembic)
+SQLAlchemy==2.0.43
+alembic==1.16.5
+
+# Validation & Configuration
+pydantic==2.14.3
+pydantic-settings==2.16.2
+email-validator==2.3.0
+python-dotenv==1.2.4
+
+# Templating, Forms & Security
+Jinja2==3.1.6
+python-multipart==0.0.33
+argon2-cffi==25.1.0
+itsdangerous==2.2.0
+nh3==0.3.8
+
+# File Handling & PDF Generation
+pillow==13.0.0
+python-magic==0.4.27; sys_platform != "win32"
+weasyprint==70.0
+
+# Testing & HTTP Client
+httpx==0.28.1
+pytest==8.4.2
+pytest-cov==7.1.0
+
+# Linting & Formatting (development)
+ruff==0.17.4
+black==26.12.0

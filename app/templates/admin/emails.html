@@ -1,0 +1,150 @@
+{% extends "admin/base_admin.html" %}
+{% import "components/_forms.html" as forms %}
+{% import "components/_admin_crud.html" as crud %}
+
+{% block title %}Email Templates &amp; Notifications – {{ app_name }}{% endblock %}
+
+{% block content %}
+{{ crud.crud_header(
+  "Email Templates & Notification Settings (ADM23)",
+  "Manage sandboxed transactional email templates, preview rendered output safely, send test emails, and toggle outbound alert settings.",
+  badge_text="Admin"
+) }}
+
+<div class="row g-4 mb-5">
+  <!-- Templates List -->
+  <div class="col-12 col-xl-5">
+    <div class="cv-card p-4 h-100">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="h5 fw-bold mb-0">Templates ({{ templates_list | length }})</h2>
+        <a href="/admin/emails" class="btn btn-sm btn-outline-primary">+ New</a>
+      </div>
+      <div class="list-group">
+        {% for tpl in templates_list %}
+          <div class="list-group-item {% if editing and editing.id == tpl.id %}active{% endif %}">
+            <div class="d-flex justify-content-between align-items-start gap-2">
+              <div class="min-w-0">
+                <div class="fw-semibold text-truncate">{{ tpl.name }}</div>
+                <div class="small"><code>{{ tpl.code }}</code></div>
+              </div>
+              <span class="badge {% if tpl.is_active %}text-bg-success{% else %}text-bg-secondary{% endif %}">
+                {{ "Active" if tpl.is_active else "Disabled" }}
+              </span>
+            </div>
+            <div class="d-flex flex-wrap gap-1 mt-2">
+              <a href="/admin/emails?edit={{ tpl.id }}" class="btn btn-sm {% if editing and editing.id == tpl.id %}btn-light{% else %}btn-outline-primary{% endif %} py-0 px-2">Edit</a>
+              <a href="/admin/emails?preview={{ tpl.id }}" class="btn btn-sm {% if editing and editing.id == tpl.id %}btn-outline-light{% else %}btn-outline-secondary{% endif %} py-0 px-2">Preview / Test</a>
+              <form method="post" action="/admin/emails/{{ tpl.id }}/toggle" class="d-inline">
+                {{ forms.csrf_input(csrf_token) }}
+                <button type="submit" class="btn btn-sm {% if editing and editing.id == tpl.id %}btn-outline-light{% else %}btn-outline-secondary{% endif %} py-0 px-2">Toggle</button>
+              </form>
+            </div>
+          </div>
+        {% else %}
+          <div class="text-body-secondary small text-center py-4">No email templates found.</div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Editor or Preview -->
+  <div class="col-12 col-xl-7">
+    {% if preview_data %}
+      <div class="cv-card p-4 mb-4">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h2 class="h5 fw-bold mb-0">Safe Preview: <code>{{ preview_data.code }}</code></h2>
+          <div class="d-flex gap-2">
+            <a href="/admin/emails?edit={{ request.query_params.get('preview', '') }}" class="btn btn-sm btn-outline-primary">Edit Template</a>
+            <a href="/admin/emails" class="btn btn-sm btn-outline-secondary">Close</a>
+          </div>
+        </div>
+        <div class="small text-body-secondary mb-1">Rendered Subject</div>
+        <div class="border rounded bg-light p-2 small fw-semibold mb-3">{{ preview_data.subject }}</div>
+
+        <div class="small text-body-secondary mb-1">Rendered HTML Body (sanitized)</div>
+        <div class="border rounded p-3 mb-3 bg-white small">{{ preview_data.body_html | safe }}</div>
+
+        <div class="small text-body-secondary mb-1">Plain-Text Body</div>
+        <pre class="border rounded bg-light p-3 small mb-4" style="white-space: pre-wrap;">{{ preview_data.body_text }}</pre>
+
+        <form method="post" action="/admin/emails/{{ request.query_params.get('preview', '') }}/test-send" class="row g-2 align-items-end border-top pt-3">
+          {{ forms.csrf_input(csrf_token) }}
+          <div class="col-12 col-sm-8">
+            <label for="test-email" class="form-label small fw-semibold mb-1">Send Test Email To</label>
+            <input id="test-email" type="email" name="recipient_email" value="{{ current_user.email if current_user else '' }}" class="form-control form-control-sm" required>
+          </div>
+          <div class="col-12 col-sm-4 d-grid">
+            <button type="submit" class="btn btn-sm btn-cv-primary">
+              <i class="bi bi-send me-1"></i>Send Test
+            </button>
+          </div>
+        </form>
+      </div>
+    {% endif %}
+
+    <div class="cv-card p-4">
+      <h2 class="h5 fw-bold mb-3">{{ "Edit Template: " ~ editing.code if editing else "Create / Upsert Email Template" }}</h2>
+      <form method="post" action="/admin/emails">
+        {{ forms.csrf_input(csrf_token) }}
+        <input type="hidden" name="template_id" value="{{ editing.id if editing else '' }}">
+        <div class="row g-2">
+          <div class="col-12 col-md-5">
+            {{ forms.text_input("code", "Template Code", value=(editing.code if editing else ""), required=True, placeholder="event_reminder") }}
+          </div>
+          <div class="col-12 col-md-7">
+            {{ forms.text_input("name", "Display Name", value=(editing.name if editing else ""), required=True, placeholder="Event Reminder") }}
+          </div>
+        </div>
+        {{ forms.text_input("subject", "Subject (CR/LF stripped automatically)", value=(editing.subject if editing else ""), required=True) }}
+        {{ forms.text_input("variables", "Allowed Placeholders (comma-separated)", value=((editing.variables_json | join(', ')) if editing and editing.variables_json else "full_name, app_name"), placeholder="full_name, reference_no, status") }}
+        {{ forms.textarea_field("body_text", "Plain-Text Body (Jinja2 sandbox)", value=(editing.body_text if editing else ""), rows=4) }}
+        {{ forms.textarea_field("body_html", "HTML Body (sanitized + sandboxed)", value=(editing.body_html if editing else ""), rows=5) }}
+        {{ forms.checkbox_field("is_active", "Active", checked=(editing.is_active if editing else True)) }}
+        <div class="d-flex flex-wrap gap-2">
+          {{ forms.submit_button("Save Template") }}
+          {% if editing %}
+            <a href="/admin/emails?preview={{ editing.id }}" class="btn btn-outline-secondary">Preview / Test</a>
+            <a href="/admin/emails" class="btn btn-outline-secondary">Cancel</a>
+          {% endif %}
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Notification Settings -->
+<div class="cv-card p-4" id="notification-settings">
+  <h2 class="h5 fw-bold mb-1">Notification Settings</h2>
+  <p class="small text-body-secondary mb-3">
+    Configure platform-wide email delivery and staff alert triggers stored in SQLite <code>site_settings</code>.
+  </p>
+  <form method="post" action="/admin/emails/settings">
+    {{ forms.csrf_input(csrf_token) }}
+    <div class="row g-3">
+      <div class="col-12 col-md-6">
+        <label for="notif-alert-email" class="form-label small fw-semibold">Staff Alert Email Inbox</label>
+        <input
+          id="notif-alert-email"
+          type="email"
+          name="notifications_admin_alert_email"
+          value="{{ notif_settings.notifications_admin_alert_email }}"
+          class="form-control form-control-sm"
+          placeholder="alerts@curevita.org"
+        >
+        <div class="form-text">Optional inbox receiving staff contact and enquiry alerts.</div>
+      </div>
+      <div class="col-12 col-md-6 d-flex flex-column justify-content-center gap-2">
+        {{ forms.checkbox_field("notifications_email_enabled", "Enable outbound transactional emails", checked=notif_settings.notifications_email_enabled) }}
+        {{ forms.checkbox_field("notifications_contact_alerts", "Alert staff on new Contact Us messages", checked=notif_settings.notifications_contact_alerts) }}
+        {{ forms.checkbox_field("notifications_enquiry_alerts", "Alert staff on new lab / publishing / collaboration enquiries", checked=notif_settings.notifications_enquiry_alerts) }}
+        {{ forms.checkbox_field("notifications_payment_alerts", "Notify users when manual payment records are updated", checked=notif_settings.notifications_payment_alerts) }}
+      </div>
+    </div>
+    <div class="mt-3">
+      <button type="submit" class="btn btn-sm btn-cv-primary">
+        <i class="bi bi-check2-circle me-1"></i>Save Notification Settings
+      </button>
+    </div>
+  </form>
+</div>
+{% endblock %}

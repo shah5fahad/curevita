@@ -1,0 +1,39 @@
+{% extends "public/base_public.html" %}
+
+{% block content %}
+<section class="cv-section">
+  <div class="container-xl">
+    <div class="row g-4">
+      <div class="col-12 col-lg-8">
+        <h1 class="h2 fw-bold mb-2">{{ category.title }}</h1>
+        <p class="lead text-body-secondary mb-4">{{ category.subtitle }}</p>
+
+        <div class="cv-card p-4">
+          <h2 class="h5 fw-bold mb-3">Partnership Benefits &amp; Scope</h2>
+          <ul class="mb-0 d-grid gap-2">
+            {% for benefit in category.benefits %}
+              <li><i class="bi bi-check-circle-fill text-cv-primary me-2"></i>{{ benefit }}</li>
+            {% endfor %}
+          </ul>
+        </div>
+      </div>
+
+      <div class="col-12 col-lg-4">
+        <div class="cv-card p-4">
+          <h2 class="h5 fw-bold mb-2">Start a Partnership</h2>
+          <p class="small text-body-secondary mb-3">
+            Submit your institutional details and optional proposal document to initiate discussions.
+          </p>
+          <div class="d-grid gap-2">
+            <a href="/collaboration/enquiry?type={{ category.key }}" class="btn btn-cv-primary">
+              Submit Partnership Enquiry
+            </a>
+            <a href="/collaboration/mou" class="btn btn-cv-outline btn-sm">View MoU Tiers</a>
+            <a href="/collaboration/track" class="btn btn-outline-secondary btn-sm">Track Request</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

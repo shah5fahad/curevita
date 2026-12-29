@@ -1,0 +1,96 @@
+{% extends "admin/base_admin.html" %}
+{% import "components/_forms.html" as forms %}
+{% import "components/_admin_crud.html" as crud %}
+
+{% block title %}Page Sections – {{ cms_page.title }} – {{ app_name }}{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+  <a href="/admin/content" class="small text-decoration-none d-inline-block mb-1">
+    <i class="bi bi-arrow-left me-1"></i>Back to Content Management
+  </a>
+  <h1 class="h3 fw-bold mb-1">Sections: {{ cms_page.title }}</h1>
+  <p class="small text-body-secondary mb-0">
+    Manage structured repeatable blocks for <code>/{{ cms_page.slug }}</code>. Keys ending with <code>html</code> or <code>body</code> are sanitized on save.
+  </p>
+</div>
+
+<div class="row g-4">
+  <div class="col-12 col-lg-5">
+    <div class="cv-card p-4">
+      <h2 class="h5 fw-bold mb-3">{{ "Edit Section" if editing else "Add Section" }}</h2>
+      <form method="post" action="/admin/content/pages/{{ cms_page.id }}/sections">
+        {{ forms.csrf_input(csrf_token) }}
+        <input type="hidden" name="section_id" value="{{ editing.id if editing else '' }}">
+        {{ forms.text_input("section_key", "Section Key", value=(editing.section_key if editing else ""), required=True, placeholder="hero_intro") }}
+        {{ forms.text_input("title", "Section Title", value=(editing.title if editing else "")) }}
+        <div class="mb-3">
+          <label for="section-json" class="form-label fw-semibold small">Content JSON <span class="text-danger">*</span></label>
+          <textarea
+            id="section-json"
+            name="content_json"
+            rows="6"
+            class="form-control form-control-sm font-monospace"
+            required
+          >{{ (editing.content_json | tojson(indent=2)) if editing else '{}' }}</textarea>
+        </div>
+        {{ forms.text_input("sort_order", "Sort Order", type="number", value=(editing.sort_order if editing else 0)) }}
+        {{ forms.checkbox_field("is_active", "Active", checked=(editing.is_active if editing else True)) }}
+        <div class="d-flex gap-2">
+          {{ forms.submit_button("Save Section") }}
+          {% if editing %}
+            <a href="/admin/content/pages/{{ cms_page.id }}/sections" class="btn btn-outline-secondary">Cancel</a>
+          {% endif %}
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="col-12 col-lg-7">
+    <div class="cv-card p-4">
+      <h2 class="h5 fw-bold mb-3">Existing Sections ({{ sections | length }})</h2>
+      <div class="table-responsive">
+        <table class="table table-sm align-middle mb-0">
+          <thead>
+            <tr>
+              <th>Key / Title</th>
+              <th>Order</th>
+              <th>Status</th>
+              <th class="text-end">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for s in sections %}
+              <tr>
+                <td>
+                  <div><code>{{ s.section_key }}</code></div>
+                  {% if s.title %}<div class="small text-muted">{{ s.title }}</div>{% endif %}
+                </td>
+                <td class="small">{{ s.sort_order }}</td>
+                <td>
+                  <span class="badge {% if s.is_active %}text-bg-success{% else %}text-bg-secondary{% endif %}">
+                    {{ "Active" if s.is_active else "Hidden" }}
+                  </span>
+                </td>
+                <td class="text-end text-nowrap">
+                  <a href="/admin/content/pages/{{ cms_page.id }}/sections?edit={{ s.id }}" class="btn btn-sm btn-outline-primary">Edit</a>
+                  <form method="post" action="/admin/content/sections/{{ s.id }}/toggle" class="d-inline">
+                    {{ forms.csrf_input(csrf_token) }}
+                    <button type="submit" class="btn btn-sm btn-outline-secondary">Toggle</button>
+                  </form>
+                  <form method="post" action="/admin/content/sections/{{ s.id }}/delete" class="d-inline" data-confirm="Delete section '{{ s.section_key }}'?">
+                    {{ forms.csrf_input(csrf_token) }}
+                    <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                  </form>
+                </td>
+              </tr>
+            {% else %}
+              {{ crud.empty_row(4, "No structured sections added to this page yet.") }}
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

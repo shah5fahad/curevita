@@ -1,0 +1,84 @@
+{% extends "public/base_public.html" %}
+{% import "components/_forms.html" as forms %}
+{% import "components/_status_badge.html" as badges %}
+
+{% block content %}
+<section class="cv-section">
+  <div class="container-xl">
+    <div class="row justify-content-center">
+      <div class="col-12 col-lg-8">
+        <h1 class="h2 fw-bold mb-2">Track Laboratory Enquiry</h1>
+        <p class="text-body-secondary mb-4">
+          Enter your reference number (e.g., <code>CRN-LAB-2026-00001</code>) and the email used during submission.
+        </p>
+
+        <form method="get" action="/laboratory/track" class="cv-card p-4 mb-4">
+          <div class="row g-3 align-items-end">
+            <div class="col-12 col-md-5">
+              <label for="track-ref" class="form-label small fw-semibold mb-1">Reference Number</label>
+              <input id="track-ref" name="ref" type="text" class="form-control" value="{{ ref }}" placeholder="CRN-LAB-2026-00001" required>
+            </div>
+            <div class="col-12 col-md-5">
+              <label for="track-email" class="form-label small fw-semibold mb-1">Email Address</label>
+              <input id="track-email" name="email" type="email" class="form-control" value="{{ email }}" placeholder="you@example.org" required>
+            </div>
+            <div class="col-12 col-md-2 d-grid">
+              <button type="submit" class="btn btn-cv-primary">Track</button>
+            </div>
+          </div>
+        </form>
+
+        {% if result %}
+          <div class="cv-card p-4">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+              <div>
+                <h2 class="h5 fw-bold mb-0">{{ result.reference_no }}</h2>
+                <div class="small text-muted">Submitted {{ result.submitted_at }}</div>
+              </div>
+              {{ badges.status_badge(result.status) }}
+            </div>
+
+            <dl class="row small mb-0">
+              <dt class="col-sm-4">Service</dt>
+              <dd class="col-sm-8">{{ result.service_title }}</dd>
+              <dt class="col-sm-4">Request Type</dt>
+              <dd class="col-sm-8 text-capitalize">{{ result.request_type }}</dd>
+              {% if result.sample_type %}
+                <dt class="col-sm-4">Sample Type</dt>
+                <dd class="col-sm-8">{{ result.sample_type }}</dd>
+              {% endif %}
+              {% if result.sample_count %}
+                <dt class="col-sm-4">Sample Count</dt>
+                <dd class="col-sm-8">{{ result.sample_count }}</dd>
+              {% endif %}
+              <dt class="col-sm-4">Attachments</dt>
+              <dd class="col-sm-8">{{ result.attachment_count }} file(s)</dd>
+            </dl>
+
+            {% if result.quotations %}
+              <hr>
+              <h3 class="h6 fw-bold mb-2">Issued Quotations</h3>
+              <div class="table-responsive">
+                <table class="table table-sm mb-0">
+                  <thead>
+                    <tr><th>Quote No</th><th>Amount</th><th>Valid Until</th></tr>
+                  </thead>
+                  <tbody>
+                    {% for q in result.quotations %}
+                      <tr>
+                        <td>{{ q.quote_no }}</td>
+                        <td>{{ q.currency }} {{ q.amount }}</td>
+                        <td>{{ q.validity_date or "—" }}</td>
+                      </tr>
+                    {% endfor %}
+                  </tbody>
+                </table>
+              </div>
+            {% endif %}
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

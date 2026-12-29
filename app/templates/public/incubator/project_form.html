@@ -1,0 +1,53 @@
+{% extends "public/base_public.html" %}
+{% import "components/_forms.html" as forms %}
+{% block title %}Submit Innovation Project – Incubator – {{ app_name }}{% endblock %}
+
+{% block content %}
+<section class="cv-section">
+  <div class="container-xl" style="max-width: 780px;">
+    <a href="/incubator" class="small text-decoration-none"><i class="bi bi-arrow-left me-1"></i>Back to Incubator</a>
+    <h1 class="h2 fw-bold mt-2 mb-1">Innovation Project Submission (P105)</h1>
+    <p class="text-body-secondary mb-4">Submit a project for milestone, mentor, IP/patent, funding, and commercialization tracking.</p>
+
+    {% if error %}
+      <div class="alert alert-danger">{{ error }}</div>
+    {% endif %}
+
+    {% if created_project %}
+      <div class="cv-card p-4">
+        <div class="alert alert-success mb-3">
+          Project <strong>{{ created_project.title }}</strong> submitted successfully!
+        </div>
+        <a href="/dashboard/incubator" class="btn btn-cv-primary">Go to Founder Dashboard</a>
+      </div>
+    {% elif not my_startups %}
+      <div class="cv-card p-4 text-center">
+        <p class="text-body-secondary mb-3">You need to register a startup application before submitting an innovation project.</p>
+        <a href="/incubator/apply" class="btn btn-cv-primary">Apply as a Startup</a>
+      </div>
+    {% else %}
+      <div class="cv-card p-4">
+        <form method="post" action="/incubator/projects/new">
+          {{ forms.csrf_input(csrf_token) }}
+          <div class="mb-3">
+            <label class="form-label fw-semibold" for="proj_startup">Select Startup</label>
+            <select id="proj_startup" name="startup_id" class="form-select" required>
+              {% for s in my_startups %}
+                <option value="{{ s.id }}">{{ s.name }} ({{ s.status | title }})</option>
+              {% endfor %}
+            </select>
+          </div>
+          {{ forms.text_input("title", "Project Title", required=True) }}
+          {{ forms.textarea_field("summary", "Technical Summary & Objectives", rows=4) }}
+          <div class="row g-3">
+            <div class="col-12 col-md-6">{{ forms.text_input("ip_status", "IP / Patent Status", value="Pending Assessment", placeholder="e.g. Provisional Filed") }}</div>
+            <div class="col-12 col-md-6">{{ forms.text_input("commercialization_stage", "Commercialization Stage", value="Concept / Lab Validation", placeholder="e.g. Pilot Testing") }}</div>
+          </div>
+          {{ forms.textarea_field("funding_info", "Funding / Grant Information", rows=2, placeholder="Bootstrapped, BIRAC grant, seed note...") }}
+          {{ forms.submit_button("Submit Project") }}
+        </form>
+      </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

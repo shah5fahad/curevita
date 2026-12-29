@@ -1,0 +1,17 @@
+{% extends "auth/base_auth.html" %}
+{% import "components/_forms.html" as forms %}
+{% set auth_variant = "admin" %}
+
+{% block title %}Admin Login | {{ app_name or 'Curevita Research' }}{% endblock %}
+
+{% block content %}
+  <span class="badge text-bg-secondary text-uppercase mb-2">Administration Portal</span>
+  <h1 class="h4 fw-bold mb-3">Admin Sign In</h1>
+  <form method="post" action="/admin/login" data-prevent-double-submit>
+    {{ forms.csrf_input(csrf_token) }}
+    <input type="hidden" name="next" value="{{ next_url }}">
+    {{ forms.text_input("email", "Staff Email", type="email", required=True, autocomplete="email") }}
+    {{ forms.text_input("password", "Password", type="password", required=True, autocomplete="current-password") }}
+    {{ forms.submit_button("Sign In", variant="btn-dark", full_width=True) }}
+  </form>
+{% endblock %}
