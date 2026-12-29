@@ -10,15 +10,16 @@ from app.models import Base  # noqa: F401 (registers all models on metadata)
 
 config = context.config
 
-if config.config_file_name is not None:
+if config.config_file_name is not None and config.attributes.get("configure_logger", True):
     fileConfig(config.config_file_name, disable_existing_loggers=False)
 
-# Allow runtime override via `-x db_url=...` or default to resolved app settings.
+# Allow runtime override via `-x db_url=...`, programmatic attributes, or app settings.
 x_args = context.get_x_argument(as_dictionary=True)
-database_url = x_args.get("db_url") or settings.resolved_database_url
-config.set_main_option("sqlalchemy.url", database_url)
+attr_db_url = config.attributes.get("db_url")
+database_url = x_args.get("db_url") or attr_db_url or settings.resolved_database_url
+config.set_main_option("sqlalchemy.url", database_url.replace("%", "%%"))
 
-if "db_url" not in x_args and settings.is_sqlite:
+if "db_url" not in x_args and not attr_db_url and settings.is_sqlite:
     settings.ensure_directories()
 
 target_metadata = Base.metadata

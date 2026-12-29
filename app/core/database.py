@@ -6,7 +6,7 @@ from typing import Any
 from sqlalchemy import Engine, create_engine, event, text
 from sqlalchemy.orm import Session, sessionmaker
 
-from app.core.config import settings
+from app.core.config import BASE_DIR, Settings, settings
 
 
 def _configure_sqlite_pragmas(dbapi_connection: Any, _connection_record: Any) -> None:
@@ -67,3 +67,18 @@ def check_db_connection(db_engine: Engine | None = None) -> bool:
     with target.connect() as conn:
         result = conn.execute(text("SELECT 1")).scalar()
         return result == 1
+
+
+def upgrade_database_to_head(app_settings: Settings | None = None) -> None:
+    """Apply pending Alembic migrations up to head for the configured database."""
+    from alembic import command
+    from alembic.config import Config
+
+    cfg = app_settings or settings
+    cfg.ensure_directories()
+
+    alembic_cfg = Config(str(BASE_DIR / "alembic.ini"))
+    alembic_cfg.set_main_option("script_location", str(BASE_DIR / "migrations"))
+    alembic_cfg.attributes["configure_logger"] = False
+    alembic_cfg.attributes["db_url"] = cfg.resolved_database_url
+    command.upgrade(alembic_cfg, "head")

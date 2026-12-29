@@ -2093,6 +2093,7 @@ def run_seed(
     db: Session,
     admin_email: str | None = None,
     admin_password: str | None = None,
+    admin_name: str | None = None,
 ) -> dict[str, object]:
     """Run all idempotent seed steps inside a single transaction."""
     role_map = seed_roles_and_permissions(db)
@@ -2115,6 +2116,7 @@ def run_seed(
         role_map,
         admin_email=admin_email,
         admin_password=admin_password,
+        admin_name=admin_name,
     )
     db.commit()
     return {

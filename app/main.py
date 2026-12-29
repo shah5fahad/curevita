@@ -1,5 +1,6 @@
 """FastAPI application factory and module-level ASGI app."""
 
+import logging
 import sys
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
@@ -45,7 +46,7 @@ from app.api.v1 import public as public_api  # noqa: E402
 from app.api.v1 import publishing as pub_api  # noqa: E402
 from app.api.v1 import shop as shop_api  # noqa: E402
 from app.core.config import Settings, settings  # noqa: E402
-from app.core.database import SessionLocal  # noqa: E402
+from app.core.database import SessionLocal, upgrade_database_to_head  # noqa: E402
 from app.core.exceptions import register_exception_handlers  # noqa: E402
 from app.core.logging import configure_logging  # noqa: E402
 from app.core.middleware import (  # noqa: E402
@@ -57,7 +58,7 @@ from app.core.middleware import (  # noqa: E402
     RequestIDMiddleware,
     SecurityHeadersMiddleware,
 )
-from app.scripts.seed import ensure_default_super_admin  # noqa: E402
+from app.scripts.seed import ensure_default_super_admin, run_seed  # noqa: E402
 from app.services.audit_service import make_audit_hook  # noqa: E402
 from app.views import auth as auth_views  # noqa: E402
 from app.views.admin import audit_logs as admin_audit_views  # noqa: E402
@@ -96,6 +97,7 @@ from app.views.user import dashboard as dashboard_views  # noqa: E402
 from app.views.user import earn as user_earn_views  # noqa: E402
 from app.views.user import incubator as user_incubator_views  # noqa: E402
 
+logger = logging.getLogger(__name__)
 _STATIC_DIR = Path(__file__).resolve().parent / "static"
 
 
@@ -106,6 +108,8 @@ def create_app(
     audit_hook: AuditHookCallback | None = None,
     enable_trusted_hosts: bool | None = None,
     db_session_factory: sessionmaker[Session] | None = None,
+    auto_migrate: bool = False,
+    auto_seed_dev: bool = False,
 ) -> FastAPI:
     """Build and configure a Curevita Research FastAPI application instance."""
     cfg = app_settings or settings
@@ -123,9 +127,23 @@ def create_app(
     async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
         _init_logging()
         cfg.ensure_directories()
+        if auto_migrate:
+            logger.info("Running Alembic migrations to head...")
+            upgrade_database_to_head(cfg)
+            logger.info("Database schema is up to date (head).")
         if db_session_factory is not None:
             with db_session_factory() as db:
-                ensure_default_super_admin(db, app_settings=cfg)
+                if auto_seed_dev and cfg.app_env == "development":
+                    logger.info("APP_ENV=development: running idempotent database seed...")
+                    summary = run_seed(
+                        db,
+                        admin_email=cfg.seed_admin_email,
+                        admin_password=cfg.seed_admin_password,
+                        admin_name=cfg.seed_admin_name,
+                    )
+                    logger.info("Development seed complete: %s", summary)
+                else:
+                    ensure_default_super_admin(db, app_settings=cfg)
         yield
 
     _init_logging()
@@ -235,6 +253,8 @@ def create_app(
 app = create_app(
     audit_hook=make_audit_hook(SessionLocal),
     db_session_factory=SessionLocal,
+    auto_migrate=True,
+    auto_seed_dev=True,
 )
 
 
