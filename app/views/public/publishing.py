@@ -15,7 +15,7 @@ from app.core.dependencies import (
 from app.core.exceptions import AppError, NotFoundError
 from app.core.templates import render_template
 from app.models.identity import User
-from app.schemas.publishing import BookRegistrationCreate, PublishingEnquiryCreate
+from app.schemas.publishing import BookAuthorEntry, BookRegistrationCreate, PublishingEnquiryCreate
 from app.services.publishing_service import BOOK_FORMAT_OPTIONS, PublishingService
 
 router = APIRouter(prefix="/publishing", tags=["publishing-pages"])
@@ -264,6 +264,60 @@ async def publishing_enquiry_submit(
     )
 
 
+def _empty_author_entry() -> dict[str, object]:
+    return {
+        "name": "",
+        "organization": "",
+        "orcid": "",
+        "email": "",
+        "whatsapp": "",
+        "mailing_address": "",
+        "short_profile": "",
+        "is_corresponding": False,
+    }
+
+
+def _collect_author_entries(
+    names: list[str],
+    organizations: list[str],
+    orcids: list[str],
+    emails: list[str],
+    whatsapps: list[str],
+    mailing_addresses: list[str],
+    short_profiles: list[str],
+    corresponding_idx: int | None = None,
+) -> list[dict[str, object]]:
+    total = max(
+        len(names),
+        len(organizations),
+        len(orcids),
+        len(emails),
+        len(whatsapps),
+        len(mailing_addresses),
+        len(short_profiles),
+        0,
+    )
+
+    def _at(items: list[str], idx: int) -> str:
+        return items[idx].strip() if idx < len(items) else ""
+
+    rows: list[dict[str, object]] = []
+    for i in range(total):
+        entry: dict[str, object] = {
+            "name": _at(names, i),
+            "organization": _at(organizations, i),
+            "orcid": _at(orcids, i),
+            "email": _at(emails, i),
+            "whatsapp": _at(whatsapps, i),
+            "mailing_address": _at(mailing_addresses, i),
+            "short_profile": _at(short_profiles, i),
+            "is_corresponding": corresponding_idx is not None and i == corresponding_idx,
+        }
+        if any(entry[k] for k in entry if k != "is_corresponding"):
+            rows.append(entry)
+    return rows
+
+
 @router.get("/book-registration", response_model=None)
 def book_registration_page(
     request: Request,
@@ -285,7 +339,12 @@ def book_registration_page(
             ],
             "format_options": BOOK_FORMAT_OPTIONS,
             "packages": svc.list_packages(),
-            "form": {"format": "paperback", "language": "English", "package_slug": package},
+            "form": {
+                "format": "paperback",
+                "language": "English",
+                "package_slug": package,
+                "authors": [],
+            },
             "reference_no": None,
             "error": None,
         },
@@ -301,11 +360,19 @@ async def book_registration_submit(
     book_format: str = Form(default="paperback"),
     estimated_pages: str = Form(default=""),
     language: str = Form(default="English"),
-    co_authors: str = Form(default=""),
+    author_name: list[str] = Form(default=[]),
+    author_organization: list[str] = Form(default=[]),
+    author_orcid: list[str] = Form(default=[]),
+    author_email: list[str] = Form(default=[]),
+    author_whatsapp: list[str] = Form(default=[]),
+    author_mailing_address: list[str] = Form(default=[]),
+    author_profile: list[str] = Form(default=[]),
+    corresponding_author_index: str = Form(default=""),
     synopsis: str = Form(default=""),
     package_slug: str = Form(default=""),
     website: str = Form(default=""),
     document: UploadFile | None = File(default=None),
+    payment_proof: UploadFile | None = File(default=None),
     user: User | None = Depends(get_optional_user),
     db: Session = Depends(get_db),
     cfg: Settings = Depends(get_app_settings),
@@ -314,6 +381,20 @@ async def book_registration_submit(
         return require_login_redirect(request, login_path="/auth/login")
     svc = PublishingService(db, app_settings=cfg)
     packages = svc.list_packages()
+    corr_idx: int | None = None
+    if corresponding_author_index.strip().isdigit():
+        corr_idx = int(corresponding_author_index.strip())
+
+    raw_authors = _collect_author_entries(
+        author_name,
+        author_organization,
+        author_orcid,
+        author_email,
+        author_whatsapp,
+        author_mailing_address,
+        author_profile,
+        corresponding_idx=corr_idx,
+    )
     form_data = {
         "working_title": working_title,
         "subtitle": subtitle,
@@ -321,11 +402,18 @@ async def book_registration_submit(
         "format": book_format,
         "estimated_pages": estimated_pages,
         "language": language,
-        "co_authors": co_authors,
+        "authors": raw_authors,
         "synopsis": synopsis,
         "package_slug": package_slug,
     }
     try:
+        if not raw_authors:
+            raise ValueError("Please add at least one author with all required details.")
+        if len(raw_authors) > 5:
+            raise ValueError("You can add a maximum of 5 authors.")
+        if sum(1 for a in raw_authors if a.get("is_corresponding")) != 1:
+            raise ValueError("Please select exactly one corresponding author.")
+        parsed_authors = [BookAuthorEntry(**entry) for entry in raw_authors]  # type: ignore[arg-type]
         parsed_pages = int(estimated_pages.strip()) if estimated_pages.strip() else None
         payload = BookRegistrationCreate(
             working_title=working_title,
@@ -334,19 +422,30 @@ async def book_registration_submit(
             format=book_format,  # type: ignore[arg-type]
             estimated_pages=parsed_pages,
             language=language,
-            co_authors=co_authors,
+            authors=parsed_authors,
             synopsis=synopsis,
             package_slug=package_slug,
             website=website,
         )
-        uploads = [document] if document is not None and document.filename else None
-        reg = await svc.create_book_registration(payload, user=user, uploads=uploads)
-    except (ValidationError, ValueError) as exc:
-        msg = (
-            exc.errors()[0].get("msg", "Invalid registration details.")
-            if isinstance(exc, ValidationError)
-            else "Enter a valid number for estimated pages."
+        reg = await svc.create_book_registration(
+            payload,
+            user=user,
+            proposal_file=document,
+            payment_proof_file=payment_proof,
+            require_documents=True,
         )
+    except (ValidationError, ValueError) as exc:
+        if isinstance(exc, ValidationError):
+            first = exc.errors()[0]
+            loc = ".".join(str(p) for p in first.get("loc", ()))
+            raw_msg = str(first.get("msg", "Invalid registration details."))
+            msg = f"{loc.replace('_', ' ').title()}: {raw_msg}" if loc else raw_msg
+        else:
+            msg = (
+                str(exc)
+                if "author" in str(exc).lower()
+                else "Enter a valid number for estimated pages."
+            )
         return render_template(
             request,
             "public/publishing/book_registration.html",
@@ -391,7 +490,7 @@ async def book_registration_submit(
             ],
             "format_options": BOOK_FORMAT_OPTIONS,
             "packages": packages,
-            "form": {},
+            "form": {"authors": []},
             "reference_no": reg.reference_no if reg else "RECEIVED",
             "message": "Your book publication registration has been submitted.",
             "error": None,

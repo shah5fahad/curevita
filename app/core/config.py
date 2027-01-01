@@ -53,7 +53,7 @@ class Settings(BaseSettings):
     otp_expire_minutes: int = Field(default=10, ge=1, le=60)
     max_otp_attempts: int = Field(default=5, ge=1, le=10)
     reset_token_expire_minutes: int = Field(default=30, ge=5, le=120)
-    min_password_length: int = Field(default=10, ge=8, le=128)
+    min_password_length: int = Field(default=6, ge=6, le=128)
 
     # External Journals Platform (links only)
     journals_site_url: str = "https://curevitajournals.com"

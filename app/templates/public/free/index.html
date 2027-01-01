@@ -1,0 +1,866 @@
+{% extends "public/base_public.html" %}
+{% block title %}Free Facilities &amp; Digital Health Suite – {{ app_name }}{% endblock %}
+{% block meta_description %}Access Curevita Research's complimentary academic events, eNews updates, mentorship, open-access journals, and 4-module interactive Free Digital Health Risk Assessment Suite.{% endblock %}
+
+{% block extra_css %}
+  <link href="/static/css/pages/free.css" rel="stylesheet">
+{% endblock %}
+
+{% block content %}
+<div class="cv-free-page">
+
+  <!-- 1. Hero Section (mirrors Free Facilities reference theme) -->
+  <section class="cv-free-hero">
+    <div class="container-xl">
+      <div class="row align-items-center g-4 g-lg-5">
+        <div class="col-12 col-lg-6">
+          <div class="mb-3">
+            <span class="cv-free-eyebrow-pill">
+              <i class="bi bi-stars" aria-hidden="true"></i>Complimentary &amp; Open-Access Ecosystem
+            </span>
+          </div>
+
+          <h1 class="cv-free-hero-title mb-3">
+            FREE<br><span class="cv-free-teal-word">FACILITIES</span>
+          </h1>
+          <p class="cv-free-hero-sub mb-4">
+            Empowering Academic Excellence, Translational Research &amp; Preventive Wellness for All
+          </p>
+
+          <!-- 4 Hero Feature Quick-Links (mirrors reference poster grid) -->
+          <div class="row g-2 g-sm-3 mb-4">
+            <div class="col-12 col-sm-6">
+              <a href="#facility-events" class="cv-free-hero-feature">
+                <span class="cv-free-hero-icon"><i class="bi bi-calendar2-event" aria-hidden="true"></i></span>
+                <span>
+                  <span class="d-block cv-free-hero-feature-title">Free Events &amp; Workshops</span>
+                  <span class="cv-free-hero-feature-sub">Interactive FDPs, Webinars &amp; Symposia</span>
+                </span>
+              </a>
+            </div>
+            <div class="col-12 col-sm-6">
+              <a href="#facility-mentorship" class="cv-free-hero-feature">
+                <span class="cv-free-hero-icon cv-free-hero-icon--teal"><i class="bi bi-people" aria-hidden="true"></i></span>
+                <span>
+                  <span class="d-block cv-free-hero-feature-title">Mentorship &amp; Expert Guidance</span>
+                  <span class="cv-free-hero-feature-sub">Scholars &amp; Early-Career Researchers</span>
+                </span>
+              </a>
+            </div>
+            <div class="col-12 col-sm-6">
+              <a href="#facility-open-access" class="cv-free-hero-feature">
+                <span class="cv-free-hero-icon"><i class="bi bi-unlock" aria-hidden="true"></i></span>
+                <span>
+                  <span class="d-block cv-free-hero-feature-title">Open-Access Academic Ecosystem</span>
+                  <span class="cv-free-hero-feature-sub">Zero Paywalls, Seamless Reading &amp; Submission</span>
+                </span>
+              </a>
+            </div>
+            <div class="col-12 col-sm-6">
+              <a href="#health-suite" class="cv-free-hero-feature">
+                <span class="cv-free-hero-icon cv-free-hero-icon--teal"><i class="bi bi-heart-pulse" aria-hidden="true"></i></span>
+                <span>
+                  <span class="d-block cv-free-hero-feature-title">Digital Health Risk Assessment</span>
+                  <span class="cv-free-hero-feature-sub">Anthropometric, Mental Health &amp; Holistic Audits</span>
+                </span>
+              </a>
+            </div>
+          </div>
+
+          <div class="d-flex flex-wrap gap-2">
+            <a href="#academic-facilities" class="btn btn-free-gradient">
+              Explore Complementary Facilities <i class="bi bi-arrow-right ms-1" aria-hidden="true"></i>
+            </a>
+            <a href="#health-suite" class="btn btn-free-outline">
+              <i class="bi bi-activity me-1" aria-hidden="true"></i>Launch Health Suite
+            </a>
+          </div>
+        </div>
+
+        <div class="col-12 col-lg-6">
+          <div class="cv-free-hero-visual">
+            <img
+              src="/static/images/free/free-hero-visual.jpg"
+              alt="Curevita Research Free Facilities diagram connecting Academic &amp; Research (workshops, webinars, open-access journals) and the 4-module Digital Health Risk Assessment Suite"
+              loading="eager"
+            >
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Accent Gradient Ribbon -->
+  <div class="cv-free-ribbon">
+    <div class="container-xl">
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 gap-md-4">
+        <span class="cv-free-ribbon-item"><i class="bi bi-check-circle-fill" aria-hidden="true"></i>Zero Paywalls on Published Journals</span>
+        <span class="cv-free-ribbon-item"><i class="bi bi-check-circle-fill" aria-hidden="true"></i>Complimentary FDPs, Webinars &amp; Workshops</span>
+        <span class="cv-free-ribbon-item"><i class="bi bi-check-circle-fill" aria-hidden="true"></i>4-Module Clinical &amp; Holistic Health Suite</span>
+        <span class="cv-free-ribbon-item"><i class="bi bi-shield-lock-fill" aria-hidden="true"></i>100% Private &bull; Runs in Your Browser</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. Free Academic & Research Facilities -->
+  <section class="cv-free-section cv-free-section--white" id="academic-facilities">
+    <div class="container-xl">
+      <div class="row g-4 align-items-center mb-5">
+        <div class="col-12 col-lg-8">
+          <div class="cv-free-eyebrow mb-2">
+            <i class="bi bi-book-half" aria-hidden="true"></i>Open-Access Ecosystem
+          </div>
+          <h2 class="cv-free-heading mb-2">Free Academic &amp; Research Facilities</h2>
+          <div class="cv-free-accent-bar mb-3"></div>
+          <p class="mb-3" style="font-size: 1.05rem; font-style: italic; color: var(--fr-teal-dark); font-weight: 500;">
+            Building an inclusive global network for researchers, educators, clinicians, and students without financial barriers to learning.
+          </p>
+          <p class="mb-0" style="color: var(--fr-text-muted); line-height: 1.7; max-width: 44rem;">
+            Explore complimentary academic events, curated research updates, direct expert mentorship,
+            and barrier-free open-access publishing workflows across Curevita Research&rsquo;s multidisciplinary platform.
+          </p>
+        </div>
+        <div class="col-12 col-md-5 col-lg-4 ms-lg-auto">
+          <div class="cv-free-brochure-card">
+            <a
+              href="/static/images/free/free-brochure-cover.jpg"
+              target="_blank"
+              rel="noopener noreferrer"
+              title="Open full Empowering Science, Elevating Wellness cover"
+            >
+              <img
+                src="/static/images/free/free-brochure-cover.jpg"
+                alt="Empowering Science. Elevating Wellness. Complimentary Facilities &amp; Open-Access Ecosystem"
+                loading="lazy"
+                style="max-height: 290px; object-position: center top;"
+              >
+            </a>
+            <div class="p-2 px-3 d-flex justify-content-between align-items-center border-top" style="border-color: var(--fr-border) !important;">
+              <span class="small fw-bold" style="color: var(--fr-navy);">Empowering Science &bull; Wellness</span>
+              <i class="bi bi-box-arrow-up-right small" style="color: var(--fr-teal);" aria-hidden="true"></i>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="row g-4">
+        <!-- 1. Free Event Participation -->
+        <div class="col-12 col-md-6" id="facility-events">
+          <article class="cv-free-facility-card">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+              <span class="cv-free-card-icon"><i class="bi bi-calendar-check-fill" aria-hidden="true"></i></span>
+              <span class="cv-free-card-num">01</span>
+            </div>
+            <h3 class="h5 fw-bold mb-2" style="color: var(--fr-navy);">1. Free Event Participation</h3>
+            <p class="small mb-3" style="color: var(--fr-text-muted); line-height: 1.6;">
+              Get complimentary access to high-impact academic events organized by Curevita Research, including:
+            </p>
+            <ul class="cv-free-checklist mb-4 flex-grow-1">
+              <li><i class="bi bi-check-circle-fill" aria-hidden="true"></i><span>Interactive Skill-Development <strong>Workshops</strong></span></li>
+              <li><i class="bi bi-check-circle-fill" aria-hidden="true"></i><span><strong>Faculty Development Programs (FDPs)</strong></span></li>
+              <li><i class="bi bi-check-circle-fill" aria-hidden="true"></i><span>National &amp; International <strong>Webinars</strong></span></li>
+              <li><i class="bi bi-check-circle-fill" aria-hidden="true"></i><span>Multidisciplinary <strong>Symposia &amp; Ideathons</strong></span></li>
+            </ul>
+            <div class="d-flex flex-wrap gap-2 mt-auto pt-3 border-top" style="border-color: var(--fr-border) !important;">
+              <a href="/events" class="btn btn-sm btn-free-teal">Browse Events</a>
+              <a href="/events/workshops" class="btn btn-sm btn-free-outline-sq">Workshops</a>
+              <a href="/events/webinars" class="btn btn-sm btn-free-outline-sq">Webinars</a>
+            </div>
+          </article>
+        </div>
+
+        <!-- 2. Complimentary News & eNews Updates -->
+        <div class="col-12 col-md-6" id="facility-news">
+          <article class="cv-free-facility-card cv-free-facility-card--navy">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+              <span class="cv-free-card-icon"><i class="bi bi-newspaper" aria-hidden="true"></i></span>
+              <span class="cv-free-card-num">02</span>
+            </div>
+            <h3 class="h5 fw-bold mb-2" style="color: var(--fr-navy);">2. Complimentary News &amp; eNews Updates</h3>
+            <p class="small mb-4 flex-grow-1" style="color: var(--fr-text-muted); line-height: 1.7;">
+              Stay ahead of the curve with a free subscription to Curevita&rsquo;s curated newsletters,
+              scientific breakthroughs, call-for-papers alerts, conference announcements, and current affairs
+              updates (<strong style="color: var(--fr-navy);">eNews</strong>).
+            </p>
+            <div class="d-flex flex-wrap gap-2 mt-auto pt-3 border-top" style="border-color: var(--fr-border) !important;">
+              <a href="/news" class="btn btn-sm btn-free-teal">Read News &amp; Alerts</a>
+              <a href="/#newsletter" class="btn btn-sm btn-free-outline-sq">Subscribe Free</a>
+            </div>
+          </article>
+        </div>
+
+        <!-- 3. Mentorship & Expert Guidance -->
+        <div class="col-12 col-md-6" id="facility-mentorship">
+          <article class="cv-free-facility-card cv-free-facility-card--navy">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+              <span class="cv-free-card-icon"><i class="bi bi-person-video3" aria-hidden="true"></i></span>
+              <span class="cv-free-card-num">03</span>
+            </div>
+            <h3 class="h5 fw-bold mb-2" style="color: var(--fr-navy);">3. Mentorship &amp; Expert Guidance</h3>
+            <p class="small mb-4 flex-grow-1" style="color: var(--fr-text-muted); line-height: 1.7;">
+              Accelerate your academic journey through direct guidance and mentorship opportunities for
+              early-career researchers, scholars, and aspiring authors&mdash;led by senior academicians,
+              scientists, and domain experts from premier institutions.
+            </p>
+            <div class="d-flex flex-wrap gap-2 mt-auto pt-3 border-top" style="border-color: var(--fr-border) !important;">
+              <a href="/contact" class="btn btn-sm btn-free-teal">Request Mentorship</a>
+              <a href="/collaboration" class="btn btn-sm btn-free-outline-sq">Academic Network</a>
+            </div>
+          </article>
+        </div>
+
+        <!-- 4. Open-Access Reading & Seamless Submission -->
+        <div class="col-12 col-md-6" id="facility-open-access">
+          <article class="cv-free-facility-card">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+              <span class="cv-free-card-icon"><i class="bi bi-journal-text" aria-hidden="true"></i></span>
+              <span class="cv-free-card-num">04</span>
+            </div>
+            <h3 class="h5 fw-bold mb-2" style="color: var(--fr-navy);">4. Open-Access Reading &amp; Seamless Submission</h3>
+            <ul class="cv-free-checklist mb-3 flex-grow-1">
+              <li>
+                <i class="bi bi-unlock-fill" aria-hidden="true"></i>
+                <span><strong style="color: var(--fr-navy);">Zero Paywalls:</strong> Unlimited, free open-access reading of all published peer-reviewed journal articles across Curevita Journals (<em>CRIN, FHIMA, FERI, CIBDI, and FAAI</em>).</span>
+              </li>
+              <li>
+                <i class="bi bi-cloud-arrow-up-fill" aria-hidden="true"></i>
+                <span><strong style="color: var(--fr-navy);">Online Submission Workflows:</strong> Free access to our streamlined digital manuscript submission and peer-review tracking portals.</span>
+              </li>
+            </ul>
+            <div class="cv-free-note mb-3">
+              <em>Note:</em> Specific publication, DOI registration, or processing charges may apply separately depending on the selected journal or service.
+            </div>
+            <div class="d-flex flex-wrap gap-2 mt-auto pt-3 border-top" style="border-color: var(--fr-border) !important;">
+              <a href="/journals" class="btn btn-sm btn-free-teal">Read Journals</a>
+              <a href="/publishing" class="btn btn-sm btn-free-outline-sq">Publishing Portal</a>
+            </div>
+          </article>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. Free Digital Health Risk Assessment Suite (4 Interactive Modules) -->
+  <section class="cv-free-section cv-free-section--tint" id="health-suite">
+    <div class="container-xl">
+      <div class="mb-4 cv-free-no-print">
+        <div class="cv-free-eyebrow mb-2">
+          <i class="bi bi-heart-pulse-fill" aria-hidden="true"></i>Interactive Wellness Platform
+        </div>
+        <h2 class="cv-free-heading mb-2">Free Digital Health Risk Assessment Suite</h2>
+        <div class="cv-free-accent-bar mb-3"></div>
+        <p class="mb-0" style="color: var(--fr-text-muted); max-width: 48rem; line-height: 1.65;">
+          <em>A comprehensive, 4-module interactive wellness platform bridging modern clinical metrics with holistic Indian knowledge systems.</em>
+          All calculations run privately inside your browser&mdash;no data is stored or uploaded.
+        </p>
+      </div>
+
+      <!-- Live Snapshot Bar -->
+      <div class="cv-free-suite-summary mb-4 cv-free-no-print">
+        <div class="row g-2 g-md-3 align-items-center">
+          <div class="col-6 col-md-3">
+            <div class="cv-free-live-stat">
+              <div class="cv-free-live-label">BMI (ICMR)</div>
+              <div class="cv-free-live-val" id="fr-live-bmi">--</div>
+            </div>
+          </div>
+          <div class="col-6 col-md-3">
+            <div class="cv-free-live-stat">
+              <div class="cv-free-live-label">Daily Energy (TDEE)</div>
+              <div class="cv-free-live-val" id="fr-live-tdee">--</div>
+            </div>
+          </div>
+          <div class="col-6 col-md-3">
+            <div class="cv-free-live-stat">
+              <div class="cv-free-live-label">Wellbeing Index</div>
+              <div class="cv-free-live-val" id="fr-live-wb">--</div>
+            </div>
+          </div>
+          <div class="col-6 col-md-3">
+            <div class="cv-free-live-stat">
+              <div class="cv-free-live-label">Prakriti &bull; Agni</div>
+              <div class="cv-free-live-val" id="fr-live-prakriti">--</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4-Module Tab Navigation -->
+      <ul class="nav nav-pills nav-fill cv-free-tabs flex-column flex-md-row mb-4 cv-free-no-print" id="freeSuiteTabs" role="tablist">
+        <li class="nav-item" role="presentation">
+          <button class="nav-link active" id="tab-m1-btn" data-bs-toggle="pill" data-bs-target="#module-01" type="button" role="tab" aria-controls="module-01" aria-selected="true">
+            <i class="bi bi-calculator me-1" aria-hidden="true"></i>Module 01: Calculators
+          </button>
+        </li>
+        <li class="nav-item" role="presentation">
+          <button class="nav-link" id="tab-m2-btn" data-bs-toggle="pill" data-bs-target="#module-02" type="button" role="tab" aria-controls="module-02" aria-selected="false">
+            <i class="bi bi-emoji-smile me-1" aria-hidden="true"></i>Module 02: Wellbeing Screening
+          </button>
+        </li>
+        <li class="nav-item" role="presentation">
+          <button class="nav-link" id="tab-m3-btn" data-bs-toggle="pill" data-bs-target="#module-03" type="button" role="tab" aria-controls="module-03" aria-selected="false">
+            <i class="bi bi-flower1 me-1" aria-hidden="true"></i>Module 03: Lifestyle Audit
+          </button>
+        </li>
+        <li class="nav-item" role="presentation">
+          <button class="nav-link" id="tab-m4-btn" data-bs-toggle="pill" data-bs-target="#module-04" type="button" role="tab" aria-controls="module-04" aria-selected="false">
+            <i class="bi bi-file-earmark-medical me-1" aria-hidden="true"></i>Module 04: Unified Report
+          </button>
+        </li>
+      </ul>
+
+      <div class="tab-content" id="freeSuiteTabContent">
+
+        <!-- MODULE 01: Anthropometric & Metabolic Calculators -->
+        <div class="tab-pane fade show active" id="module-01" role="tabpanel" aria-labelledby="tab-m1-btn" tabindex="0">
+          <div class="cv-free-module-card">
+            <div class="cv-free-module-header flex-column flex-md-row">
+              <div>
+                <span class="cv-free-card-num mb-2">Module 01</span>
+                <h3 class="h4 fw-bold mb-1" style="color: var(--fr-navy);">Anthropometric &amp; Metabolic Calculators</h3>
+                <p class="small mb-0" style="color: var(--fr-text-muted);">
+                  Dual-standard BMI (ICMR &amp; WHO), Mifflin-St Jeor BMR/TDEE with macro breakdown, WHR, and Body Fat estimation.
+                </p>
+              </div>
+              <button type="button" class="btn btn-sm btn-free-teal flex-shrink-0" data-free-jump="module-02">
+                Next: Wellbeing Check <i class="bi bi-arrow-right ms-1" aria-hidden="true"></i>
+              </button>
+            </div>
+
+            <div class="row g-4">
+              <!-- Inputs -->
+              <div class="col-12 col-lg-5">
+                <div class="p-3 p-md-4 rounded-3 h-100" style="background: var(--fr-aqua); border: 1px solid var(--fr-border);">
+                  <h4 class="h6 fw-bold mb-3" style="color: var(--fr-navy);">Your Measurements</h4>
+                  <div class="row g-3">
+                    <div class="col-6">
+                      <label for="fr-sex" class="form-label small fw-semibold mb-1">Biological Sex</label>
+                      <select id="fr-sex" class="form-select form-select-sm">
+                        <option value="male">Male</option>
+                        <option value="female">Female</option>
+                      </select>
+                    </div>
+                    <div class="col-6">
+                      <label for="fr-age" class="form-label small fw-semibold mb-1">Age (years)</label>
+                      <input type="number" id="fr-age" class="form-control form-control-sm" value="28" min="10" max="110">
+                    </div>
+                    <div class="col-6">
+                      <label for="fr-height" class="form-label small fw-semibold mb-1">Height (cm)</label>
+                      <input type="number" id="fr-height" class="form-control form-control-sm" value="170" min="90" max="240" step="0.5">
+                    </div>
+                    <div class="col-6">
+                      <label for="fr-weight" class="form-label small fw-semibold mb-1">Weight (kg)</label>
+                      <input type="number" id="fr-weight" class="form-control form-control-sm" value="68" min="20" max="260" step="0.1">
+                    </div>
+                    <div class="col-12">
+                      <label for="fr-activity" class="form-label small fw-semibold mb-1">Activity Level</label>
+                      <select id="fr-activity" class="form-select form-select-sm">
+                        <option value="1.2">Sedentary (little or no exercise)</option>
+                        <option value="1.375">Lightly Active (1–3 days/week)</option>
+                        <option value="1.55" selected>Moderately Active (3–5 days/week)</option>
+                        <option value="1.725">Very Active (6–7 days/week)</option>
+                        <option value="1.9">Extra Active (physical job / athlete)</option>
+                      </select>
+                    </div>
+                    <div class="col-12 pt-2 border-top" style="border-color: var(--fr-border) !important;">
+                      <label for="fr-circ-unit" class="form-label small fw-semibold mb-1">Circumference Units (WHR &amp; Body Fat)</label>
+                      <select id="fr-circ-unit" class="form-select form-select-sm">
+                        <option value="cm" selected>Centimeters (cm)</option>
+                        <option value="in">Inches (in)</option>
+                      </select>
+                    </div>
+                    <div class="col-6">
+                      <label for="fr-waist" class="form-label small fw-semibold mb-1">Waist (<span data-fr-unit-label>cm</span>)</label>
+                      <input type="number" id="fr-waist" class="form-control form-control-sm" value="82" min="20" max="200" step="0.5">
+                    </div>
+                    <div class="col-6">
+                      <label for="fr-hip" class="form-label small fw-semibold mb-1">Hip (<span data-fr-unit-label>cm</span>)</label>
+                      <input type="number" id="fr-hip" class="form-control form-control-sm" value="96" min="20" max="220" step="0.5">
+                    </div>
+                    <div class="col-12">
+                      <label for="fr-neck" class="form-label small fw-semibold mb-1">Neck (<span data-fr-unit-label>cm</span>) <span class="text-body-secondary fw-normal">&mdash; optional, enables US Navy formula</span></label>
+                      <input type="number" id="fr-neck" class="form-control form-control-sm" placeholder="e.g. 37" min="10" max="80" step="0.5">
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Live Calculated Results -->
+              <div class="col-12 col-lg-7 d-grid gap-3">
+                <!-- Dual-Standard BMI -->
+                <div class="cv-free-result-box">
+                  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+                    <div>
+                      <div class="small fw-bold text-uppercase" style="color: var(--fr-teal-dark); letter-spacing: 0.06em;">Dual-Standard BMI</div>
+                      <div class="fs-3 fw-bold" style="color: var(--fr-navy);"><span id="fr-bmi-val">--</span> <span class="fs-6 fw-semibold text-body-secondary">kg/m&sup2;</span></div>
+                    </div>
+                    <div class="d-flex flex-wrap gap-2">
+                      <span class="cv-free-metric-pill cv-free-metric-pill--ok" id="fr-bmi-icmr">ICMR: --</span>
+                      <span class="cv-free-metric-pill cv-free-metric-pill--ok" id="fr-bmi-who">WHO: --</span>
+                    </div>
+                  </div>
+                  <div class="cv-free-gauge-track" aria-hidden="true">
+                    <div class="cv-free-gauge-marker" id="fr-bmi-marker" style="left: 42%;"></div>
+                  </div>
+                  <div class="d-flex justify-content-between small text-body-secondary mb-2" style="font-size: 0.72rem;">
+                    <span>Underweight</span><span>Normal</span><span>Overweight</span><span>Obese</span>
+                  </div>
+                  <div class="small" style="color: var(--fr-text-muted);">
+                    <strong style="color: var(--fr-navy);">Healthy Target Weight Range:</strong> <span id="fr-bmi-range">--</span>
+                  </div>
+                </div>
+
+                <!-- BMR & TDEE + Macros -->
+                <div class="cv-free-result-box">
+                  <div class="small fw-bold text-uppercase mb-2" style="color: var(--fr-teal-dark); letter-spacing: 0.06em;">
+                    BMR &amp; TDEE Analysis (Mifflin-St Jeor Equation)
+                  </div>
+                  <div class="row g-3 mb-3">
+                    <div class="col-6">
+                      <div class="small text-body-secondary">Basal Metabolic Rate (BMR)</div>
+                      <div class="h5 fw-bold mb-0" style="color: var(--fr-navy);" id="fr-bmr-val">--</div>
+                    </div>
+                    <div class="col-6">
+                      <div class="small text-body-secondary">Total Daily Energy (TDEE)</div>
+                      <div class="h5 fw-bold mb-0" style="color: var(--fr-teal-dark);" id="fr-tdee-val">--</div>
+                    </div>
+                  </div>
+                  <div class="cv-free-macro-bar mb-2" aria-hidden="true">
+                    <div style="width: 25%; background: #0c2340;" title="Protein 25%"></div>
+                    <div style="width: 50%; background: #0e8c81;" title="Carbohydrates 50%"></div>
+                    <div style="width: 25%; background: #1fb592;" title="Healthy Fats 25%"></div>
+                  </div>
+                  <div class="row g-2 small">
+                    <div class="col-4"><span class="d-inline-block rounded-circle me-1" style="width:8px;height:8px;background:#0c2340;"></span><strong>Protein:</strong> <span id="fr-macro-protein">--</span></div>
+                    <div class="col-4"><span class="d-inline-block rounded-circle me-1" style="width:8px;height:8px;background:#0e8c81;"></span><strong>Carbs:</strong> <span id="fr-macro-carbs">--</span></div>
+                    <div class="col-4"><span class="d-inline-block rounded-circle me-1" style="width:8px;height:8px;background:#1fb592;"></span><strong>Fat:</strong> <span id="fr-macro-fat">--</span></div>
+                  </div>
+                </div>
+
+                <!-- WHR & Body Fat Estimation -->
+                <div class="row g-3">
+                  <div class="col-12 col-sm-6">
+                    <div class="cv-free-result-box h-100">
+                      <div class="small fw-bold text-uppercase mb-1" style="color: var(--fr-teal-dark); letter-spacing: 0.06em;">Waist-to-Hip Ratio (WHR)</div>
+                      <div class="h4 fw-bold mb-2" style="color: var(--fr-navy);" id="fr-whr-val">--</div>
+                      <div class="mb-2"><span class="cv-free-metric-pill cv-free-metric-pill--ok" id="fr-whr-risk">--</span></div>
+                      <div class="small text-body-secondary" style="font-size: 0.76rem;" id="fr-whr-note">--</div>
+                    </div>
+                  </div>
+                  <div class="col-12 col-sm-6">
+                    <div class="cv-free-result-box h-100">
+                      <div class="small fw-bold text-uppercase mb-1" style="color: var(--fr-teal-dark); letter-spacing: 0.06em;">Body Fat Estimation</div>
+                      <div class="h4 fw-bold mb-2" style="color: var(--fr-navy);" id="fr-bf-val">--</div>
+                      <div class="mb-2"><span class="cv-free-metric-pill cv-free-metric-pill--ok" id="fr-bf-cat">--</span></div>
+                      <div class="small text-body-secondary" style="font-size: 0.76rem;" id="fr-bf-method">--</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- MODULE 02: Mental Health & Wellbeing Screening -->
+        <div class="tab-pane fade" id="module-02" role="tabpanel" aria-labelledby="tab-m2-btn" tabindex="0">
+          <div class="cv-free-module-card">
+            <div class="cv-free-module-header flex-column flex-md-row">
+              <div>
+                <span class="cv-free-card-num mb-2">Module 02</span>
+                <h3 class="h4 fw-bold mb-1" style="color: var(--fr-navy);">Mental Health &amp; Wellbeing Screening</h3>
+                <p class="small mb-0" style="color: var(--fr-text-muted);">
+                  Interactive 9-item self-check across Stress &amp; Burnout, Emotional &amp; Mood Balance, and Cognitive &amp; Sleep Recovery.
+                  Rate how often you experienced each over the past 2 weeks.
+                </p>
+              </div>
+              <button type="button" class="btn btn-sm btn-free-teal flex-shrink-0" data-free-jump="module-03">
+                Next: Lifestyle Audit <i class="bi bi-arrow-right ms-1" aria-hidden="true"></i>
+              </button>
+            </div>
+
+            <div class="row g-3 mb-4">
+              <!-- Pillar 1 -->
+              <div class="col-12 col-lg-4">
+                <div class="cv-free-screen-group">
+                  <h4 class="h6 fw-bold mb-2" style="color: var(--fr-navy);"><i class="bi bi-lightning-charge me-1" style="color: var(--fr-teal);"></i>Stress &amp; Burnout</h4>
+                  <div class="cv-free-screen-q">
+                    <label for="fr-q1" class="form-label small mb-1">1. Feeling overwhelmed by work or study demands</label>
+                    <select id="fr-q1" class="form-select form-select-sm">
+                      <option value="0">Not at all (0)</option>
+                      <option value="1" selected>Several days (1)</option>
+                      <option value="2">More than half the days (2)</option>
+                      <option value="3">Nearly every day (3)</option>
+                    </select>
+                  </div>
+                  <div class="cv-free-screen-q">
+                    <label for="fr-q2" class="form-label small mb-1">2. Feeling emotionally drained or exhausted</label>
+                    <select id="fr-q2" class="form-select form-select-sm">
+                      <option value="0">Not at all (0)</option>
+                      <option value="1" selected>Several days (1)</option>
+                      <option value="2">More than half the days (2)</option>
+                      <option value="3">Nearly every day (3)</option>
+                    </select>
+                  </div>
+                  <div class="cv-free-screen-q">
+                    <label for="fr-q3" class="form-label small mb-1">3. Difficulty relaxing or switching off mentally</label>
+                    <select id="fr-q3" class="form-select form-select-sm">
+                      <option value="0" selected>Not at all (0)</option>
+                      <option value="1">Several days (1)</option>
+                      <option value="2">More than half the days (2)</option>
+                      <option value="3">Nearly every day (3)</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Pillar 2 -->
+              <div class="col-12 col-lg-4">
+                <div class="cv-free-screen-group">
+                  <h4 class="h6 fw-bold mb-2" style="color: var(--fr-navy);"><i class="bi bi-heart me-1" style="color: var(--fr-teal);"></i>Emotional &amp; Mood Balance</h4>
+                  <div class="cv-free-screen-q">
+                    <label for="fr-q4" class="form-label small mb-1">4. Feeling low, discouraged, or irritable</label>
+                    <select id="fr-q4" class="form-select form-select-sm">
+                      <option value="0" selected>Not at all (0)</option>
+                      <option value="1">Several days (1)</option>
+                      <option value="2">More than half the days (2)</option>
+                      <option value="3">Nearly every day (3)</option>
+                    </select>
+                  </div>
+                  <div class="cv-free-screen-q">
+                    <label for="fr-q5" class="form-label small mb-1">5. Reduced interest or pleasure in usual activities</label>
+                    <select id="fr-q5" class="form-select form-select-sm">
+                      <option value="0" selected>Not at all (0)</option>
+                      <option value="1">Several days (1)</option>
+                      <option value="2">More than half the days (2)</option>
+                      <option value="3">Nearly every day (3)</option>
+                    </select>
+                  </div>
+                  <div class="cv-free-screen-q">
+                    <label for="fr-q6" class="form-label small mb-1">6. Persistent worry or restlessness</label>
+                    <select id="fr-q6" class="form-select form-select-sm">
+                      <option value="0">Not at all (0)</option>
+                      <option value="1" selected>Several days (1)</option>
+                      <option value="2">More than half the days (2)</option>
+                      <option value="3">Nearly every day (3)</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Pillar 3 -->
+              <div class="col-12 col-lg-4">
+                <div class="cv-free-screen-group">
+                  <h4 class="h6 fw-bold mb-2" style="color: var(--fr-navy);"><i class="bi bi-moon-stars me-1" style="color: var(--fr-teal);"></i>Cognitive &amp; Sleep Recovery</h4>
+                  <div class="cv-free-screen-q">
+                    <label for="fr-q7" class="form-label small mb-1">7. Trouble falling or staying asleep</label>
+                    <select id="fr-q7" class="form-select form-select-sm">
+                      <option value="0">Not at all (0)</option>
+                      <option value="1" selected>Several days (1)</option>
+                      <option value="2">More than half the days (2)</option>
+                      <option value="3">Nearly every day (3)</option>
+                    </select>
+                  </div>
+                  <div class="cv-free-screen-q">
+                    <label for="fr-q8" class="form-label small mb-1">8. Difficulty focusing, reading, or making decisions</label>
+                    <select id="fr-q8" class="form-select form-select-sm">
+                      <option value="0" selected>Not at all (0)</option>
+                      <option value="1">Several days (1)</option>
+                      <option value="2">More than half the days (2)</option>
+                      <option value="3">Nearly every day (3)</option>
+                    </select>
+                  </div>
+                  <div class="cv-free-screen-q">
+                    <label for="fr-q9" class="form-label small mb-1">9. Waking up unrefreshed or low morning alertness</label>
+                    <select id="fr-q9" class="form-select form-select-sm">
+                      <option value="0">Not at all (0)</option>
+                      <option value="1" selected>Several days (1)</option>
+                      <option value="2">More than half the days (2)</option>
+                      <option value="3">Nearly every day (3)</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Live Wellbeing Index Score Panel -->
+            <div class="cv-free-result-box">
+              <div class="row g-4 align-items-center">
+                <div class="col-12 col-md-auto text-center">
+                  <div class="cv-free-score-circle" id="fr-wb-ring" style="--score: 81;">
+                    <div class="cv-free-score-inner">
+                      <div class="cv-free-score-num" id="fr-wb-score">--</div>
+                      <div class="cv-free-score-cap">out of 100</div>
+                    </div>
+                  </div>
+                  <div class="mt-2"><span class="cv-free-metric-pill cv-free-metric-pill--ok" id="fr-wb-band">--</span></div>
+                </div>
+                <div class="col-12 col-md">
+                  <h4 class="h6 fw-bold mb-3" style="color: var(--fr-navy);">Live Wellbeing Index &amp; Domain-Specific Recovery Guidance</h4>
+                  <div class="d-grid gap-3">
+                    <div>
+                      <div class="d-flex justify-content-between small fw-semibold mb-1">
+                        <span>Stress &amp; Burnout</span><span id="fr-wb-stress-val">--</span>
+                      </div>
+                      <div class="progress mb-1" style="height: 8px;"><div class="progress-bar" id="fr-wb-stress-bar" style="width: 78%; background: var(--fr-navy);"></div></div>
+                      <div class="small text-body-secondary" id="fr-wb-adv-stress">--</div>
+                    </div>
+                    <div>
+                      <div class="d-flex justify-content-between small fw-semibold mb-1">
+                        <span>Emotional &amp; Mood Balance</span><span id="fr-wb-mood-val">--</span>
+                      </div>
+                      <div class="progress mb-1" style="height: 8px;"><div class="progress-bar" id="fr-wb-mood-bar" style="width: 89%; background: var(--fr-teal);"></div></div>
+                      <div class="small text-body-secondary" id="fr-wb-adv-mood">--</div>
+                    </div>
+                    <div>
+                      <div class="d-flex justify-content-between small fw-semibold mb-1">
+                        <span>Cognitive &amp; Sleep Recovery</span><span id="fr-wb-sleep-val">--</span>
+                      </div>
+                      <div class="progress mb-1" style="height: 8px;"><div class="progress-bar" id="fr-wb-sleep-bar" style="width: 78%; background: var(--fr-mint);"></div></div>
+                      <div class="small text-body-secondary" id="fr-wb-adv-sleep">--</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- MODULE 03: Holistic & Integrative Lifestyle Audit -->
+        <div class="tab-pane fade" id="module-03" role="tabpanel" aria-labelledby="tab-m3-btn" tabindex="0">
+          <div class="cv-free-module-card">
+            <div class="cv-free-module-header flex-column flex-md-row">
+              <div>
+                <span class="cv-free-card-num mb-2">Module 03</span>
+                <h3 class="h4 fw-bold mb-1" style="color: var(--fr-navy);">Holistic &amp; Integrative Lifestyle Audit</h3>
+                <p class="small mb-0" style="color: var(--fr-text-muted);">
+                  Evaluates posture &amp; ergonomics, Ayurvedic <em>Agni/Prakriti</em> tendencies, daily energy patterns, and <em>Dinacharya</em> habits.
+                </p>
+              </div>
+              <button type="button" class="btn btn-sm btn-free-teal flex-shrink-0" data-free-jump="module-04">
+                View Unified Report <i class="bi bi-arrow-right ms-1" aria-hidden="true"></i>
+              </button>
+            </div>
+
+            <div class="row g-4">
+              <div class="col-12 col-lg-5">
+                <div class="p-3 p-md-4 rounded-3 h-100" style="background: var(--fr-aqua); border: 1px solid var(--fr-border);">
+                  <div class="mb-3">
+                    <label for="fr-posture" class="form-label small fw-semibold mb-1">Posture &amp; Ergonomics</label>
+                    <select id="fr-posture" class="form-select form-select-sm">
+                      <option value="poor">Frequent neck/back stiffness or long unassisted desk hours</option>
+                      <option value="fair" selected>Occasional fatigue; partial ergonomic setup</option>
+                      <option value="good">Aligned workstation with regular movement breaks</option>
+                    </select>
+                  </div>
+                  <div class="mb-3">
+                    <label for="fr-agni" class="form-label small fw-semibold mb-1">Ayurvedic Agni (Digestive Tendency)</label>
+                    <select id="fr-agni" class="form-select form-select-sm">
+                      <option value="Sama" selected>Sama Agni (balanced, predictable digestion)</option>
+                      <option value="Tikshna">Tikshna Agni (sharp/fast hunger, occasional acidity)</option>
+                      <option value="Manda">Manda Agni (heavy/sluggish digestion after meals)</option>
+                      <option value="Vishama">Vishama Agni (variable appetite, gas or bloating)</option>
+                    </select>
+                  </div>
+                  <div class="mb-3">
+                    <label for="fr-prakriti" class="form-label small fw-semibold mb-1">Prakriti Tendency (Constitution)</label>
+                    <select id="fr-prakriti" class="form-select form-select-sm">
+                      <option value="Vata">Vata (light, agile, creative, prone to restlessness)</option>
+                      <option value="Pitta" selected>Pitta (focused, driven, warm, prone to intensity)</option>
+                      <option value="Kapha">Kapha (calm, steady, enduring, prone to sluggishness)</option>
+                      <option value="Tridoshic">Tridoshic / Balanced mix</option>
+                    </select>
+                  </div>
+                  <div class="mb-3">
+                    <label for="fr-energy" class="form-label small fw-semibold mb-1">Daily Energy Pattern</label>
+                    <select id="fr-energy" class="form-select form-select-sm">
+                      <option value="low">Low energy or afternoon crashes</option>
+                      <option value="variable" selected>Fluctuating energy depending on workload</option>
+                      <option value="steady">Steady and balanced through the day</option>
+                      <option value="wired">High late-night energy / &ldquo;tired but wired&rdquo;</option>
+                    </select>
+                  </div>
+
+                  <div class="pt-2 border-top" style="border-color: var(--fr-border) !important;">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                      <span class="small fw-semibold">Dinacharya (Daily Routine) Habits</span>
+                      <span class="small fw-bold" style="color: var(--fr-teal-dark);" id="fr-routine-score">--</span>
+                    </div>
+                    <div class="d-grid gap-2 small">
+                      <label class="form-check"><input class="form-check-input" type="checkbox" name="fr-dinacharya" value="early_wake" checked> Waking consistently near sunrise</label>
+                      <label class="form-check"><input class="form-check-input" type="checkbox" name="fr-dinacharya" value="hydration" checked> Warm water hydration on waking</label>
+                      <label class="form-check"><input class="form-check-input" type="checkbox" name="fr-dinacharya" value="movement"> 30+ min morning movement / yoga</label>
+                      <label class="form-check"><input class="form-check-input" type="checkbox" name="fr-dinacharya" value="meals" checked> Regular, unhurried meal timing</label>
+                      <label class="form-check"><input class="form-check-input" type="checkbox" name="fr-dinacharya" value="digital_sunset"> Screen-free wind-down before bed</label>
+                      <label class="form-check"><input class="form-check-input" type="checkbox" name="fr-dinacharya" value="sleep"> 7–8 hours restful sleep</label>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="col-12 col-lg-7">
+                <h4 class="h6 fw-bold mb-3" style="color: var(--fr-navy);">Personalized Integrative Wellness Recommendations</h4>
+                <div class="row g-3">
+                  <div class="col-12 col-sm-6">
+                    <div class="cv-free-rec-card">
+                      <div class="d-flex align-items-center gap-2 mb-2">
+                        <i class="bi bi-flower1 fs-5" style="color: var(--fr-teal);" aria-hidden="true"></i>
+                        <h5 class="h6 fw-bold mb-0" style="color: var(--fr-navy);">Yoga &amp; Pranayama</h5>
+                      </div>
+                      <p class="small mb-0" style="color: var(--fr-text-muted); line-height: 1.6;" id="fr-rec-yoga">--</p>
+                    </div>
+                  </div>
+                  <div class="col-12 col-sm-6">
+                    <div class="cv-free-rec-card" style="border-left-color: var(--fr-navy);">
+                      <div class="d-flex align-items-center gap-2 mb-2">
+                        <i class="bi bi-brightness-alt-high fs-5" style="color: var(--fr-navy);" aria-hidden="true"></i>
+                        <h5 class="h6 fw-bold mb-0" style="color: var(--fr-navy);">Meditation</h5>
+                      </div>
+                      <p class="small mb-0" style="color: var(--fr-text-muted); line-height: 1.6;" id="fr-rec-meditation">--</p>
+                    </div>
+                  </div>
+                  <div class="col-12 col-sm-6">
+                    <div class="cv-free-rec-card" style="border-left-color: var(--fr-mint);">
+                      <div class="d-flex align-items-center gap-2 mb-2">
+                        <i class="bi bi-person-arms-up fs-5" style="color: var(--fr-teal-dark);" aria-hidden="true"></i>
+                        <h5 class="h6 fw-bold mb-0" style="color: var(--fr-navy);">Physiotherapy</h5>
+                      </div>
+                      <p class="small mb-0" style="color: var(--fr-text-muted); line-height: 1.6;" id="fr-rec-physio">--</p>
+                    </div>
+                  </div>
+                  <div class="col-12 col-sm-6">
+                    <div class="cv-free-rec-card">
+                      <div class="d-flex align-items-center gap-2 mb-2">
+                        <i class="bi bi-droplet-half fs-5" style="color: var(--fr-teal);" aria-hidden="true"></i>
+                        <h5 class="h6 fw-bold mb-0" style="color: var(--fr-navy);">Ayurveda</h5>
+                      </div>
+                      <p class="small mb-0" style="color: var(--fr-text-muted); line-height: 1.6;" id="fr-rec-ayurveda">--</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- MODULE 04: Unified Curevita Research Health Report -->
+        <div class="tab-pane fade" id="module-04" role="tabpanel" aria-labelledby="tab-m4-btn" tabindex="0">
+          <div class="cv-free-report-sheet">
+            <div class="cv-free-report-banner d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+              <div>
+                <div class="small text-uppercase fw-bold mb-1" style="color: #79f2d8; letter-spacing: 0.09em;">
+                  Module 04 &bull; Instant Clinical Wellness Summary
+                </div>
+                <h3 class="h4 fw-bold mb-1 text-white">Unified Curevita Research Health Report</h3>
+                <div class="small" style="color: rgba(235, 250, 249, 0.85);">
+                  Synthesizes Modules 01&ndash;03 &bull; Generated <span id="fr-rpt-date">--</span>
+                </div>
+              </div>
+              <div class="d-flex flex-wrap gap-2 flex-shrink-0 cv-free-no-print">
+                <button type="button" class="btn btn-sm btn-light fw-semibold" id="fr-btn-copy-report" style="color: var(--fr-navy);">
+                  <i class="bi bi-clipboard-check me-1" aria-hidden="true"></i>Copy Summary
+                </button>
+                <button type="button" class="btn btn-sm btn-free-teal" id="fr-btn-print-report">
+                  <i class="bi bi-printer me-1" aria-hidden="true"></i>Print / Save PDF
+                </button>
+              </div>
+            </div>
+
+            <div class="cv-free-report-body">
+              <div class="row g-3 mb-4">
+                <div class="col-12 col-lg-6">
+                  <div class="cv-free-report-block">
+                    <h4 class="h6 fw-bold mb-2" style="color: var(--fr-navy);">01. Anthropometric &amp; Metabolic Snapshot</h4>
+                    <dl class="row small mb-0 gy-1">
+                      <dt class="col-5 text-body-secondary">Profile</dt><dd class="col-7 fw-semibold" id="fr-rpt-profile">--</dd>
+                      <dt class="col-5 text-body-secondary">BMI</dt><dd class="col-7 fw-bold" style="color: var(--fr-navy);" id="fr-rpt-bmi">--</dd>
+                      <dt class="col-5 text-body-secondary">Classifications</dt><dd class="col-7" id="fr-rpt-bmi-cat">--</dd>
+                      <dt class="col-5 text-body-secondary">Target Weight</dt><dd class="col-7" id="fr-rpt-target">--</dd>
+                      <dt class="col-5 text-body-secondary">Energy Needs</dt><dd class="col-7" id="fr-rpt-energy">--</dd>
+                      <dt class="col-5 text-body-secondary">Balanced Macros</dt><dd class="col-7" id="fr-rpt-macros">--</dd>
+                      <dt class="col-5 text-body-secondary">WHR &amp; Risk</dt><dd class="col-7" id="fr-rpt-whr">--</dd>
+                      <dt class="col-5 text-body-secondary">Body Fat Est.</dt><dd class="col-7" id="fr-rpt-bf">--</dd>
+                    </dl>
+                  </div>
+                </div>
+                <div class="col-12 col-lg-6 d-grid gap-3">
+                  <div class="cv-free-report-block">
+                    <h4 class="h6 fw-bold mb-2" style="color: var(--fr-navy);">02. Mental Health &amp; Wellbeing Screening</h4>
+                    <div class="fw-bold mb-1" style="color: var(--fr-teal-dark);" id="fr-rpt-wb">--</div>
+                    <div class="small text-body-secondary" id="fr-rpt-wb-pillars">--</div>
+                  </div>
+                  <div class="cv-free-report-block">
+                    <h4 class="h6 fw-bold mb-2" style="color: var(--fr-navy);">03. Holistic &amp; Integrative Lifestyle Profile</h4>
+                    <div class="small fw-semibold mb-2" style="color: var(--fr-teal-dark);" id="fr-rpt-holistic-meta">--</div>
+                    <ul class="list-unstyled small mb-0 d-grid gap-1" style="color: var(--fr-text-muted);">
+                      <li><strong style="color: var(--fr-navy);">Yoga &amp; Pranayama:</strong> <span id="fr-rpt-yoga">--</span></li>
+                      <li><strong style="color: var(--fr-navy);">Meditation:</strong> <span id="fr-rpt-meditation">--</span></li>
+                      <li><strong style="color: var(--fr-navy);">Physiotherapy:</strong> <span id="fr-rpt-physio">--</span></li>
+                      <li><strong style="color: var(--fr-navy);">Ayurveda:</strong> <span id="fr-rpt-ayurveda">--</span></li>
+                    </ul>
+                  </div>
+                </div>
+              </div>
+
+              <div class="cv-free-disclaimer mb-0">
+                <strong style="color: var(--fr-navy);">Disclaimer:</strong>
+                <em>The Free Health Risk Assessment Suite is designed solely for educational, preventive health,
+                and self-awareness purposes. It does not constitute a medical diagnosis, prescription, or
+                substitute for professional clinical consultation. For medical concerns, please consult a
+                qualified healthcare provider.</em>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. Start Accessing Your Free Facilities Today -->
+  <section class="cv-free-section cv-free-no-print">
+    <div class="container-xl">
+      <div class="cv-free-cta text-center mb-4">
+        <div class="mx-auto" style="max-width: 44rem;">
+          <div class="small text-uppercase fw-bold mb-2" style="color: #79f2d8; letter-spacing: 0.1em;">
+            Open-Access &bull; No Financial Barriers
+          </div>
+          <h2 class="h2 fw-bold mb-3 text-white">Start Accessing Your Free Facilities Today</h2>
+          <p class="mb-4" style="color: rgba(235, 250, 249, 0.92); font-size: 1.04rem; line-height: 1.65;">
+            <em>Whether you are a researcher seeking mentorship, a student exploring open-access science,
+            or an individual prioritizing preventive health&mdash;Curevita Research is here for you.</em>
+          </p>
+          <div class="d-flex flex-wrap justify-content-center gap-2">
+            <a href="/events" class="btn btn-free-teal">
+              <i class="bi bi-calendar2-event me-1" aria-hidden="true"></i>Join Free Events
+            </a>
+            <a href="/journals" class="btn btn-light fw-semibold" style="border-radius: 0.6rem; color: var(--fr-navy);">
+              <i class="bi bi-journal-bookmark me-1" aria-hidden="true"></i>Read Open-Access Journals
+            </a>
+            <a href="/auth/register" class="btn btn-outline-light fw-semibold" style="border-radius: 0.6rem;">
+              <i class="bi bi-person-plus me-1" aria-hidden="true"></i>Create Free Account
+            </a>
+            <a href="/contact" class="btn btn-outline-light fw-semibold" style="border-radius: 0.6rem;">
+              <i class="bi bi-chat-dots me-1" aria-hidden="true"></i>Ask a Mentor
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- 5. Dedicated Disclaimer Callout (verbatim from Page 5 of docx) -->
+      <div class="cv-free-disclaimer">
+        <i class="bi bi-info-circle-fill me-2" style="color: var(--fr-navy);" aria-hidden="true"></i>
+        <strong style="color: var(--fr-navy);">Disclaimer:</strong>
+        <em>The Free Health Risk Assessment Suite is designed solely for educational, preventive health,
+        and self-awareness purposes. It does not constitute a medical diagnosis, prescription, or
+        substitute for professional clinical consultation. For medical concerns, please consult a
+        qualified healthcare provider.</em>
+      </div>
+    </div>
+  </section>
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+  <script src="/static/js/pages/free_health_suite.js"></script>
+{% endblock %}

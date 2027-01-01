@@ -246,7 +246,7 @@
             <tbody>
               {% for c in certificates %}
                 <tr>
-                  <td><a href="/certificates/verify/{{ c.certificate_no }}" target="_blank" rel="noopener noreferrer"><code>{{ c.certificate_no }}</code></a></td>
+                  <td><code>{{ c.certificate_no }}</code></td>
                   <td class="small">{{ c.holder_name }}</td>
                   <td>{{ badges.status_badge(c.status) }}</td>
                   <td>

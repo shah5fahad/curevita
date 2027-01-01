@@ -3,12 +3,53 @@
 {% import "components/_status_badge.html" as badges %}
 {% import "components/_admin_crud.html" as crud %}
 
-{% block title %}Publications Management – {{ app_name }}{% endblock %}
+{% block title %}Services Package – {{ app_name }}{% endblock %}
+
+{% macro admin_attachments(documents, empty_text="No attachments uploaded.") %}
+  {% if documents %}
+    <div class="row g-2">
+      {% for doc in documents %}
+        <div class="col-12 col-md-6">
+          <div class="border rounded-3 p-2 px-3 bg-white d-flex align-items-center justify-content-between gap-2 h-100">
+            <div class="d-flex align-items-center gap-2 min-w-0">
+              {% if "pdf" in doc.mime_type %}
+                <i class="bi bi-file-earmark-pdf text-danger fs-4 flex-shrink-0" aria-hidden="true"></i>
+              {% elif "image" in doc.mime_type %}
+                <i class="bi bi-file-earmark-image text-success fs-4 flex-shrink-0" aria-hidden="true"></i>
+              {% elif "word" in doc.mime_type or "msword" in doc.mime_type %}
+                <i class="bi bi-file-earmark-word text-primary fs-4 flex-shrink-0" aria-hidden="true"></i>
+              {% else %}
+                <i class="bi bi-file-earmark-text text-secondary fs-4 flex-shrink-0" aria-hidden="true"></i>
+              {% endif %}
+              <div class="min-w-0">
+                <div class="small fw-semibold text-cv-navy">{{ doc.label }}</div>
+                <div class="small text-body-secondary text-truncate" title="{{ doc.original_name }}">{{ doc.original_name }}</div>
+                <div class="text-muted" style="font-size: 0.72rem;">{{ doc.mime_type }} &middot; {{ doc.size_label }}</div>
+              </div>
+            </div>
+            <a href="{{ doc.download_url }}" class="btn btn-sm btn-outline-primary flex-shrink-0">
+              <i class="bi bi-download me-1" aria-hidden="true"></i>Download
+            </a>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="small text-body-secondary border border-dashed rounded-3 p-2 px-3 bg-white">{{ empty_text }}</div>
+  {% endif %}
+{% endmacro %}
+
+{% macro dim_field(label, value, mono=False) %}
+  <div class="p-2 px-3 rounded-2 bg-white border h-100">
+    <div class="text-uppercase text-muted fw-bold" style="font-size: 0.67rem; letter-spacing: 0.05em;">{{ label }}</div>
+    <div class="small mt-1 text-break {% if mono %}font-monospace{% endif %}">{{ value if value is not none and value != '' else '—' }}</div>
+  </div>
+{% endmacro %}
 
 {% block content %}
 {{ crud.crud_header(
-  "Publications & Packages (ADM10)",
-  "Manage writing/publishing enquiries, book registrations, and informational pricing packages.",
+  "Services Package (ADM10)",
+  "Manage book registrations, writing/publishing enquiries, and informational pricing packages.",
   export_url="/admin/publications/enquiries/export",
   badge_text="Editor"
 ) }}
@@ -32,124 +73,408 @@
       ],
     },
   ],
-  shown=(enquiries | length),
-  total=(enquiries | length)
+  shown=(book_reg_items | length) + (enquiry_items | length),
+  total=(book_reg_items | length) + (enquiry_items | length)
 ) }}
 
-<!-- Enquiries & Book Registrations -->
-<div class="row g-4 mb-5">
-  <div class="col-12 col-xl-6">
-    <div class="cv-card p-4 h-100">
-      <h2 class="h5 fw-bold mb-3">Publishing Enquiries ({{ enquiries | length }})</h2>
-      <div class="table-responsive">
-        <table class="table table-sm align-middle mb-0">
-          <thead><tr><th>Ref / Email</th><th>Status</th><th>Update</th></tr></thead>
-          <tbody>
-            {% for e in enquiries %}
-              <tr>
-                <td>
-                  <div class="fw-semibold"><code>{{ e.reference_no }}</code></div>
-                  <div class="small text-muted">{{ e.contact_email }}</div>
-                </td>
-                <td>{{ badges.status_badge(e.status) }}</td>
-                <td>
-                  {{ crud.status_change_form("/admin/publications/enquiries/" ~ e.id ~ "/status", csrf_token, e.status, enquiry_statuses) }}
-                </td>
-              </tr>
+<!-- Three Section Tabs right below filters -->
+<ul class="nav nav-tabs mb-4" id="publications-admin-tabs" role="tablist">
+  <li class="nav-item" role="presentation">
+    <button
+      class="nav-link fw-semibold {% if active_tab == 'books' %}active{% endif %}"
+      id="tab-books-btn"
+      data-bs-toggle="tab"
+      data-bs-target="#tab-books"
+      type="button"
+      role="tab"
+      aria-controls="tab-books"
+      aria-selected="{{ 'true' if active_tab == 'books' else 'false' }}"
+    >
+      <i class="bi bi-book me-1" aria-hidden="true"></i>Book Registrations
+      <span class="badge text-bg-light border text-dark ms-1">{{ book_reg_items | length }}</span>
+    </button>
+  </li>
+  <li class="nav-item" role="presentation">
+    <button
+      class="nav-link fw-semibold {% if active_tab == 'enquiries' %}active{% endif %}"
+      id="tab-enquiries-btn"
+      data-bs-toggle="tab"
+      data-bs-target="#tab-enquiries"
+      type="button"
+      role="tab"
+      aria-controls="tab-enquiries"
+      aria-selected="{{ 'true' if active_tab == 'enquiries' else 'false' }}"
+    >
+      <i class="bi bi-envelope-paper me-1" aria-hidden="true"></i>Publishing Enquiries
+      <span class="badge text-bg-light border text-dark ms-1">{{ enquiry_items | length }}</span>
+    </button>
+  </li>
+  <li class="nav-item" role="presentation">
+    <button
+      class="nav-link fw-semibold {% if active_tab == 'packages' %}active{% endif %}"
+      id="tab-packages-btn"
+      data-bs-toggle="tab"
+      data-bs-target="#tab-packages"
+      type="button"
+      role="tab"
+      aria-controls="tab-packages"
+      aria-selected="{{ 'true' if active_tab == 'packages' else 'false' }}"
+    >
+      <i class="bi bi-box-seam me-1" aria-hidden="true"></i>Publishing Packages
+      <span class="badge text-bg-light border text-dark ms-1">{{ package_items | length }}</span>
+    </button>
+  </li>
+</ul>
+
+<div class="tab-content" id="publications-admin-tab-content">
+  <!-- TAB 1: Book Registrations -->
+  <div
+    class="tab-pane fade {% if active_tab == 'books' %}show active{% endif %}"
+    id="tab-books"
+    role="tabpanel"
+    aria-labelledby="tab-books-btn"
+  >
+    <div class="d-grid gap-4">
+      {% for r in book_reg_items %}
+        <article class="cv-card overflow-hidden">
+          <!-- Card Header -->
+          <div class="p-3 px-md-4 bg-white border-bottom d-flex flex-wrap justify-content-between align-items-center gap-3">
+            <div>
+              <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+                <code class="fw-bold">{{ r.reference_no }}</code>
+                <span class="badge text-bg-light border text-dark">{{ r.format }}</span>
+                {{ badges.status_badge(r.status) }}
+                <span class="small text-muted">
+                  <i class="bi bi-paperclip" aria-hidden="true"></i> {{ r.documents | length }} file{{ '' if (r.documents | length) == 1 else 's' }}
+                </span>
+              </div>
+              <h2 class="h5 fw-bold mb-0 text-cv-navy">{{ r.working_title }}</h2>
+              {% if r.subtitle %}
+                <div class="small text-body-secondary">{{ r.subtitle }}</div>
+              {% endif %}
+            </div>
+            <div class="d-flex flex-column align-items-md-end gap-1">
+              {{ crud.status_change_form("/admin/publications/book-registrations/" ~ r.id ~ "/status", csrf_token, r.status, book_reg_statuses) }}
+              <div class="text-muted" style="font-size: 0.72rem;">
+                Submitted: {{ r.created_at_label }} &middot; Updated: {{ r.updated_at_label }}
+              </div>
+            </div>
+          </div>
+
+          <!-- Descriptive Dimensions Body -->
+          <div class="p-3 p-md-4 bg-light bg-opacity-50">
+            <h3 class="small fw-bold text-uppercase text-muted mb-2" style="letter-spacing: 0.05em;">
+              <i class="bi bi-card-text me-1" aria-hidden="true"></i>Book Specifications
+            </h3>
+            <div class="row row-cols-2 row-cols-md-3 row-cols-lg-4 g-2 mb-3">
+              <div class="col">{{ dim_field("Reference No.", r.reference_no, mono=True) }}</div>
+              <div class="col">{{ dim_field("Contact Email", r.contact_email) }}</div>
+              <div class="col">{{ dim_field("Genre / Subject", r.genre_subject) }}</div>
+              <div class="col">{{ dim_field("Format", r.format) }}</div>
+              <div class="col">{{ dim_field("Estimated Pages", r.estimated_pages) }}</div>
+              <div class="col">{{ dim_field("Language", r.language) }}</div>
+              <div class="col">{{ dim_field("Selected Package", r.package_label or "Undecided") }}</div>
+              <div class="col">{{ dim_field("Application ID", "#" ~ r.application_id if r.application_id else "—", mono=True) }}</div>
+            </div>
+
+            <div class="p-3 rounded-2 bg-white border mb-4">
+              <div class="text-uppercase text-muted fw-bold mb-1" style="font-size: 0.67rem; letter-spacing: 0.05em;">Synopsis</div>
+              <p class="small mb-0 text-body-secondary" style="white-space: pre-line;">{{ r.synopsis or '—' }}</p>
+            </div>
+
+            <!-- Authors / Editors -->
+            <h3 class="small fw-bold text-uppercase text-muted mb-2" style="letter-spacing: 0.05em;">
+              <i class="bi bi-people me-1" aria-hidden="true"></i>Authors / Editors{% if r.authors %} ({{ r.authors | length }}){% endif %}
+            </h3>
+            {% if r.authors %}
+              <div class="row row-cols-1 row-cols-lg-2 g-3 mb-4">
+                {% for author in r.authors %}
+                  <div class="col">
+                    <div class="border rounded-3 p-3 bg-white h-100 {% if author.is_corresponding %}border-primary{% endif %}">
+                      <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+                        <div class="d-flex flex-wrap align-items-center gap-2">
+                          <span class="badge text-bg-light border text-dark">Author #{{ loop.index }}</span>
+                          {% if author.is_corresponding %}
+                            <span class="badge text-bg-primary">Corresponding Author</span>
+                          {% endif %}
+                        </div>
+                        {% if author.orcid %}
+                          <code class="small">{{ author.orcid }}</code>
+                        {% endif %}
+                      </div>
+                      <div class="fw-bold text-cv-navy mb-0">{{ author.name }}</div>
+                      <div class="small text-body-secondary mb-2">{{ author.organization or '—' }}</div>
+                      <dl class="small mb-0">
+                        <div class="row g-1 mb-1"><dt class="col-4 text-muted fw-semibold">Email ID</dt><dd class="col-8 mb-0 text-break">{{ author.email or '—' }}</dd></div>
+                        <div class="row g-1 mb-1"><dt class="col-4 text-muted fw-semibold">WhatsApp</dt><dd class="col-8 mb-0">{{ author.whatsapp or '—' }}</dd></div>
+                        <div class="row g-1 mb-1"><dt class="col-4 text-muted fw-semibold">ORCID</dt><dd class="col-8 mb-0">{% if author.orcid %}<code>{{ author.orcid }}</code>{% else %}—{% endif %}</dd></div>
+                        <div class="row g-1 mb-1"><dt class="col-4 text-muted fw-semibold">Mailing Address</dt><dd class="col-8 mb-0 text-break">{{ author.mailing_address or '—' }}</dd></div>
+                        <div class="row g-1 mb-0"><dt class="col-4 text-muted fw-semibold">Short Profile</dt><dd class="col-8 mb-0 text-body-secondary text-break">{{ author.short_profile or '—' }}</dd></div>
+                      </dl>
+                    </div>
+                  </div>
+                {% endfor %}
+              </div>
             {% else %}
-              {{ crud.empty_row(3, "No publishing enquiries found.") }}
-            {% endfor %}
-          </tbody>
-        </table>
-      </div>
+              <div class="p-3 rounded-2 bg-white border small text-body-secondary mb-4">
+                {{ r.co_authors or 'No author details recorded.' }}
+              </div>
+            {% endif %}
+
+            <!-- Attachments -->
+            <h3 class="small fw-bold text-uppercase text-muted mb-2" style="letter-spacing: 0.05em;">
+              <i class="bi bi-paperclip me-1" aria-hidden="true"></i>Attachments &amp; Uploaded Documents ({{ r.documents | length }})
+            </h3>
+            {{ admin_attachments(r.documents, "No proposal or payment proof attached to this registration.") }}
+          </div>
+        </article>
+      {% else %}
+        <div class="cv-card p-5 text-center text-body-secondary">
+          <i class="bi bi-book fs-2 d-block mb-2 opacity-50" aria-hidden="true"></i>
+          No book registrations found.
+        </div>
+      {% endfor %}
     </div>
   </div>
 
-  <div class="col-12 col-xl-6">
-    <div class="cv-card p-4 h-100">
-      <h2 class="h5 fw-bold mb-3">Book Registrations ({{ book_registrations | length }})</h2>
-      <div class="table-responsive">
-        <table class="table table-sm align-middle mb-0">
-          <thead><tr><th>Title / Ref</th><th>Format</th><th>Update</th></tr></thead>
-          <tbody>
-            {% for r in book_registrations %}
-              <tr>
-                <td>
-                  <div class="fw-semibold">{{ r.working_title }}</div>
-                  <div class="small text-muted"><code>{{ r.reference_no }}</code> &middot; {{ r.contact_email }}</div>
-                </td>
-                <td class="small">{{ r.format | title }}</td>
-                <td>
-                  {{ crud.status_change_form("/admin/publications/book-registrations/" ~ r.id ~ "/status", csrf_token, r.status, book_reg_statuses) }}
-                </td>
-              </tr>
-            {% else %}
-              {{ crud.empty_row(3, "No book registrations submitted yet.") }}
-            {% endfor %}
-          </tbody>
-        </table>
-      </div>
-    </div>
-  </div>
-</div>
+  <!-- TAB 2: Publishing Enquiries -->
+  <div
+    class="tab-pane fade {% if active_tab == 'enquiries' %}show active{% endif %}"
+    id="tab-enquiries"
+    role="tabpanel"
+    aria-labelledby="tab-enquiries-btn"
+  >
+    <div class="d-grid gap-4">
+      {% for e in enquiry_items %}
+        <article class="cv-card overflow-hidden">
+          <!-- Card Header -->
+          <div class="p-3 px-md-4 bg-white border-bottom d-flex flex-wrap justify-content-between align-items-center gap-3">
+            <div>
+              <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+                <code class="fw-bold">{{ e.reference_no }}</code>
+                {{ badges.status_badge(e.status) }}
+                <span class="small text-muted">
+                  <i class="bi bi-paperclip" aria-hidden="true"></i> {{ e.documents | length }} file{{ '' if (e.documents | length) == 1 else 's' }}
+                </span>
+              </div>
+              <h2 class="h5 fw-bold mb-0 text-cv-navy">{{ e.title }}</h2>
+              <div class="small text-body-secondary">{{ e.contact_email }}</div>
+            </div>
+            <div class="d-flex flex-column align-items-md-end gap-1">
+              {{ crud.status_change_form("/admin/publications/enquiries/" ~ e.id ~ "/status", csrf_token, e.status, enquiry_statuses) }}
+              <div class="text-muted" style="font-size: 0.72rem;">
+                Submitted: {{ e.created_at_label }} &middot; Updated: {{ e.updated_at_label }}
+              </div>
+            </div>
+          </div>
 
-<!-- Informational Packages CRUD -->
-<h2 class="h4 fw-bold mb-3">Publishing Packages (Informational Pricing)</h2>
-<div class="row g-4">
-  <div class="col-12 col-lg-5">
-    <div class="cv-card p-4">
-      <h3 class="h6 fw-bold mb-3">{{ "Edit Package" if editing_package else "Add Package" }}</h3>
-      <form method="post" action="/admin/publications/packages">
-        {{ forms.csrf_input(csrf_token) }}
-        <input type="hidden" name="package_id" value="{{ editing_package.id if editing_package else '' }}">
-        {{ forms.text_input("name", "Package Name", value=(editing_package.name if editing_package else ""), required=True) }}
-        {{ forms.text_input("slug", "Slug", value=(editing_package.slug if editing_package else ""), placeholder="auto-generated") }}
-        {{ forms.text_input("tagline", "Tagline", value=(editing_package.tagline if editing_package else "")) }}
-        <div class="row g-2">
-          <div class="col-7">{{ forms.text_input("price_amount", "Price (info)", type="number", value=(editing_package.price_amount if editing_package and editing_package.price_amount is not none else "")) }}</div>
-          <div class="col-5">{{ forms.text_input("currency", "Currency", value=(editing_package.currency if editing_package else "INR")) }}</div>
+          <!-- Descriptive Dimensions Body -->
+          <div class="p-3 p-md-4 bg-light bg-opacity-50">
+            <div class="row g-3 mb-4">
+              <!-- Applicant Details -->
+              <div class="col-12 col-lg-6">
+                <div class="border rounded-3 p-3 bg-white h-100">
+                  <h3 class="small fw-bold text-uppercase text-muted mb-2" style="letter-spacing: 0.05em;">
+                    <i class="bi bi-person me-1" aria-hidden="true"></i>Applicant Details
+                  </h3>
+                  <dl class="small mb-0">
+                    <div class="row g-1 mb-1"><dt class="col-4 text-muted fw-semibold">Full Name</dt><dd class="col-8 mb-0">{{ e.applicant.full_name or '—' }}</dd></div>
+                    <div class="row g-1 mb-1"><dt class="col-4 text-muted fw-semibold">Email</dt><dd class="col-8 mb-0 text-break">{{ e.applicant.email or '—' }}</dd></div>
+                    <div class="row g-1 mb-1"><dt class="col-4 text-muted fw-semibold">Mobile</dt><dd class="col-8 mb-0">{{ e.applicant.mobile or '—' }}</dd></div>
+                    <div class="row g-1 mb-1"><dt class="col-4 text-muted fw-semibold">Designation</dt><dd class="col-8 mb-0">{{ e.applicant.designation or '—' }}</dd></div>
+                    <div class="row g-1 mb-1"><dt class="col-4 text-muted fw-semibold">Organization</dt><dd class="col-8 mb-0">{{ e.applicant.organization or '—' }}</dd></div>
+                    <div class="row g-1 mb-0"><dt class="col-4 text-muted fw-semibold">Country</dt><dd class="col-8 mb-0">{{ e.applicant.country or '—' }}</dd></div>
+                  </dl>
+                </div>
+              </div>
+
+              <!-- Services & Package -->
+              <div class="col-12 col-lg-6">
+                <div class="border rounded-3 p-3 bg-white h-100">
+                  <h3 class="small fw-bold text-uppercase text-muted mb-2" style="letter-spacing: 0.05em;">
+                    <i class="bi bi-list-check me-1" aria-hidden="true"></i>Services &amp; Package
+                  </h3>
+                  <div class="mb-2">
+                    <div class="text-muted fw-semibold small mb-1">Selected Services</div>
+                    {% if e.services.selected_labels %}
+                      <div class="d-flex flex-wrap gap-1">
+                        {% for lbl in e.services.selected_labels %}
+                          <span class="badge text-bg-light border text-dark">{{ lbl }}</span>
+                        {% endfor %}
+                      </div>
+                    {% else %}
+                      <span class="small text-body-secondary">General Enquiry</span>
+                    {% endif %}
+                  </div>
+                  <dl class="small mb-0">
+                    <div class="row g-1 mb-1"><dt class="col-5 text-muted fw-semibold">Preferred Package</dt><dd class="col-7 mb-0">{{ e.services.preferred_package or 'Custom / Undecided' }}</dd></div>
+                    <div class="row g-1 mb-1"><dt class="col-5 text-muted fw-semibold">Application ID</dt><dd class="col-7 mb-0">{% if e.application_id %}<code>#{{ e.application_id }}</code>{% else %}—{% endif %}</dd></div>
+                    <div class="row g-1 mb-0"><dt class="col-5 text-muted fw-semibold">User Account</dt><dd class="col-7 mb-0">{% if e.user_id %}<code>#{{ e.user_id }}</code>{% else %}Guest{% endif %}</dd></div>
+                  </dl>
+                </div>
+              </div>
+
+              <!-- Research & Manuscript Details -->
+              <div class="col-12 col-lg-6">
+                <div class="border rounded-3 p-3 bg-white h-100">
+                  <h3 class="small fw-bold text-uppercase text-muted mb-2" style="letter-spacing: 0.05em;">
+                    <i class="bi bi-journal-text me-1" aria-hidden="true"></i>Research &amp; Manuscript Details
+                  </h3>
+                  <dl class="small mb-2">
+                    <div class="row g-1 mb-1"><dt class="col-4 text-muted fw-semibold">Discipline</dt><dd class="col-8 mb-0">{{ e.research.discipline or '—' }}</dd></div>
+                    <div class="row g-1 mb-1"><dt class="col-4 text-muted fw-semibold">Word Count</dt><dd class="col-8 mb-0">{{ "{:,}".format(e.research.word_count) if e.research.word_count is not none else '—' }}</dd></div>
+                    <div class="row g-1 mb-1"><dt class="col-4 text-muted fw-semibold">Timeline</dt><dd class="col-8 mb-0">{{ e.research.target_timeline or '—' }}</dd></div>
+                  </dl>
+                  <div class="text-muted fw-semibold small mb-1">Research Summary</div>
+                  <p class="small text-body-secondary mb-0" style="white-space: pre-line;">{{ e.research.research_summary or '—' }}</p>
+                </div>
+              </div>
+
+              <!-- Additional Info & Declaration -->
+              <div class="col-12 col-lg-6">
+                <div class="border rounded-3 p-3 bg-white h-100">
+                  <h3 class="small fw-bold text-uppercase text-muted mb-2" style="letter-spacing: 0.05em;">
+                    <i class="bi bi-info-circle me-1" aria-hidden="true"></i>Additional Info &amp; Declaration
+                  </h3>
+                  <dl class="small mb-2">
+                    <div class="row g-1 mb-1"><dt class="col-5 text-muted fw-semibold">Formatting Style</dt><dd class="col-7 mb-0">{{ e.additional.formatting_style or '—' }}</dd></div>
+                    <div class="row g-1 mb-1"><dt class="col-5 text-muted fw-semibold">Target Audience</dt><dd class="col-7 mb-0">{{ e.additional.target_audience or '—' }}</dd></div>
+                    <div class="row g-1 mb-1"><dt class="col-5 text-muted fw-semibold">Special Requirements</dt><dd class="col-7 mb-0" style="white-space: pre-line;">{{ e.additional.special_requirements or '—' }}</dd></div>
+                  </dl>
+                  <div class="d-flex flex-wrap gap-2 pt-2 border-top">
+                    <span class="badge {% if e.declaration.accepted %}text-bg-success{% else %}text-bg-secondary{% endif %}">
+                      <i class="bi {% if e.declaration.accepted %}bi-check-circle{% else %}bi-dash-circle{% endif %} me-1" aria-hidden="true"></i>
+                      Declaration {{ 'Accepted' if e.declaration.accepted else 'Not Recorded' }}
+                    </span>
+                    {% if e.declaration.offline_fee_acknowledged %}
+                      <span class="badge text-bg-light border text-dark">Offline Fee Acknowledged</span>
+                    {% endif %}
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Attachments -->
+            <h3 class="small fw-bold text-uppercase text-muted mb-2" style="letter-spacing: 0.05em;">
+              <i class="bi bi-paperclip me-1" aria-hidden="true"></i>Attachments &amp; Supporting Documents ({{ e.documents | length }})
+            </h3>
+            {{ admin_attachments(e.documents, "No supporting documents attached to this enquiry.") }}
+          </div>
+        </article>
+      {% else %}
+        <div class="cv-card p-5 text-center text-body-secondary">
+          <i class="bi bi-envelope-paper fs-2 d-block mb-2 opacity-50" aria-hidden="true"></i>
+          No publishing enquiries found.
         </div>
-        {{ forms.textarea_field("features", "Features (one per line)", value=((editing_package.features_json | join('\n')) if editing_package and editing_package.features_json else ""), rows=4) }}
-        {{ forms.text_input("sort_order", "Sort Order", type="number", value=(editing_package.sort_order if editing_package else 0)) }}
-        <div class="d-flex gap-4 mb-3">
-          {{ forms.checkbox_field("is_featured", "Featured", checked=(editing_package.is_featured if editing_package else False)) }}
-          {{ forms.checkbox_field("is_active", "Active", checked=(editing_package.is_active if editing_package else True)) }}
-        </div>
-        <div class="d-flex gap-2">
-          {{ forms.submit_button("Save Package") }}
-          {% if editing_package %}<a href="/admin/publications" class="btn btn-outline-secondary">Cancel</a>{% endif %}
-        </div>
-      </form>
+      {% endfor %}
     </div>
   </div>
-  <div class="col-12 col-lg-7">
-    <div class="cv-card p-4">
-      <h3 class="h6 fw-bold mb-3">All Packages ({{ packages | length }})</h3>
-      <div class="table-responsive">
-        <table class="table table-sm align-middle mb-0">
-          <thead><tr><th>Name</th><th>Price</th><th>Status</th><th class="text-end">Actions</th></tr></thead>
-          <tbody>
-            {% for p in packages %}
-              <tr>
-                <td>
-                  <div class="fw-semibold">{{ p.name }} {% if p.is_featured %}<span class="badge text-bg-warning">Featured</span>{% endif %}</div>
-                  <div class="small text-muted"><code>{{ p.slug }}</code> &middot; {{ p.features_json | length }} features</div>
-                </td>
-                <td class="small">{{ (p.currency ~ " " ~ "{:,.2f}".format(p.price_amount)) if p.price_amount is not none else "Custom" }}</td>
-                <td><span class="badge {% if p.is_active %}text-bg-success{% else %}text-bg-secondary{% endif %}">{{ "Active" if p.is_active else "Hidden" }}</span></td>
-                <td class="text-end text-nowrap">
-                  <a href="/admin/publications?edit_package={{ p.id }}" class="btn btn-sm btn-outline-primary">Edit</a>
-                  <form method="post" action="/admin/publications/packages/{{ p.id }}/delete" class="d-inline" data-confirm="Delete '{{ p.name }}'?">
-                    {{ forms.csrf_input(csrf_token) }}
-                    <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
-                  </form>
-                </td>
-              </tr>
-            {% else %}
-              {{ crud.empty_row(4, "No publication packages configured yet.") }}
-            {% endfor %}
-          </tbody>
-        </table>
+
+  <!-- TAB 3: Publishing Packages -->
+  <div
+    class="tab-pane fade {% if active_tab == 'packages' %}show active{% endif %}"
+    id="tab-packages"
+    role="tabpanel"
+    aria-labelledby="tab-packages-btn"
+  >
+    <div class="row g-4">
+      <!-- Add / Edit Form -->
+      <div class="col-12 col-lg-5">
+        <div class="cv-card p-4 sticky-top" style="top: 84px;">
+          <h2 class="h5 fw-bold mb-3">{{ "Edit Package" if editing_package else "Add Package" }}</h2>
+          <form method="post" action="/admin/publications/packages">
+            {{ forms.csrf_input(csrf_token) }}
+            <input type="hidden" name="package_id" value="{{ editing_package.id if editing_package else '' }}">
+            {{ forms.text_input("name", "Package Name", value=(editing_package.name if editing_package else ""), required=True) }}
+            {{ forms.text_input("slug", "Slug", value=(editing_package.slug if editing_package else ""), placeholder="auto-generated") }}
+            {{ forms.text_input("tagline", "Tagline", value=(editing_package.tagline if editing_package else "")) }}
+            <div class="row g-2">
+              <div class="col-7">{{ forms.text_input("price_amount", "Price (info)", type="number", value=(editing_package.price_amount if editing_package and editing_package.price_amount is not none else "")) }}</div>
+              <div class="col-5">{{ forms.text_input("currency", "Currency", value=(editing_package.currency if editing_package else "INR")) }}</div>
+            </div>
+            {{ forms.textarea_field("features", "Features (one per line)", value=((editing_package.features_json | join('\n')) if editing_package and editing_package.features_json else ""), rows=5) }}
+            {{ forms.text_input("sort_order", "Sort Order", type="number", value=(editing_package.sort_order if editing_package else 0)) }}
+            <div class="d-flex gap-4 mb-3">
+              {{ forms.checkbox_field("is_featured", "Featured", checked=(editing_package.is_featured if editing_package else False)) }}
+              {{ forms.checkbox_field("is_active", "Active", checked=(editing_package.is_active if editing_package else True)) }}
+            </div>
+            <div class="d-flex gap-2">
+              {{ forms.submit_button("Save Package") }}
+              {% if editing_package %}<a href="/admin/publications?tab=packages" class="btn btn-outline-secondary">Cancel</a>{% endif %}
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <!-- Detailed Package Cards -->
+      <div class="col-12 col-lg-7">
+        <div class="d-grid gap-3">
+          {% for p in package_items %}
+            <article class="cv-card overflow-hidden">
+              <div class="p-3 px-md-4 bg-white border-bottom d-flex flex-wrap justify-content-between align-items-start gap-2">
+                <div>
+                  <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+                    <span class="badge {% if p.is_active %}text-bg-success{% else %}text-bg-secondary{% endif %}">{{ "Active" if p.is_active else "Hidden" }}</span>
+                    {% if p.is_featured %}<span class="badge text-bg-warning">Featured</span>{% endif %}
+                    <code class="small">{{ p.slug }}</code>
+                  </div>
+                  <h3 class="h5 fw-bold mb-1 text-cv-navy">{{ p.name }}</h3>
+                  {% if p.tagline %}<p class="small text-body-secondary mb-0">{{ p.tagline }}</p>{% endif %}
+                </div>
+                <div class="text-md-end">
+                  <div class="fs-5 fw-bold text-cv-primary">{{ p.price_display }}</div>
+                  <div class="text-muted" style="font-size: 0.72rem;">Informational fee</div>
+                </div>
+              </div>
+
+              <div class="p-3 px-md-4 bg-light bg-opacity-50">
+                <div class="row row-cols-2 row-cols-sm-4 g-2 mb-3">
+                  <div class="col">{{ dim_field("Currency", p.currency) }}</div>
+                  <div class="col">{{ dim_field("Sort Order", p.sort_order) }}</div>
+                  <div class="col">{{ dim_field("Book Regs", p.registrations_count) }}</div>
+                  <div class="col">{{ dim_field("Enquiries", p.enquiries_count) }}</div>
+                </div>
+
+                <div class="p-3 rounded-2 bg-white border mb-3">
+                  <div class="text-uppercase text-muted fw-bold mb-2" style="font-size: 0.67rem; letter-spacing: 0.05em;">
+                    Included Features ({{ p.features | length }})
+                  </div>
+                  {% if p.features %}
+                    <ul class="list-unstyled small mb-0 d-grid gap-1">
+                      {% for feat in p.features %}
+                        <li><i class="bi bi-check-circle-fill text-success me-2" aria-hidden="true"></i>{{ feat }}</li>
+                      {% endfor %}
+                    </ul>
+                  {% else %}
+                    <div class="small text-body-secondary">No features listed yet.</div>
+                  {% endif %}
+                </div>
+
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+                  <div class="text-muted" style="font-size: 0.72rem;">
+                    Created: {{ p.created_at_label }} &middot; Updated: {{ p.updated_at_label }}
+                  </div>
+                  <div class="d-flex gap-2">
+                    <a href="/admin/publications?edit_package={{ p.id }}&tab=packages" class="btn btn-sm btn-outline-primary">
+                      <i class="bi bi-pencil me-1" aria-hidden="true"></i>Edit
+                    </a>
+                    <form method="post" action="/admin/publications/packages/{{ p.id }}/delete" class="d-inline" data-confirm="Delete '{{ p.name }}'?">
+                      {{ forms.csrf_input(csrf_token) }}
+                      <button type="submit" class="btn btn-sm btn-outline-danger">
+                        <i class="bi bi-trash me-1" aria-hidden="true"></i>Delete
+                      </button>
+                    </form>
+                  </div>
+                </div>
+              </div>
+            </article>
+          {% else %}
+            <div class="cv-card p-5 text-center text-body-secondary">
+              <i class="bi bi-box-seam fs-2 d-block mb-2 opacity-50" aria-hidden="true"></i>
+              No publication packages configured yet.
+            </div>
+          {% endfor %}
+        </div>
       </div>
     </div>
   </div>

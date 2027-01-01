@@ -1,0 +1,345 @@
+/* ============================================================================
+   Curevita Research – Events Portal Page (/events)
+   Scoped strictly to events listing — does not modify header, footer, or globals.
+   ========================================================================== */
+
+.cv-events-hero {
+  position: relative;
+  background-color: #04253e;
+  background-size: cover;
+  background-position: right center;
+  background-repeat: no-repeat;
+  overflow: hidden;
+  padding-top: 4.5rem;
+  padding-bottom: 6.75rem;
+}
+
+.cv-events-hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    95deg,
+    rgba(4, 34, 58, 0.94) 0%,
+    rgba(6, 56, 82, 0.82) 48%,
+    rgba(6, 78, 95, 0.18) 100%
+  );
+  z-index: 1;
+}
+
+.cv-events-hero-inner {
+  position: relative;
+  z-index: 2;
+}
+
+.cv-events-eyebrow {
+  font-size: 0.79rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #f3c969;
+}
+
+.cv-events-hero-title {
+  font-family: var(--cv-font-serif);
+  font-weight: 700;
+  font-size: clamp(2.1rem, 4.2vw, 3.35rem);
+  line-height: 1.14;
+  letter-spacing: -0.015em;
+  color: #ffffff;
+}
+
+.cv-events-hero-accent {
+  color: #f3c969;
+  font-style: italic;
+}
+
+.cv-events-hero-sub {
+  font-size: 1.08rem;
+  color: rgba(235, 245, 250, 0.9);
+  max-width: 34rem;
+}
+
+.cv-events-btn-gold {
+  background: linear-gradient(135deg, #f3c969 0%, #eab348 100%);
+  border: none;
+  color: #072235;
+  font-weight: 700;
+  border-radius: 999px;
+  padding: 0.62rem 1.45rem;
+  transition: transform 0.16s ease, box-shadow 0.16s ease;
+}
+
+.cv-events-btn-gold:hover,
+.cv-events-btn-gold:focus {
+  color: #072235;
+  transform: translateY(-1px);
+  box-shadow: 0 8px 20px rgba(234, 179, 72, 0.35);
+}
+
+.cv-events-btn-outline-light {
+  background: rgba(4, 37, 62, 0.35);
+  border: 1.5px solid rgba(255, 255, 255, 0.78);
+  color: #ffffff;
+  font-weight: 600;
+  border-radius: 999px;
+  padding: 0.6rem 1.4rem;
+  transition: background-color 0.16s ease, color 0.16s ease;
+}
+
+.cv-events-btn-outline-light:hover,
+.cv-events-btn-outline-light:focus {
+  background: #ffffff;
+  color: #072235;
+}
+
+.cv-events-wave {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  width: 100%;
+  height: 68px;
+  z-index: 2;
+  pointer-events: none;
+}
+
+/* Gold-accented section headings */
+.cv-events-heading {
+  font-family: var(--cv-font-serif);
+  font-weight: 700;
+  color: #072c44;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+}
+
+.cv-events-heading::before,
+.cv-events-heading::after {
+  content: "";
+  display: inline-block;
+  width: 4.25rem;
+  height: 2px;
+  background-color: #e6c67e;
+  border-radius: 999px;
+}
+
+@media (max-width: 575.98px) {
+  .cv-events-heading::before,
+  .cv-events-heading::after {
+    width: 1.8rem;
+  }
+}
+
+/* Filter pills */
+.cv-events-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.46rem 1.05rem;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  border: 1px solid #d5e1ea;
+  background-color: #ffffff;
+  color: #1b364a;
+  transition: all 0.15s ease;
+}
+
+.cv-events-pill:hover {
+  border-color: #0d7a7a;
+  color: #0d7a7a;
+  background-color: #f0fafa;
+}
+
+.cv-events-pill.active {
+  background-color: #064457;
+  border-color: #064457;
+  color: #ffffff;
+}
+
+/* Horizontal Featured Event Cards */
+.cv-events-feat-card {
+  background: #ffffff;
+  border: 1px solid #dfeaf0;
+  border-radius: 1rem;
+  overflow: hidden;
+  box-shadow: 0 6px 22px rgba(6, 44, 68, 0.06);
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+}
+
+.cv-events-feat-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 14px 32px rgba(6, 44, 68, 0.11);
+  border-color: #9ccfd0;
+}
+
+@media (min-width: 576px) {
+  .cv-events-feat-card {
+    flex-direction: row;
+  }
+}
+
+.cv-events-feat-media {
+  position: relative;
+  background: #0a2538;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  overflow: hidden;
+}
+
+@media (min-width: 576px) {
+  .cv-events-feat-media {
+    width: 210px;
+    min-height: 220px;
+  }
+}
+
+@media (max-width: 575.98px) {
+  .cv-events-feat-media {
+    aspect-ratio: 1 / 1;
+    max-height: 300px;
+    width: 100%;
+  }
+}
+
+.cv-events-feat-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: #f4f8fb;
+  transition: transform 0.25s ease;
+}
+
+.cv-events-feat-card:hover .cv-events-feat-media img {
+  transform: scale(1.03);
+}
+
+.cv-events-feat-body {
+  padding: 1.25rem 1.35rem;
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.cv-events-cat {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.74rem;
+  font-weight: 700;
+  padding: 0.22rem 0.65rem;
+  border-radius: 999px;
+  align-self: flex-start;
+  margin-bottom: 0.65rem;
+}
+
+.cv-events-cat--amber { background: #fef3c7; color: #92400e; }
+.cv-events-cat--sky { background: #e0f2fe; color: #075985; }
+.cv-events-cat--teal { background: #ccfbf1; color: #0f766e; }
+.cv-events-cat--indigo { background: #e0e7ff; color: #3730a3; }
+
+.cv-events-link {
+  color: #0d7a7a;
+  font-weight: 700;
+  font-size: 0.84rem;
+  white-space: nowrap;
+}
+
+.cv-events-link:hover {
+  color: #064457;
+}
+
+/* Annual Award Nominations 2027 Dark-Gold Banner */
+.cv-events-award-banner {
+  position: relative;
+  border-radius: 1.15rem;
+  overflow: hidden;
+  background: radial-gradient(circle at 20% 50%, #1d3c47 0%, #091d2b 58%, #071622 100%);
+  border: 1px solid rgba(234, 179, 72, 0.32);
+  box-shadow: 0 18px 40px rgba(4, 27, 44, 0.22);
+  color: #f8fafc;
+}
+
+.cv-events-award-poster {
+  width: 175px;
+  min-width: 175px;
+  aspect-ratio: 1 / 1;
+  border-radius: 0.85rem;
+  overflow: hidden;
+  border: 2px solid rgba(243, 201, 105, 0.55);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.4);
+  background: #0b2232;
+}
+
+.cv-events-award-poster img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.cv-events-award-title {
+  font-family: var(--cv-font-serif);
+  color: #f3c969;
+  font-weight: 700;
+}
+
+.cv-events-status-open {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  background-color: #0f766e;
+  color: #ecfdf5;
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 0.3rem 0.8rem;
+  border-radius: 999px;
+}
+
+/* Past Events & Highlights Cards */
+.cv-events-highlight-card {
+  background: #ffffff;
+  border: 1px solid #dfeaf0;
+  border-radius: 0.9rem;
+  overflow: hidden;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 4px 16px rgba(6, 44, 68, 0.05);
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.cv-events-highlight-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 12px 28px rgba(6, 44, 68, 0.11);
+}
+
+.cv-events-highlight-img-wrap {
+  aspect-ratio: 1 / 1;
+  background: #0a2538;
+  overflow: hidden;
+  display: block;
+}
+
+.cv-events-highlight-img-wrap--wide {
+  aspect-ratio: 16 / 10;
+}
+
+.cv-events-highlight-img-wrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+  transition: transform 0.25s ease;
+}
+
+.cv-events-highlight-card:hover .cv-events-highlight-img-wrap img {
+  transform: scale(1.04);
+}

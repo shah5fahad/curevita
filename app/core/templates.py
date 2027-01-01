@@ -22,17 +22,7 @@ templates.env.autoescape = True
 DEFAULT_NAVIGATION: dict[str, list[dict[str, Any]]] = {
     "primary": [
         {"label": "Home", "url": "/", "open_in_new_tab": False, "children": []},
-        {
-            "label": "About",
-            "url": "/about",
-            "open_in_new_tab": False,
-            "children": [
-                {"label": "About Us", "url": "/about", "open_in_new_tab": False},
-                {"label": "CurevitaHelp", "url": "/curevitahelp", "open_in_new_tab": False},
-                {"label": "Testimonials", "url": "/testimonials", "open_in_new_tab": False},
-                {"label": "Contact Us", "url": "/contact", "open_in_new_tab": False},
-            ],
-        },
+        {"label": "About", "url": "/about", "open_in_new_tab": False, "children": []},
         {
             "label": "Programs",
             "url": "/programs",
@@ -41,7 +31,6 @@ DEFAULT_NAVIGATION: dict[str, list[dict[str, Any]]] = {
                 {"label": "Internships & Certifications", "url": "/programs", "open_in_new_tab": False},
                 {"label": "Apply Hub", "url": "/apply", "open_in_new_tab": False},
                 {"label": "Earn with Curevita", "url": "/earn", "open_in_new_tab": False},
-                {"label": "Verify Certificate", "url": "/certificates/verify", "open_in_new_tab": False},
             ],
         },
         {
@@ -63,7 +52,7 @@ DEFAULT_NAVIGATION: dict[str, list[dict[str, Any]]] = {
                 {"label": "Writing & Publication", "url": "/publishing", "open_in_new_tab": False},
                 {"label": "Books & Catalog", "url": "/books", "open_in_new_tab": False},
                 {"label": "Curevita Journals", "url": "/journals", "open_in_new_tab": False},
-                {"label": "Shop Books & Journals", "url": "/shop", "open_in_new_tab": False},
+                {"label": "Shop with curevita", "url": "/shop", "open_in_new_tab": False},
             ],
         },
         {
@@ -84,7 +73,7 @@ DEFAULT_NAVIGATION: dict[str, list[dict[str, Any]]] = {
         {"label": "Collaboration", "url": "/collaboration", "open_in_new_tab": False},
         {"label": "Earn with Curevita", "url": "/earn", "open_in_new_tab": False},
         {"label": "Testimonials", "url": "/testimonials", "open_in_new_tab": False},
-        {"label": "Shop Books & Journals", "url": "/shop", "open_in_new_tab": False},
+        {"label": "Shop with curevita", "url": "/shop", "open_in_new_tab": False},
         {"label": "Technology Business Incubator", "url": "/incubator", "open_in_new_tab": False},
         {"label": "Free Facilities", "url": "/free", "open_in_new_tab": False},
     ],

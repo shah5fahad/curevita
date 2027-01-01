@@ -250,18 +250,3 @@ class EducationService:
         self.db.commit()
         self.db.refresh(app_obj)
         return app_obj
-
-    def verify_certificate(self, certificate_no: str) -> dict[str, Any] | None:
-        """Return public-safe certificate verification result (no private user PII)."""
-        cert = self.repo.get_certificate_by_no(certificate_no)
-        if cert is None:
-            return None
-        return {
-            "valid": cert.status == "valid",
-            "status": cert.status,
-            "certificate_no": cert.certificate_no,
-            "holder_name": cert.holder_name,
-            "program": cert.program_title,
-            "issued_on": cert.issued_on.isoformat(),
-            "revoked_reason": cert.revoked_reason if cert.status == "revoked" else "",
-        }

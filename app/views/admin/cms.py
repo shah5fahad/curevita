@@ -2,12 +2,14 @@
 
 from urllib.parse import quote
 
-from fastapi import APIRouter, Depends, Form, Request, Response
+from fastapi import APIRouter, Depends, File, Form, Request, Response, UploadFile
 from fastapi.responses import RedirectResponse
-from sqlalchemy.orm import Session
+from sqlalchemy import select
+from sqlalchemy.orm import Session, selectinload
 
+from app.core.config import Settings
 from app.core.database import get_db
-from app.core.dependencies import get_optional_user, require_login_redirect
+from app.core.dependencies import get_app_settings, get_optional_user, require_login_redirect
 from app.core.exceptions import AppError, ForbiddenError
 from app.core.templates import render_template
 from app.models.identity import User
@@ -22,6 +24,7 @@ from app.services.admin_cms_service import (
 from app.services.admin_crud import build_csv_response, parse_list_params
 from app.services.admin_dashboard_service import AdminDashboardService
 from app.services.auth_service import STAFF_ROLES
+from app.services.file_service import FileService
 from app.services.payment_service import (
     VALID_PAYABLE_TYPES,
     VALID_PAYMENT_STATUSES,
@@ -171,6 +174,7 @@ def admin_content_index(
             "selected_sort": params.sort,
             "menus": svc.list_menus(),
             "seo_items": svc.list_seo_meta(),
+            "founder_member": svc.get_founder_member(),
             "editing_page": editing,
             "editing_menu_item": editing_menu,
             "editing_seo": editing_seo_row,
@@ -179,6 +183,52 @@ def admin_content_index(
             "error": err or None,
         },
     )
+
+
+@router.post("/content/founder-photo", response_model=None)
+async def admin_founder_photo_save(
+    request: Request,
+    photo: UploadFile | None = File(default=None),
+    photo_url: str = Form(default=""),
+    remove_photo: str = Form(default=""),
+    user: User | None = Depends(get_optional_user),
+    db: Session = Depends(get_db),
+    cfg: Settings = Depends(get_app_settings),
+) -> Response:
+    guard = _check_admin_access(request, user)
+    if guard is not None:
+        return guard
+    assert user is not None
+    actor = db.scalar(
+        select(User).options(selectinload(User.roles)).where(User.id == user.id)
+    ) or user
+    svc = AdminCMSService(db)
+    try:
+        if remove_photo.strip() == "1":
+            svc.update_founder_photo(actor, photo_url="")
+            return _flash_redirect("/admin/content#founder-photo", msg="Founder photo removed.")
+        if photo is not None and photo.filename:
+            rec = await FileService(db, app_settings=cfg).save_upload(
+                photo,
+                purpose="profile_photo",
+                uploaded_by=actor.id,
+                allowed_extensions={"jpg", "jpeg", "png"},
+                max_bytes=5 * 1024 * 1024,
+                is_public=True,
+            )
+            svc.update_founder_photo(actor, photo_url=f"/about/founder-photo/{rec.id}")
+            return _flash_redirect(
+                "/admin/content#founder-photo", msg="Founder photo uploaded and updated."
+            )
+        if not photo_url.strip():
+            return _flash_redirect(
+                "/admin/content#founder-photo",
+                err="Please choose an image file or enter a valid photo URL.",
+            )
+        svc.update_founder_photo(actor, photo_url=photo_url.strip())
+    except AppError as exc:
+        return _flash_redirect("/admin/content#founder-photo", err=exc.message)
+    return _flash_redirect("/admin/content#founder-photo", msg="Founder photo URL updated.")
 
 
 @router.get("/content/pages/export", response_model=None)

@@ -41,11 +41,14 @@ def test_auth_and_error_pages_render_with_bootstrap_and_sri() -> None:
         assert "/static/css/base.css" in resp.text
         assert "/static/js/common.js" in resp.text
 
-    # 404 renders inside public layout with header, nav, footer & verified FHIMA link
+    # 404 renders inside public layout with header, nav, and updated footer
     r404 = client.get("/nonexistent-page", headers={"Accept": "text/html"})
     assert r404.status_code == 404
     assert "mobileNavDrawer" in r404.text
-    assert "https://curevitajournals.com/fhim/home" in r404.text
+    assert "CurevitaHelp" in r404.text
+    assert "Testimonials" in r404.text
+    assert "Journals &amp; Resources" not in r404.text
+    assert "FHIMA" not in r404.text
     assert 'rel="noopener noreferrer"' in r404.text
 
 

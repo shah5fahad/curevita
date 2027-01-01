@@ -1,52 +1,750 @@
 {% extends "public/base_public.html" %}
-{% import "components/_card.html" as cards %}
+{% block title %}Collaboration &amp; MoU – Strategic Institutional Partnerships – {{ app_name }}{% endblock %}
+{% block meta_description %}Partner with Curevita Research Organization through formal MoUs across Colleges &amp; Universities, Hospitals &amp; Medical Colleges, Diagnostic Centers, Lab Solutions, Industrial Visits, and Patent &amp; IPR Services.{% endblock %}
+
+{% block extra_css %}
+  <link href="/static/css/pages/collaboration.css" rel="stylesheet">
+{% endblock %}
 
 {% block content %}
-<section class="cv-section">
-  <div class="container-xl">
-    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-3 mb-4">
-      <div>
-        <h1 class="h2 fw-bold mb-1">Collaboration &amp; Institutional Partnerships</h1>
-        <p class="text-body-secondary mb-0">
-          Partner with Curevita Research across academia, hospitals, laboratories, industry, and formal MoUs.
-        </p>
-      </div>
-      <div class="d-flex gap-2 flex-shrink-0">
-        <a href="/collaboration/enquiry" class="btn btn-cv-primary">Submit Enquiry</a>
-        <a href="/collaboration/track" class="btn btn-cv-outline">Track Request</a>
-      </div>
-    </div>
+<div class="cv-collab-page">
 
-    <div class="row g-4 mb-5">
-      {% for cat in categories %}
-        <div class="col-12 col-md-6 col-lg-4">
-          {{ cards.info_card(cat.title, cat.subtitle, cat.path, "Explore Partnership") }}
-        </div>
-      {% endfor %}
-    </div>
+  <!-- 1. Hero Section (mirrors Strategic Partnerships visual theme) -->
+  <section class="cv-collab-hero">
+    <div class="container-fluid px-0">
+      <div class="row g-0 align-items-stretch">
+        <div class="col-12 col-lg-6 d-flex align-items-center">
+          <div class="container-xl py-5 px-3 px-sm-4 px-lg-5 ms-lg-auto me-lg-0" style="max-width: 680px;">
+            <div class="cv-collab-hero-stripe mb-4">
+              <div class="mb-3">
+                <span class="cv-collab-eyebrow-pill">
+                  <i class="bi bi-diagram-3-fill" aria-hidden="true"></i>Strategic Partnerships
+                </span>
+              </div>
+              <h1 class="cv-collab-hero-title mb-3">
+                COLLABORATION <br class="d-none d-sm-inline"><span class="cv-collab-amp">&amp;</span> MoU
+              </h1>
+              <p class="cv-collab-hero-subtitle mb-3">
+                Bridging Academia, Healthcare, Diagnostics &amp; Industry
+              </p>
+              <p class="cv-collab-hero-desc mb-0">
+                Fostering impactful institutional alliances, accredited research, and compliance-driven
+                solutions through formal Memorandum of Understanding (MoU) partnerships.
+              </p>
+            </div>
 
-    <div class="cv-card p-4 p-md-5 bg-white">
-      <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2 mb-4">
-        <div>
-          <h2 class="h4 fw-bold mb-1">Institutional MoU Tiers</h2>
-          <p class="small text-body-secondary mb-0">Choose a framework aligned with your institution&rsquo;s goals.</p>
-        </div>
-        <a href="/collaboration/mou" class="btn btn-sm btn-cv-outline">View Full MoU Details</a>
-      </div>
-      <div class="row g-3">
-        {% for tier in tiers %}
-          <div class="col-12 col-md-6 col-lg-3">
-            <div class="border rounded-3 p-3 h-100 d-flex flex-column">
-              <h3 class="h6 fw-bold text-cv-primary mb-1">{{ tier.name }}</h3>
-              <p class="small text-body-secondary flex-grow-1 mb-3">{{ tier.summary }}</p>
-              <a href="/collaboration/enquiry?type=mou&tier={{ tier.key }}" class="btn btn-sm btn-cv-outline mt-auto">
-                Request Tier
+            <div class="d-flex flex-wrap gap-2 mb-4">
+              <a href="/collaboration/enquiry" class="btn btn-col-navy">
+                <i class="bi bi-send-check me-1" aria-hidden="true"></i>Submit Enquiry
+              </a>
+              <a href="/collaboration/enquiry?type=mou" class="btn btn-col-teal">
+                <i class="bi bi-file-earmark-text me-1" aria-hidden="true"></i>Request an MoU
+              </a>
+              <a href="/collaboration/track" class="btn btn-col-outline">
+                <i class="bi bi-search me-1" aria-hidden="true"></i>Track Request
+              </a>
+            </div>
+
+            <div class="cv-collab-hero-sectors" aria-label="Jump to collaboration sector">
+              <a href="#pillar-colleges" class="cv-collab-sector-chip">
+                <i class="bi bi-bank" aria-hidden="true"></i>
+                <span>Colleges &amp; Universities</span>
+              </a>
+              <a href="#pillar-hospitals" class="cv-collab-sector-chip">
+                <i class="bi bi-hospital" aria-hidden="true"></i>
+                <span>Hospitals &amp; Medical Colleges</span>
+              </a>
+              <a href="#pillar-diagnostics" class="cv-collab-sector-chip">
+                <i class="bi bi-eyedropper" aria-hidden="true"></i>
+                <span>Diagnostic Centers</span>
+              </a>
+              <a href="#pillar-services" class="cv-collab-sector-chip">
+                <i class="bi bi-flask" aria-hidden="true"></i>
+                <span>Lab Solutions &amp; Industry</span>
               </a>
             </div>
           </div>
-        {% endfor %}
+        </div>
+
+        <div class="col-12 col-lg-6">
+          <div class="cv-collab-hero-media p-3 p-lg-0">
+            <div class="cv-collab-hero-img-frame">
+              <img
+                src="/static/images/collaboration/collab-hero-visual.jpg"
+                alt="Strategic Collaboration and Memorandum of Understanding partnership meeting connecting academia, hospitals, diagnostics, and industry around a global research network"
+                loading="eager"
+              >
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Signature Geometric Divider Ribbon & Trust Bar -->
+  <div class="cv-collab-ribbon-wrap">
+    <div class="cv-collab-ribbon-bar" aria-hidden="true">
+      <div class="cv-collab-ribbon-navy"></div>
+      <div class="cv-collab-ribbon-slate"></div>
+      <div class="cv-collab-ribbon-teal"></div>
+    </div>
+    <div class="container-xl">
+      <div class="cv-collab-trust-strip">
+        <div class="cv-collab-trust-item">
+          <i class="bi bi-patch-check-fill" aria-hidden="true"></i>
+          <span>ISO-Certified Research &amp; Publishing Partner</span>
+        </div>
+        <div class="cv-collab-trust-item">
+          <i class="bi bi-shield-check" aria-hidden="true"></i>
+          <span>GLP / NABL / ISO Smart Lab Solutions</span>
+        </div>
+        <div class="cv-collab-trust-item">
+          <i class="bi bi-award-fill" aria-hidden="true"></i>
+          <span>NAAC, NIRF &amp; NBA Accreditation Alignment</span>
+        </div>
+        <div class="cv-collab-trust-item">
+          <i class="bi bi-envelope-paper-fill" aria-hidden="true"></i>
+          <a href="mailto:infocvrb@curevita.org" class="text-decoration-none" style="color: inherit;">
+            infocvrb@curevita.org
+          </a>
+        </div>
       </div>
     </div>
   </div>
-</section>
+
+  <!-- 2. Overview Section -->
+  <section class="cv-collab-section" id="overview">
+    <div class="container-xl">
+      <div class="cv-collab-overview-card">
+        <div class="row align-items-center g-4">
+          <div class="col-12 col-md-auto text-center">
+            <div class="cv-collab-emblem-box">
+              <img
+                src="/static/images/collaboration/collab-emblem.png"
+                alt="Curevita Research Organization Emblem"
+                loading="lazy"
+              >
+            </div>
+          </div>
+          <div class="col-12 col-md">
+            <div class="cv-collab-eyebrow mb-2">
+              <i class="bi bi-compass-fill" aria-hidden="true"></i>Overview
+            </div>
+            <h2 class="cv-collab-heading mb-2">Partner With Curevita. Elevate Your Impact.</h2>
+            <div class="cv-collab-accent-bar mb-3"></div>
+            <p class="mb-3" style="color: var(--col-text-muted); line-height: 1.7;">
+              In an increasingly competitive academic and healthcare landscape, institutions need more than
+              routine operations&mdash;they need <strong style="color: var(--col-navy);">accredited quality systems,
+              peer-reviewed research output, industry-ready talent, and strong brand authority</strong>.
+            </p>
+            <p class="mb-4" style="color: var(--col-text-muted); line-height: 1.7;">
+              Curevita partners with <strong style="color: var(--col-navy);">Colleges &amp; Universities,
+              Hospitals &amp; Medical Colleges, and Diagnostic Centers &amp; Pathology Labs</strong> to build
+              measurable, compliance-ready ecosystems&mdash;from smart GLP/NABL/ISO laboratories to high-impact
+              international publications and NEP-aligned training programs.
+            </p>
+
+            <div class="row g-2 g-sm-3">
+              <div class="col-6 col-lg-3">
+                <div class="cv-collab-stat-tile">
+                  <div class="cv-collab-stat-value">6 Pillars</div>
+                  <div class="cv-collab-stat-label">Integrated Scope</div>
+                </div>
+              </div>
+              <div class="col-6 col-lg-3">
+                <div class="cv-collab-stat-tile">
+                  <div class="cv-collab-stat-value">3 MoU Tiers</div>
+                  <div class="cv-collab-stat-label">Flexible Models</div>
+                </div>
+              </div>
+              <div class="col-6 col-lg-3">
+                <div class="cv-collab-stat-tile">
+                  <div class="cv-collab-stat-value">5 Journals</div>
+                  <div class="cv-collab-stat-label">CRIN &bull; FHIMA &bull; FAAI &bull; FERI &bull; CIBDI</div>
+                </div>
+              </div>
+              <div class="col-6 col-lg-3">
+                <div class="cv-collab-stat-tile">
+                  <div class="cv-collab-stat-value">GLP / NABL</div>
+                  <div class="cv-collab-stat-label">&amp; ISO Compliance</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. Core Collaboration Pillars -->
+  <section class="cv-collab-section cv-collab-section--white" id="pillars">
+    <div class="container-xl">
+      <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-3 mb-4">
+        <div>
+          <div class="cv-collab-eyebrow mb-2">
+            <i class="bi bi-grid-1x2-fill" aria-hidden="true"></i>Core Collaboration Pillars
+          </div>
+          <h2 class="cv-collab-heading mb-2">Research, Innovation &amp; Compliance Under One Roof</h2>
+          <p class="mb-0" style="color: var(--col-text-muted); max-width: 44rem;">
+            From turnkey smart laboratory setup and industrial exposure to specialized academic, clinical,
+            and diagnostic partnership programs.
+          </p>
+        </div>
+        <a href="/collaboration/enquiry" class="btn btn-sm btn-col-outline-navy flex-shrink-0">
+          Request Customized Proposal <i class="bi bi-arrow-right ms-1" aria-hidden="true"></i>
+        </a>
+      </div>
+
+      <!-- Pillars 1–3: Foundational Service Pillars -->
+      <div class="row g-4 mb-5" id="pillar-services">
+        <!-- 1. Lab Solutions -->
+        <div class="col-12 col-md-6 col-lg-4">
+          <article class="cv-collab-pillar-card">
+            <div class="d-flex align-items-center justify-content-between mb-3">
+              <span class="cv-collab-pillar-icon"><i class="bi bi-cpu-fill" aria-hidden="true"></i></span>
+              <span class="cv-collab-pillar-num">01</span>
+            </div>
+            <h3 class="h5 fw-bold mb-1" style="color: var(--col-navy);">Lab Solutions</h3>
+            <p class="cv-collab-pillar-tagline mb-3">Complete Smart Laboratory Design, Setup &amp; Compliance</p>
+            <p class="small flex-grow-1 mb-4" style="color: var(--col-text-muted); line-height: 1.65;">
+              End-to-end design, setup, optimization, and continuous SOP support for
+              <strong style="color: var(--col-navy);">GLP-, NABL-, and ISO-compliant smart research laboratories</strong>&mdash;built
+              for precision, safety, and audit readiness.
+            </p>
+            <div class="d-flex flex-wrap gap-2 mt-auto pt-3 border-top" style="border-color: var(--col-border) !important;">
+              <a href="/collaboration/laboratory" class="btn btn-sm btn-col-outline flex-grow-1">Explore Lab Setup</a>
+              <a href="/collaboration/enquiry?type=laboratory" class="btn btn-sm btn-col-navy">Enquire</a>
+            </div>
+          </article>
+        </div>
+
+        <!-- 2. Industrial Visits -->
+        <div class="col-12 col-md-6 col-lg-4">
+          <article class="cv-collab-pillar-card cv-collab-pillar-card--navy">
+            <div class="d-flex align-items-center justify-content-between mb-3">
+              <span class="cv-collab-pillar-icon"><i class="bi bi-buildings-fill" aria-hidden="true"></i></span>
+              <span class="cv-collab-pillar-num">02</span>
+            </div>
+            <h3 class="h5 fw-bold mb-1" style="color: var(--col-navy);">Industrial Visits</h3>
+            <p class="cv-collab-pillar-tagline mb-3">Real-World Exposure for Future Innovators</p>
+            <p class="small flex-grow-1 mb-4" style="color: var(--col-text-muted); line-height: 1.65;">
+              Specialized, curated programs offering students and research scholars firsthand exposure to
+              <strong style="color: var(--col-navy);">advanced manufacturing units and state-of-the-art R&amp;D laboratories</strong>,
+              bridging classroom theory with industrial practice.
+            </p>
+            <div class="d-flex flex-wrap gap-2 mt-auto pt-3 border-top" style="border-color: var(--col-border) !important;">
+              <a href="/collaboration/industry" class="btn btn-sm btn-col-outline flex-grow-1">Industry Programs</a>
+              <a href="/collaboration/enquiry?type=industry" class="btn btn-sm btn-col-navy">Enquire</a>
+            </div>
+          </article>
+        </div>
+
+        <!-- 3. Patent & IPR Services -->
+        <div class="col-12 col-md-6 col-lg-4">
+          <article class="cv-collab-pillar-card">
+            <div class="d-flex align-items-center justify-content-between mb-3">
+              <span class="cv-collab-pillar-icon"><i class="bi bi-shield-lock-fill" aria-hidden="true"></i></span>
+              <span class="cv-collab-pillar-num">03</span>
+            </div>
+            <h3 class="h5 fw-bold mb-1" style="color: var(--col-navy);">Patent &amp; IPR Services</h3>
+            <p class="cv-collab-pillar-tagline mb-3">Protecting Innovation from Lab to Market</p>
+            <p class="small flex-grow-1 mb-4" style="color: var(--col-text-muted); line-height: 1.65;">
+              Comprehensive Intellectual Property Rights (IPR) and patent support to help faculty, clinicians,
+              scholars, and institutions safeguard their novel discoveries, formulations, and technological
+              breakthroughs.
+            </p>
+            <div class="d-flex flex-wrap gap-2 mt-auto pt-3 border-top" style="border-color: var(--col-border) !important;">
+              <a href="/collaboration/mou" class="btn btn-sm btn-col-outline flex-grow-1">IPR via MoU</a>
+              <a href="/collaboration/enquiry?type=mou" class="btn btn-sm btn-col-navy">Enquire</a>
+            </div>
+          </article>
+        </div>
+      </div>
+
+      <!-- Pillars 4–6: Sector-Specific Institutional Tracks -->
+      <div class="d-grid gap-4">
+
+        <!-- 4. Colleges & Universities -->
+        <article class="cv-collab-track-card" id="pillar-colleges">
+          <div class="cv-collab-track-header">
+            <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+              <div>
+                <span class="cv-collab-track-badge mb-2">
+                  <i class="bi bi-bank" aria-hidden="true"></i>Pillar 04 &bull; Higher Education
+                </span>
+                <h3 class="h4 fw-bold mb-1 text-white">Colleges &amp; Universities</h3>
+                <p class="small mb-0" style="color: rgba(223, 250, 248, 0.9); font-style: italic;">
+                  (Science, Pharmacy, Management &amp; Medical Institutions)
+                </p>
+              </div>
+              <div class="d-flex flex-wrap gap-2 flex-shrink-0">
+                <a href="/collaboration/academic" class="btn btn-sm btn-light fw-semibold" style="color: var(--col-navy);">
+                  Academic Portal
+                </a>
+                <a href="/collaboration/enquiry?type=academic" class="btn btn-sm btn-col-teal">
+                  Partner Now
+                </a>
+              </div>
+            </div>
+          </div>
+          <div class="cv-collab-track-body">
+            <p class="mb-4" style="color: var(--col-text-muted); line-height: 1.65;">
+              Higher education institutions require documented industry-academia MoUs, quality research output,
+              and student skill credits for <strong style="color: var(--col-navy);">NAAC, NIRF, and NBA accreditations</strong>.
+              Curevita delivers:
+            </p>
+            <div class="row g-3">
+              <div class="col-12 col-md-6">
+                <div class="cv-collab-feature-tile">
+                  <h4><i class="bi bi-journal-bookmark-fill" aria-hidden="true"></i>Institutional Publishing &amp; Special Issues</h4>
+                  <p>
+                    Dedicated special issues in our peer-reviewed international journals
+                    (<strong style="color: var(--col-navy);">CRIN, FHIMA, FAAI, FERI, CIBDI</strong>), or co-published
+                    ISBN conference proceedings and textbooks for faculty and Ph.D. scholars at subsidized institutional rates.
+                  </p>
+                </div>
+              </div>
+              <div class="col-12 col-md-6">
+                <div class="cv-collab-feature-tile">
+                  <h4><i class="bi bi-easel2-fill" aria-hidden="true"></i>Co-Hosted Conferences &amp; FDPs</h4>
+                  <p>
+                    Official knowledge and publishing partner for national/international seminars, Faculty Development
+                    Programs (FDPs), and hackathons/ideathons&mdash;handling peer review, e-proceedings with DOI/ISBN,
+                    and speaker outreach.
+                  </p>
+                </div>
+              </div>
+              <div class="col-12 col-md-6">
+                <div class="cv-collab-feature-tile">
+                  <h4><i class="bi bi-mortarboard-fill" aria-hidden="true"></i>NEP-Aligned Skill Certification &amp; Internships</h4>
+                  <p>
+                    Certified hands-on or virtual short-term training programs and dissertations for
+                    <strong style="color: var(--col-navy);">B.Sc., M.Sc., and B.Pharm</strong> students in:
+                  </p>
+                  <ul class="cv-collab-sublist">
+                    <li><i class="bi bi-check-circle-fill" aria-hidden="true"></i>Bioinformatics &amp; Molecular Diagnostics</li>
+                    <li><i class="bi bi-check-circle-fill" aria-hidden="true"></i>Data Science &amp; AI / AI in Healthcare</li>
+                    <li><i class="bi bi-check-circle-fill" aria-hidden="true"></i>Scientific Writing</li>
+                  </ul>
+                </div>
+              </div>
+              <div class="col-12 col-md-6">
+                <div class="cv-collab-feature-tile">
+                  <h4><i class="bi bi-megaphone-fill" aria-hidden="true"></i>Brand Visibility &amp; Promotions</h4>
+                  <p>
+                    Featured <strong style="color: var(--col-navy);">&ldquo;Academic Partner&rdquo;</strong> placement on
+                    Curevita&rsquo;s international conference banners, flyers, and journal websites&mdash;plus nominations
+                    for top leadership and faculty in annual recognitions (such as the
+                    <strong style="color: var(--col-navy);">Horizon Spark</strong> and
+                    <strong style="color: var(--col-navy);">Lifetime Achievement Awards</strong>).
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- 5. Hospitals & Medical Colleges -->
+        <article class="cv-collab-track-card" id="pillar-hospitals">
+          <div class="cv-collab-track-header cv-collab-track-header--teal">
+            <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+              <div>
+                <span class="cv-collab-track-badge mb-2">
+                  <i class="bi bi-hospital" aria-hidden="true"></i>Pillar 05 &bull; Clinical &amp; Healthcare
+                </span>
+                <h3 class="h4 fw-bold mb-1 text-white">Hospitals &amp; Medical Colleges</h3>
+                <p class="small mb-0" style="color: rgba(223, 250, 248, 0.92); font-style: italic;">
+                  Turning Clinical Excellence Into Academic Authority
+                </p>
+              </div>
+              <div class="d-flex flex-wrap gap-2 flex-shrink-0">
+                <a href="/collaboration/hospital" class="btn btn-sm btn-light fw-semibold" style="color: var(--col-navy);">
+                  Hospital Portal
+                </a>
+                <a href="/collaboration/enquiry?type=hospital" class="btn btn-sm btn-col-navy">
+                  Partner Now
+                </a>
+              </div>
+            </div>
+          </div>
+          <div class="cv-collab-track-body">
+            <p class="mb-4" style="color: var(--col-text-muted); line-height: 1.65;">
+              Clinicians and medical institutions possess rich patient data and need academic credibility,
+              continuing education, and community trust&mdash;without the burden of heavy statistical and
+              editorial workloads. Curevita supports you with:
+            </p>
+            <div class="row g-3">
+              <div class="col-12 col-md-6">
+                <div class="cv-collab-feature-tile">
+                  <h4><i class="bi bi-file-medical-fill" aria-hidden="true"></i>Clinical Case Reports &amp; Retrospective Study Publishing</h4>
+                  <p>
+                    Assisting resident doctors and consultants in converting rare clinical cases and hospital data
+                    into peer-reviewed publications in
+                    <strong style="color: var(--col-navy);">FHIMA (Frontiers of Health Innovations and Medical Advances)</strong>&mdash;critical
+                    for NMC faculty promotions.
+                  </p>
+                </div>
+              </div>
+              <div class="col-12 col-md-6">
+                <div class="cv-collab-feature-tile">
+                  <h4><i class="bi bi-bar-chart-line-fill" aria-hidden="true"></i>Biostatistics &amp; Medical Writing Support</h4>
+                  <p>
+                    End-to-end protocol design, ethical committee documentation support, and biostatistical data
+                    analysis for multi-centric clinical studies.
+                  </p>
+                </div>
+              </div>
+              <div class="col-12 col-md-6">
+                <div class="cv-collab-feature-tile">
+                  <h4><i class="bi bi-broadcast-pin" aria-hidden="true"></i>Joint CMEs &amp; Public Health Webinars</h4>
+                  <p>
+                    Co-organizing Continuing Medical Education (CME) sessions and public awareness drives
+                    (e.g., cardiovascular health, antimicrobial resistance, maternal health) featuring your hospital
+                    specialists as keynote speakers to boost regional authority.
+                  </p>
+                </div>
+              </div>
+              <div class="col-12 col-md-6">
+                <div class="cv-collab-feature-tile">
+                  <h4><i class="bi bi-book-half" aria-hidden="true"></i>Hospital Branding &amp; Thought Leadership</h4>
+                  <p>
+                    Publishing edited medical monographs, patient-education handbooks, and institutional annual
+                    research reports under Curevita&rsquo;s publishing banner.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- 6. Diagnostic Centers & Pathology Labs -->
+        <article class="cv-collab-track-card" id="pillar-diagnostics">
+          <div class="cv-collab-track-header">
+            <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+              <div>
+                <span class="cv-collab-track-badge mb-2">
+                  <i class="bi bi-eyedropper" aria-hidden="true"></i>Pillar 06 &bull; Diagnostics &amp; Pathology
+                </span>
+                <h3 class="h4 fw-bold mb-1 text-white">Diagnostic Centers &amp; Pathology Labs</h3>
+                <p class="small mb-0" style="color: rgba(223, 250, 248, 0.9); font-style: italic;">
+                  Elevating Routine Testing to a Research-Backed Brand
+                </p>
+              </div>
+              <div class="d-flex flex-wrap gap-2 flex-shrink-0">
+                <a href="/collaboration/enquiry?type=diagnostic_center" class="btn btn-sm btn-col-teal">
+                  Partner as Diagnostic Lab
+                </a>
+              </div>
+            </div>
+          </div>
+          <div class="cv-collab-track-body">
+            <p class="mb-4" style="color: var(--col-text-muted); line-height: 1.65;">
+              Diagnostic centers compete on trust, accuracy, and B2B/doctor referrals. Partnering with an
+              ISO-certified research organization differentiates your lab as a
+              <strong style="color: var(--col-navy);">science-led diagnostic leader</strong>:
+            </p>
+            <div class="row g-3">
+              <div class="col-12 col-md-6">
+                <div class="cv-collab-feature-tile">
+                  <h4><i class="bi bi-clipboard2-data-fill" aria-hidden="true"></i>Epidemiological &amp; Trend Whitepapers</h4>
+                  <p>
+                    Collaborating to analyze anonymized diagnostic data (seasonal pathogen prevalence, vitamin
+                    deficiency trends, metabolic markers) to co-publish high-credibility whitepapers and research
+                    articles for referring doctors.
+                  </p>
+                </div>
+              </div>
+              <div class="col-12 col-md-6">
+                <div class="cv-collab-feature-tile">
+                  <h4><i class="bi bi-virus" aria-hidden="true"></i>Validation &amp; Molecular Assay R&amp;D</h4>
+                  <p>
+                    Partnering on small-scale validation studies for newer diagnostic kits, PCR assays, or biomarker
+                    panels, co-authored with your lead pathologists and microbiologists.
+                  </p>
+                </div>
+              </div>
+              <div class="col-12 col-md-6">
+                <div class="cv-collab-feature-tile">
+                  <h4><i class="bi bi-tools" aria-hidden="true"></i>Technician Upskilling &amp; Quality Workshops</h4>
+                  <p>
+                    Specialized hands-on workshops on
+                    <strong style="color: var(--col-navy);">Good Laboratory Practices (GLP)</strong>,
+                    molecular diagnostics, and quality control for laboratory technicians.
+                  </p>
+                </div>
+              </div>
+              <div class="col-12 col-md-6">
+                <div class="cv-collab-feature-tile">
+                  <h4><i class="bi bi-heart-pulse-fill" aria-hidden="true"></i>Co-Branded Health Camps &amp; Sponsorships</h4>
+                  <p>
+                    <strong style="color: var(--col-navy);">&ldquo;Official Health / Diagnostic Partner&rdquo;</strong>
+                    slots at Curevita conferences and community wellness programs in exchange for sponsorship or
+                    discounted preventive health checkup packages for delegates and members.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </article>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. Collaboration Tiers (MoU Structure) -->
+  <section class="cv-collab-section cv-collab-section--tint" id="mou-tiers">
+    <div class="container-xl">
+      <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-3 mb-4">
+        <div>
+          <div class="cv-collab-eyebrow mb-2">
+            <i class="bi bi-layers-fill" aria-hidden="true"></i>Formal MoU Framework
+          </div>
+          <h2 class="cv-collab-heading mb-2">Collaboration Tiers (MoU Structure)</h2>
+          <p class="mb-0" style="color: var(--col-text-muted);">
+            Choose a partnership model aligned with your institution&rsquo;s strategic goals:
+          </p>
+        </div>
+        <a href="/collaboration/mou" class="btn btn-sm btn-col-outline-navy flex-shrink-0">
+          View Full MoU Details <i class="bi bi-arrow-right ms-1" aria-hidden="true"></i>
+        </a>
+      </div>
+
+      <!-- Visual Tier Cards -->
+      <div class="row g-4 mb-4">
+        <div class="col-12 col-lg-4">
+          <div class="cv-collab-tier-card">
+            <div class="cv-collab-tier-head">
+              <span class="cv-collab-tier-pill">Tier 1</span>
+              <h3 class="h5 fw-bold mt-2 mb-0" style="color: var(--col-navy);">Academic / Knowledge MoU</h3>
+              <span class="cv-collab-tier-cost">Zero / Non-financial</span>
+            </div>
+            <div class="cv-collab-tier-body">
+              <div class="cv-collab-tier-label">What Curevita Delivers</div>
+              <p class="small mb-3" style="color: var(--col-text-muted); line-height: 1.6;">
+                Joint webinars, reciprocal logo placement, discounted APCs for faculty/staff, guest lectures.
+              </p>
+              <div class="cv-collab-tier-label">Mutual Value &amp; Strategic Outcomes</div>
+              <p class="small flex-grow-1 mb-4" style="color: var(--col-text); line-height: 1.6;">
+                Builds institutional credibility, establishes a steady manuscript pipeline, and expands the speaker network.
+              </p>
+              <a href="/collaboration/enquiry?type=mou&amp;tier=standard" class="btn btn-sm btn-col-outline w-100 mt-auto">
+                Request Tier 1 MoU
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-12 col-lg-4">
+          <div class="cv-collab-tier-card">
+            <div class="cv-collab-tier-head">
+              <span class="cv-collab-tier-pill">Tier 2</span>
+              <h3 class="h5 fw-bold mt-2 mb-0" style="color: var(--col-navy);">Event &amp; Publishing Partner</h3>
+              <span class="cv-collab-tier-cost">Per-event / Per-book fee</span>
+            </div>
+            <div class="cv-collab-tier-body">
+              <div class="cv-collab-tier-label">What Curevita Delivers</div>
+              <p class="small mb-3" style="color: var(--col-text-muted); line-height: 1.6;">
+                ISBN book/proceedings publishing, end-to-end conference management, FDP/CME certification.
+              </p>
+              <div class="cv-collab-tier-label">Mutual Value &amp; Strategic Outcomes</div>
+              <p class="small flex-grow-1 mb-4" style="color: var(--col-text); line-height: 1.6;">
+                Seamless execution of academic events with bulk student/faculty registrations and direct value delivery.
+              </p>
+              <a href="/collaboration/enquiry?type=mou&amp;tier=silver" class="btn btn-sm btn-col-outline w-100 mt-auto">
+                Request Tier 2 MoU
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-12 col-lg-4">
+          <div class="cv-collab-tier-card cv-collab-tier-card--flagship">
+            <div class="cv-collab-tier-head">
+              <span class="cv-collab-tier-pill">Tier 3 &bull; Flagship</span>
+              <h3 class="h5 fw-bold mt-2 mb-0 text-white">Strategic R&amp;D &amp; Branding Partner</h3>
+              <span class="cv-collab-tier-cost">Annual retainer / Sponsorship</span>
+            </div>
+            <div class="cv-collab-tier-body">
+              <div class="cv-collab-tier-label">What Curevita Delivers</div>
+              <p class="small mb-3" style="color: var(--col-text-muted); line-height: 1.6;">
+                Dedicated journal special issue, joint clinical/diagnostic whitepapers, priority award nominations,
+                prominent promotional branding.
+              </p>
+              <div class="cv-collab-tier-label">Mutual Value &amp; Strategic Outcomes</div>
+              <p class="small flex-grow-1 mb-4" style="color: var(--col-text); line-height: 1.6;">
+                Long-term research collaboration, flagship brand alliance, and sustained institutional thought leadership.
+              </p>
+              <a href="/collaboration/enquiry?type=mou&amp;tier=strategic" class="btn btn-sm btn-col-teal w-100 mt-auto">
+                Request Tier 3 MoU
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Structured Comparison Table -->
+      <div class="cv-collab-table-wrap">
+        <div class="table-responsive">
+          <table class="table cv-collab-table align-middle">
+            <thead>
+              <tr>
+                <th scope="col">Tier</th>
+                <th scope="col">Cost to Institution</th>
+                <th scope="col">What Curevita Delivers</th>
+                <th scope="col">Mutual Value &amp; Strategic Outcomes</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Tier 1: Academic / Knowledge MoU</td>
+                <td><span class="cv-collab-cost-chip">Zero / Non-financial</span></td>
+                <td>Joint webinars, reciprocal logo placement, discounted APCs for faculty/staff, guest lectures.</td>
+                <td>Builds institutional credibility, establishes a steady manuscript pipeline, and expands the speaker network.</td>
+              </tr>
+              <tr>
+                <td>Tier 2: Event &amp; Publishing Partner</td>
+                <td><span class="cv-collab-cost-chip">Per-event / Per-book fee</span></td>
+                <td>ISBN book/proceedings publishing, end-to-end conference management, FDP/CME certification.</td>
+                <td>Seamless execution of academic events with bulk student/faculty registrations and direct value delivery.</td>
+              </tr>
+              <tr>
+                <td>Tier 3: Strategic R&amp;D &amp; Branding Partner</td>
+                <td><span class="cv-collab-cost-chip">Annual retainer / Sponsorship</span></td>
+                <td>Dedicated journal special issue, joint clinical/diagnostic whitepapers, priority award nominations, prominent promotional branding.</td>
+                <td>Long-term research collaboration, flagship brand alliance, and sustained institutional thought leadership.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. Dedicated Partnership Portals & Official Visual Brief -->
+  <section class="cv-collab-section cv-collab-section--white">
+    <div class="container-xl">
+      <div class="row g-4 align-items-start">
+        <div class="col-12 col-lg-7">
+          <div class="cv-collab-eyebrow mb-2">
+            <i class="bi bi-folder2-open" aria-hidden="true"></i>Partnership Directory
+          </div>
+          <h2 class="h3 fw-bold mb-2" style="color: var(--col-navy);">Explore Dedicated Collaboration Portals</h2>
+          <p class="small mb-4" style="color: var(--col-text-muted);">
+            Visit detailed category pages for tailored benefits, scope breakdowns, and direct enquiry links.
+          </p>
+          <div class="row g-3">
+            {% for cat in categories %}
+              <div class="col-12 col-sm-6">
+                <a href="{{ cat.path }}" class="cv-collab-dir-card">
+                  <div class="d-flex justify-content-between align-items-center gap-2 mb-1">
+                    <h3 class="h6 fw-bold mb-0" style="color: var(--col-navy);">{{ cat.title }}</h3>
+                    <i class="bi bi-arrow-right-short fs-5" style="color: var(--col-teal);" aria-hidden="true"></i>
+                  </div>
+                  <p class="small mb-0" style="color: var(--col-text-muted); line-height: 1.5;">{{ cat.subtitle }}</p>
+                </a>
+              </div>
+            {% endfor %}
+          </div>
+        </div>
+
+        <div class="col-12 col-lg-5">
+          <div class="cv-collab-eyebrow mb-2">
+            <i class="bi bi-file-earmark-richtext" aria-hidden="true"></i>Partnership Brief
+          </div>
+          <h2 class="h5 fw-bold mb-3" style="color: var(--col-navy);">Official Visual Overview</h2>
+          <div class="row g-3">
+            <div class="col-6">
+              <div class="cv-collab-brochure-card">
+                <a
+                  href="/static/images/collaboration/collab-brochure-cover.jpg"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="cv-collab-brochure-media"
+                  title="Open Strategic Collaboration brochure cover"
+                >
+                  <img
+                    src="/static/images/collaboration/collab-brochure-cover.jpg"
+                    alt="Curevita Research Organization Strategic Collaboration &amp; Institutional Partnerships cover"
+                    loading="lazy"
+                  >
+                </a>
+                <div class="p-2 px-3 d-flex justify-content-between align-items-center">
+                  <span class="small fw-bold" style="color: var(--col-navy);">Overview Cover</span>
+                  <i class="bi bi-box-arrow-up-right small" style="color: var(--col-teal);" aria-hidden="true"></i>
+                </div>
+              </div>
+            </div>
+            <div class="col-6">
+              <div class="cv-collab-brochure-card">
+                <a
+                  href="/static/images/collaboration/collab-brochure-cta.jpg"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="cv-collab-brochure-media"
+                  title="Open Collaboration MoU Request summary"
+                >
+                  <img
+                    src="/static/images/collaboration/collab-brochure-cta.jpg"
+                    alt="Let's Build Something Impactful Together - Initiate Your Collaboration or Request an MoU Draft"
+                    loading="lazy"
+                  >
+                </a>
+                <div class="p-2 px-3 d-flex justify-content-between align-items-center">
+                  <span class="small fw-bold" style="color: var(--col-navy);">MoU Proposal Brief</span>
+                  <i class="bi bi-box-arrow-up-right small" style="color: var(--col-teal);" aria-hidden="true"></i>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. Closing CTA Banner (inspired by Page 6 of the docx) -->
+  <section class="cv-collab-section">
+    <div class="container-xl">
+      <div class="cv-collab-cta text-center">
+        <div class="mx-auto mb-3" style="max-width: 44rem;">
+          <h2 class="cv-collab-cta-title mb-3">Let&rsquo;s Build Something Impactful Together</h2>
+          <div class="mx-auto mb-3" style="width: 3.5rem; height: 3px; border-radius: 999px; background: var(--col-mint);"></div>
+          <p class="mb-4" style="color: rgba(235, 247, 248, 0.92); line-height: 1.7; font-size: 1.02rem;">
+            Whether you are strengthening accreditation metrics, launching a smart compliant lab,
+            empowering clinical researchers, or elevating your diagnostic brand&mdash;Curevita is ready
+            to partner with you.
+          </p>
+        </div>
+
+        <div class="cv-collab-cta-box mb-4">
+          <h3 class="h5 fw-bold mb-2 text-white">Initiate Your Collaboration or Request an MoU Draft</h3>
+          <p class="mb-3">
+            <span class="small d-block mb-1" style="color: rgba(210, 238, 240, 0.85);">Email:</span>
+            <a href="mailto:infocvrb@curevita.org" class="cv-collab-cta-email">infocvrb@curevita.org</a>
+          </p>
+          <p class="small mb-0 mx-auto" style="color: rgba(226, 244, 246, 0.88); max-width: 36rem; line-height: 1.6;">
+            Include your institution&rsquo;s name, category (University / Hospital / Diagnostic Center),
+            and preferred Collaboration Tier to receive a customized proposal.
+          </p>
+        </div>
+
+        <div class="d-flex flex-wrap justify-content-center gap-2">
+          <a href="/collaboration/enquiry" class="btn btn-col-teal">
+            <i class="bi bi-send-check me-1" aria-hidden="true"></i>Submit Partnership Enquiry
+          </a>
+          <a href="/collaboration/track" class="btn btn-outline-light fw-semibold" style="border-radius: 0.55rem; padding: 0.64rem 1.3rem;">
+            <i class="bi bi-search me-1" aria-hidden="true"></i>Track Existing Request
+          </a>
+        </div>
+
+        <div>
+          <a href="mailto:infocvrb@curevita.org" class="cv-collab-cta-footer-pill">
+            <i class="bi bi-envelope-fill" aria-hidden="true"></i>
+            <span>Enquiries &amp; MoU Proposals: infocvrb@curevita.org</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</div>
 {% endblock %}

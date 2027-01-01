@@ -1,75 +1,368 @@
 {% extends "public/base_public.html" %}
 {% import "components/_status_badge.html" as badges %}
 
+{% block extra_css %}
+  <link href="/static/css/pages/events.css" rel="stylesheet">
+{% endblock %}
+
 {% block content %}
-<section class="py-4 bg-white border-bottom">
+{% set is_main_portal = (request.url.path == '/events' and not q and not scope and active_tab == 'all') %}
+
+<!-- Hero Banner -->
+<section class="cv-events-hero text-white" style="background-image: url('/static/images/events-hero-globe.jpg');">
+  <div class="container-xl cv-events-hero-inner">
+    <div class="row align-items-center">
+      <div class="col-12 col-lg-7">
+        <div class="cv-events-eyebrow mb-3">Curevita Research &bull; Events &amp; Conferences</div>
+        <h1 class="cv-events-hero-title mb-3">
+          {% if is_main_portal %}
+            Connect. Discover. <span class="cv-events-hero-accent">Advance.</span>
+          {% else %}
+            {{ heading }}
+          {% endif %}
+        </h1>
+        <p class="cv-events-hero-sub mb-4">
+          {% if is_main_portal %}
+            Join our prestigious research events, conferences and contribute to academic excellence.
+          {% else %}
+            {{ subtitle }}
+          {% endif %}
+        </p>
+        <div class="d-flex flex-wrap gap-2">
+          <a href="#upcoming-events" class="btn cv-events-btn-gold">
+            Explore Events <i class="bi bi-arrow-right ms-1" aria-hidden="true"></i>
+          </a>
+          <a href="/events/gallery" class="btn cv-events-btn-outline-light">
+            <i class="bi bi-images me-1" aria-hidden="true"></i>Event Gallery
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+  <!-- Sweeping Gold & Teal Wave Divider -->
+  <svg class="cv-events-wave" viewBox="0 0 1440 84" fill="none" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M0 32C280 78 580 78 900 44C1160 16 1320 12 1440 24V84H0V32Z" fill="#eab348" fill-opacity="0.88"/>
+    <path d="M0 44C260 80 560 80 880 48C1150 22 1320 18 1440 30V84H0V44Z" fill="#0d7a7a"/>
+    <path d="M0 58C300 84 620 82 940 54C1180 34 1340 34 1440 46V84H0V58Z" fill="#f6f9fb"/>
+  </svg>
+</section>
+
+<!-- Upcoming Events & Notifications -->
+<section id="upcoming-events" class="py-5" style="background-color: #f6f9fb;">
   <div class="container-xl">
-    <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-3">
-      <div>
-        <h1 class="h2 fw-bold mb-1">{{ heading }}</h1>
-        <p class="text-body-secondary small mb-0">{{ subtitle }}</p>
-      </div>
-      <a href="/events/gallery" class="btn btn-sm btn-cv-outline"><i class="bi bi-images me-1"></i>Event Gallery</a>
+    <div class="text-center mb-4">
+      <h2 class="h2 cv-events-heading mb-2">Upcoming Events</h2>
+      <p class="text-body-secondary small mb-0">Be part of our upcoming conferences, celebrations and academic programs.</p>
     </div>
 
-    <div class="d-flex flex-wrap gap-2 mb-3">
-      <a href="/events" class="btn btn-sm {% if active_tab == 'all' %}btn-dark{% else %}btn-outline-secondary{% endif %}">All Events</a>
-      <a href="/events?type=conference" class="btn btn-sm {% if active_tab == 'conference' %}btn-dark{% else %}btn-outline-secondary{% endif %}">Conferences</a>
-      <a href="/events/workshops" class="btn btn-sm {% if active_tab == 'workshop' %}btn-dark{% else %}btn-outline-secondary{% endif %}">Workshops</a>
-      <a href="/events/webinars" class="btn btn-sm {% if active_tab == 'webinar' %}btn-dark{% else %}btn-outline-secondary{% endif %}">Webinars &amp; Seminars</a>
-      <a href="/events?type=fdp" class="btn btn-sm {% if active_tab == 'fdp' %}btn-dark{% else %}btn-outline-secondary{% endif %}">FDPs</a>
+    <!-- Filter Pills -->
+    <div class="d-flex flex-wrap justify-content-center gap-2 mb-4">
+      <a href="/events" class="cv-events-pill text-decoration-none {% if active_tab == 'all' %}active{% endif %}">
+        All Events
+      </a>
+      <a href="/events?type=conference" class="cv-events-pill text-decoration-none {% if active_tab == 'conference' %}active{% endif %}">
+        <i class="bi bi-trophy" aria-hidden="true"></i>Conferences
+      </a>
+      <a href="/events/workshops" class="cv-events-pill text-decoration-none {% if active_tab == 'workshop' %}active{% endif %}">
+        <i class="bi bi-tools" aria-hidden="true"></i>Workshops
+      </a>
+      <a href="/events/webinars" class="cv-events-pill text-decoration-none {% if active_tab == 'webinar' %}active{% endif %}">
+        <i class="bi bi-camera-video" aria-hidden="true"></i>Webinars &amp; Seminars
+      </a>
+      <a href="/events?type=fdp" class="cv-events-pill text-decoration-none {% if active_tab == 'fdp' %}active{% endif %}">
+        <i class="bi bi-mortarboard" aria-hidden="true"></i>FDPs
+      </a>
     </div>
 
-    <form method="get" action="{{ request.url.path }}" class="row g-2 align-items-end">
-      <div class="col-12 col-md-7">
-        <input name="q" value="{{ q }}" class="form-control" placeholder="Search events by title or topic...">
+    <!-- Compact Search & Scope Filter Bar -->
+    <form method="get" action="{{ request.url.path }}" class="row g-2 align-items-end justify-content-center mb-4 pb-1">
+      <div class="col-12 col-md-6 col-lg-5">
+        <input name="q" value="{{ q }}" class="form-control form-control-sm rounded-pill px-3" placeholder="Search events by title or topic...">
       </div>
-      <div class="col-12 col-md-3">
-        <select name="scope" class="form-select">
+      <div class="col-8 col-md-3 col-lg-2">
+        <select name="scope" class="form-select form-select-sm rounded-pill px-3">
           <option value="">All scopes</option>
           <option value="national" {% if scope == 'national' %}selected{% endif %}>National</option>
           <option value="international" {% if scope == 'international' %}selected{% endif %}>International</option>
         </select>
       </div>
-      <div class="col-12 col-md-2 d-grid">
-        <button type="submit" class="btn btn-cv-primary">Filter</button>
+      <div class="col-4 col-md-2 col-lg-2 d-grid">
+        <button type="submit" class="btn btn-sm rounded-pill fw-semibold text-white" style="background-color: #064457;">Filter</button>
       </div>
     </form>
+
+    <!-- Featured 2027 Announcements (from Curevita Event Notifications) -->
+    {% if is_main_portal %}
+      {% set featured_announcements = [
+        {
+          "category": "Management",
+          "cat_class": "cv-events-cat--amber",
+          "icon": "bi-briefcase-fill",
+          "title": "National Management Day 2027",
+          "date": "February 20, 2027",
+          "location": "Bhopal, MP, India",
+          "desc": "Celebrating excellence in leadership, strategy, and organizational innovation, our National Management Day 2027 program will feature keynote addresses by industry leaders, management case-study competitions, and interactive panel discussions on navigating modern business challenges. Students, faculty, and corporate professionals are welcome to attend.",
+          "note": "Observed widely on Feb 19–21; scheduled for February 20, 2027.",
+          "image": "/static/images/events/event-management-day-2027.jpg",
+          "cta_label": "Explore Details",
+          "cta_url": "/contact"
+        },
+        {
+          "category": "Science",
+          "cat_class": "cv-events-cat--sky",
+          "icon": "bi-stars",
+          "title": "National Science Day Celebrations 2027",
+          "date": "February 26 – 28, 2027",
+          "location": "Bhopal, MP, India",
+          "desc": "Commemorating Sir C. V. Raman's discovery of the Raman Effect (officially marked on February 28), we are hosting a three-day National Science Day festival from February 26 to 28, 2027 featuring live laboratory demonstrations, student science exhibitions, poster presentations, and expert lectures.",
+          "note": "",
+          "image": "/static/images/events/event-science-day-2027.jpg",
+          "cta_label": "Explore Details",
+          "cta_url": "/contact"
+        },
+        {
+          "category": "Health",
+          "cat_class": "cv-events-cat--teal",
+          "icon": "bi-heart-pulse-fill",
+          "title": "International Health Science Conference 2027",
+          "date": "March 20, 2027",
+          "location": "Bhopal, MP, India",
+          "desc": "Join global researchers, medical practitioners, public health experts, and academicians at the International Health Science Conference 2027—a premier platform to present cutting-edge research, exchange clinical insights, and foster cross-border collaborations across health sciences, allied medicine, and public health.",
+          "note": "Call for papers & delegate registration available.",
+          "image": "/static/images/events/event-health-conference-2027.jpg",
+          "cta_label": "Register / Submit",
+          "cta_url": "/events?type=conference"
+        },
+        {
+          "category": "Publication",
+          "cat_class": "cv-events-cat--indigo",
+          "icon": "bi-book-half",
+          "title": "Call for Chapters: Invitation for Edited Book (January 2027)",
+          "date": "Window Open: January 2027",
+          "location": "Online / Global",
+          "desc": "Researchers, faculty members, industry practitioners, and doctoral scholars are invited to contribute original, unpublished book chapters for our upcoming peer-reviewed edited volume. We welcome empirical studies, comprehensive reviews, and case-based analyses in science, healthcare, and management.",
+          "note": "Submit an abstract (250–300 words) with a brief author bio.",
+          "image": "/static/images/events/event-call-for-chapters-2027.jpg",
+          "cta_label": "Submit Chapter",
+          "cta_url": "/publishing/enquiry"
+        }
+      ] %}
+      <div class="row g-4 mb-5">
+        {% for item in featured_announcements %}
+          <div class="col-12 col-lg-6">
+            <article class="cv-events-feat-card">
+              <a href="{{ item.image }}" target="_blank" rel="noopener noreferrer" class="cv-events-feat-media" title="View full poster">
+                <img src="{{ item.image }}" alt="{{ item.title }}" loading="lazy">
+              </a>
+              <div class="cv-events-feat-body">
+                <span class="cv-events-cat {{ item.cat_class }}">
+                  <i class="bi {{ item.icon }}" aria-hidden="true"></i>{{ item.category }}
+                </span>
+                <h3 class="h5 fw-bold mb-2" style="color: #072c44;">{{ item.title }}</h3>
+                <p class="small text-body-secondary mb-2" style="line-height: 1.55;">{{ item.desc }}</p>
+                {% if item.note %}
+                  <p class="text-muted fst-italic mb-3" style="font-size: 0.76rem;">{{ item.note }}</p>
+                {% endif %}
+                <div class="mt-auto pt-2 border-top d-flex flex-wrap justify-content-between align-items-center gap-2 small">
+                  <div class="text-muted d-flex flex-wrap align-items-center gap-2" style="font-size: 0.78rem;">
+                    <span><i class="bi bi-calendar3 me-1" aria-hidden="true"></i>{{ item.date }}</span>
+                    <span><i class="bi bi-geo-alt me-1" aria-hidden="true"></i>{{ item.location }}</span>
+                  </div>
+                  <a href="{{ item.cta_url }}" class="cv-events-link text-decoration-none">
+                    {{ item.cta_label }} <i class="bi bi-arrow-right ms-1" aria-hidden="true"></i>
+                  </a>
+                </div>
+              </div>
+            </article>
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    <!-- Annual Award Nominations 2027 Banner -->
+    {% if is_main_portal %}
+      <div class="cv-events-award-banner p-4 p-md-5 mb-5">
+        <div class="row align-items-center g-4">
+          <div class="col-auto mx-auto mx-md-0">
+            <a href="/static/images/events/event-annual-awards-2027.jpg" target="_blank" rel="noopener noreferrer" class="d-block cv-events-award-poster" title="View full poster">
+              <img src="/static/images/events/event-annual-awards-2027.jpg" alt="Annual Award Nominations 2027" loading="lazy">
+            </a>
+          </div>
+          <div class="col">
+            <div class="mb-2">
+              <span class="cv-events-status-open">
+                <i class="bi bi-check-circle-fill" aria-hidden="true"></i>Open for Submissions
+              </span>
+            </div>
+            <h2 class="h3 cv-events-award-title mb-2">Annual Award Nominations 2027</h2>
+            <p class="small mb-2" style="color: rgba(241, 245, 249, 0.9); max-width: 66ch; line-height: 1.65;">
+              Nominations are now open for the 2027 Excellence Awards, recognizing outstanding contributions
+              across scientific research, academic leadership, healthcare innovation, and management practice.
+              Self-nominations and institutional nominations are both welcome.
+            </p>
+            <div class="small" style="color: rgba(243, 201, 105, 0.92);">
+              <i class="bi bi-file-earmark-text me-1" aria-hidden="true"></i>How to Nominate: Submit your nomination form, CV, and supporting achievements.
+            </div>
+          </div>
+          <div class="col-12 col-lg-auto text-lg-end">
+            <a href="/awards" class="btn cv-events-btn-gold text-nowrap">
+              Nominate Now <i class="bi bi-arrow-right ms-1" aria-hidden="true"></i>
+            </a>
+          </div>
+        </div>
+      </div>
+    {% endif %}
+
+    <!-- Scheduled Events Directory (DB-driven) -->
+    {% if events %}
+      <div class="mb-2">
+        {% if is_main_portal %}
+          <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-3">
+            <h3 class="h5 fw-bold mb-0" style="color: #072c44;">More Scheduled Events &amp; Programs</h3>
+            <span class="small text-muted">{{ events | length }} active</span>
+          </div>
+        {% endif %}
+        <div class="row g-4">
+          {% for ev in events %}
+            <div class="col-12 col-md-6 col-lg-4">
+              <article class="cv-card cv-card-hover p-4 h-100 d-flex flex-column">
+                <div class="d-flex justify-content-between align-items-center gap-2 mb-2">
+                  <span class="badge text-bg-light border">{{ ev.event_type_label }} &middot; {{ ev.scope_label }}</span>
+                  {{ badges.status_badge(ev.status) }}
+                </div>
+                <h3 class="h5 fw-bold mb-1">
+                  <a href="{{ ev.url }}" class="text-dark text-decoration-none">{{ ev.title }}</a>
+                </h3>
+                <div class="small text-muted mb-2">
+                  <i class="bi bi-calendar-event me-1" aria-hidden="true"></i>{{ ev.start_date }}{% if ev.end_date %} &ndash; {{ ev.end_date }}{% endif %}<br>
+                  <i class="bi bi-geo-alt me-1" aria-hidden="true"></i>{{ ev.mode_label }}{% if ev.venue %} &middot; {{ ev.venue }}{% endif %}
+                </div>
+                <p class="small text-body-secondary mb-3">{{ ev.summary }}</p>
+                <div class="mt-auto d-flex justify-content-between align-items-center gap-2 pt-2 border-top">
+                  <span class="small fw-semibold">
+                    {% if ev.is_free %}Free{% else %}{{ ev.fee_currency }} {{ "{:,.0f}".format(ev.fee_amount) }}{% endif %}
+                  </span>
+                  <a href="{{ ev.url }}" class="btn btn-sm btn-cv-primary">View Details</a>
+                </div>
+              </article>
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+    {% elif not is_main_portal %}
+      <div class="cv-card p-5 text-center text-body-secondary">No events matched your filters.</div>
+    {% endif %}
   </div>
 </section>
 
-<section class="cv-section">
-  <div class="container-xl">
-    <div class="row g-4">
-      {% for ev in events %}
-        <div class="col-12 col-md-6 col-lg-4">
-          <article class="cv-card p-4 h-100 d-flex flex-column">
-            <div class="d-flex justify-content-between align-items-center gap-2 mb-2">
-              <span class="badge text-bg-light border">{{ ev.event_type_label }} &middot; {{ ev.scope_label }}</span>
-              {{ badges.status_badge(ev.status) }}
-            </div>
-            <h2 class="h5 fw-bold mb-1">
-              <a href="{{ ev.url }}" class="text-dark text-decoration-none">{{ ev.title }}</a>
-            </h2>
-            <div class="small text-muted mb-2">
-              <i class="bi bi-calendar-event me-1"></i>{{ ev.start_date }}{% if ev.end_date %} &ndash; {{ ev.end_date }}{% endif %}<br>
-              <i class="bi bi-geo-alt me-1"></i>{{ ev.mode_label }}{% if ev.venue %} &middot; {{ ev.venue }}{% endif %}
-            </div>
-            <p class="small text-body-secondary mb-3">{{ ev.summary }}</p>
-            <div class="mt-auto d-flex justify-content-between align-items-center gap-2 pt-2 border-top">
-              <span class="small fw-semibold">
-                {% if ev.is_free %}Free{% else %}{{ ev.fee_currency }} {{ "{:,.0f}".format(ev.fee_amount) }}{% endif %}
-              </span>
-              <a href="{{ ev.url }}" class="btn btn-sm btn-cv-primary">View Details</a>
-            </div>
-          </article>
-        </div>
-      {% else %}
-        <div class="col-12">
-          <div class="cv-card p-5 text-center text-body-secondary">No events matched your filters.</div>
-        </div>
-      {% endfor %}
+<!-- Past Events & Highlights (2026 Awardees & Brand Ambassador News) -->
+{% if is_main_portal %}
+  <section class="py-5 bg-white border-top">
+    <div class="container-xl">
+      <div class="text-center mb-4">
+        <h2 class="h2 cv-events-heading mb-2">Past Events &amp; Highlights</h2>
+        <p class="text-body-secondary small mb-0">Celebrating Research &amp; Achievement &mdash; 2026 Brand Ambassador &amp; Award Recipients</p>
+      </div>
+
+      {% set highlights = [
+        {
+          "name": "Miss Samiksha Methei",
+          "award": "Brand Ambassador 2026",
+          "badge_class": "cv-events-cat--amber",
+          "details": "MBA, Student, LNCT College of Management, Bhopal, MP, India — Brand Ambassador for the year 2026 of Curevita Research, Bhopal, MP, India.",
+          "image": "/static/images/events/highlight-samiksha-methei.jpg",
+          "wide": False
+        },
+        {
+          "name": "Mrs Shashikala Patel",
+          "award": "Young Scientist Award",
+          "badge_class": "cv-events-cat--teal",
+          "details": "PhD Scholar, Department of Zoology, RKDF University, Bhopal, MP, India — Young Scientist Award, National Science Day 2026.",
+          "image": "/static/images/events/highlight-shashikala-patel.jpg",
+          "wide": False
+        },
+        {
+          "name": "Mr Ram Kumar Chaudhary",
+          "award": "Young Scientist Award",
+          "badge_class": "cv-events-cat--teal",
+          "details": "PhD Scholar, Department of Biotechnology, Bhabha University, Bhopal, MP, India — Young Scientist Award, SDGs International Conference 2026.",
+          "image": "/static/images/events/highlight-ram-kumar-chaudhary.jpg",
+          "wide": False
+        },
+        {
+          "name": "Miss Richa Sharma",
+          "award": "Young Scientist Award",
+          "badge_class": "cv-events-cat--teal",
+          "details": "Research Scholar, M.Tech-Dairy Technology Division, ICAR-National Dairy Research Institute, Karnal, Haryana-132001, India — SDGs International Conference 2026.",
+          "image": "/static/images/events/highlight-richa-sharma.jpg",
+          "wide": False
+        },
+        {
+          "name": "Mrs Anjali Chaodhary",
+          "award": "Young Scientist Award",
+          "badge_class": "cv-events-cat--sky",
+          "details": "Department of Dairy Science, BHU, UP, India — Young Scientist Award, International Health Science Conference 2026.",
+          "image": "/static/images/events/highlight-anjali-chaodhary.jpg",
+          "wide": False
+        },
+        {
+          "name": "Dr Sheetal Jain",
+          "award": "Horizon Spark Award",
+          "badge_class": "cv-events-cat--indigo",
+          "details": "Prof., LNCT College of Management, Bhopal, MP, India — Horizon Spark Award, SDGs International Conference 2026.",
+          "image": "/static/images/events/highlight-sheetal-jain.jpg",
+          "wide": True
+        },
+        {
+          "name": "MBA Students, LNCT College of Management",
+          "award": "Horizon Spark Award",
+          "badge_class": "cv-events-cat--indigo",
+          "details": "Awards to MBA Students, LNCT College of Management, Bhopal, MP, India — Horizon Spark Award, SDGs International Conference 2026.",
+          "image": "/static/images/events/highlight-mba-students-lnct.jpg",
+          "wide": True
+        }
+      ] %}
+
+      <div class="row g-3 g-md-4 mb-4">
+        {% for h in highlights[:5] %}
+          <div class="col-12 col-sm-6 col-lg">
+            <article class="cv-events-highlight-card">
+              <a href="{{ h.image }}" target="_blank" rel="noopener noreferrer" class="cv-events-highlight-img-wrap" title="View full photo">
+                <img src="{{ h.image }}" alt="{{ h.name }}" loading="lazy">
+              </a>
+              <div class="p-3 d-flex flex-column flex-grow-1">
+                <span class="cv-events-cat {{ h.badge_class }} mb-2">{{ h.award }}</span>
+                <h3 class="h6 fw-bold mb-1" style="color: #072c44; font-size: 0.92rem;">{{ h.name }}</h3>
+                <p class="text-body-secondary mb-0" style="font-size: 0.76rem; line-height: 1.45;">{{ h.details }}</p>
+              </div>
+            </article>
+          </div>
+        {% endfor %}
+      </div>
+
+      <div class="row g-3 g-md-4 mb-4">
+        {% for h in highlights[5:] %}
+          <div class="col-12 col-md-6">
+            <article class="cv-events-highlight-card">
+              <a href="{{ h.image }}" target="_blank" rel="noopener noreferrer" class="cv-events-highlight-img-wrap cv-events-highlight-img-wrap--wide" title="View full photo">
+                <img src="{{ h.image }}" alt="{{ h.name }}" loading="lazy">
+              </a>
+              <div class="p-3 d-flex flex-column flex-grow-1">
+                <span class="cv-events-cat {{ h.badge_class }} mb-2">{{ h.award }}</span>
+                <h3 class="h6 fw-bold mb-1" style="color: #072c44;">{{ h.name }}</h3>
+                <p class="small text-body-secondary mb-0">{{ h.details }}</p>
+              </div>
+            </article>
+          </div>
+        {% endfor %}
+      </div>
+
+      <div class="text-center">
+        <a href="/events/gallery" class="btn btn-cv-outline rounded-pill px-4">
+          <i class="bi bi-images me-1" aria-hidden="true"></i>View Full Event Gallery <i class="bi bi-arrow-right ms-1" aria-hidden="true"></i>
+        </a>
+      </div>
     </div>
-  </div>
-</section>
+  </section>
+{% endif %}
 {% endblock %}

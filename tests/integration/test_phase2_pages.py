@@ -75,14 +75,14 @@ def test_home_about_and_newsletter_pages(tmp_path: Path) -> None:
     app, _cfg, engine, _sf = _setup(tmp_path)
     client = TestClient(app)
 
-    # P01 Home renders banners, verified FHIMA journal link, news, testimonials, newsletter
+    # P01 Home renders banners, verified FHIMA journal link, news, testimonials (newsletter banner removed)
     home = client.get("/")
     assert home.status_code == 200
     assert "Advancing Research, Academic Publishing" in home.text
     assert "https://curevitajournals.com/fhim/home" in home.text
     assert 'rel="noopener noreferrer"' in home.text
     assert "Welcome to the New Curevita Research Platform" in home.text
-    assert "Subscribe to Our Newsletter" in home.text
+    assert "Subscribe to Our Newsletter" not in home.text
 
     # Newsletter form fallback redirects cleanly with confirmation banner
     csrf = client.cookies.get(CSRF_COOKIE_NAME) or ""

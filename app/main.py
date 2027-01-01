@@ -84,6 +84,7 @@ from app.views.public import collaboration as collab_views  # noqa: E402
 from app.views.public import contact as contact_views  # noqa: E402
 from app.views.public import earn as earn_views  # noqa: E402
 from app.views.public import events as events_views  # noqa: E402
+from app.views.public import free as free_views  # noqa: E402
 from app.views.public import help as help_views  # noqa: E402
 from app.views.public import incubator as incubator_views  # noqa: E402
 from app.views.public import journals_books as jb_views  # noqa: E402
@@ -219,6 +220,7 @@ def create_app(
     app.include_router(pub_views.router)
     app.include_router(jb_views.router)
     app.include_router(events_views.router)
+    app.include_router(free_views.router)
     app.include_router(help_views.router)
     app.include_router(incubator_views.router)
     app.include_router(awards_views.router)

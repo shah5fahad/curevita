@@ -18,6 +18,8 @@ from app.models.publishing import BookRegistration, PublishingEnquiry
 from app.scripts.seed import run_seed
 
 _MINIMAL_PDF = b"%PDF-1.4\n1 0 obj<<>>endobj\ntrailer<<>>\n%%EOF\n"
+_MINIMAL_DOCX = b"PK\x03\x04\x14\x00\x00\x00\x00\x00minimal-docx-payload"
+_MINIMAL_PNG = b"\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR"
 
 
 def _setup(tmp_path: Path):
@@ -77,16 +79,14 @@ def test_publishing_pages_enquiry_upload_book_registration_and_tracking(tmp_path
     app, engine, session_factory, upload_dir = _setup(tmp_path)
     client = TestClient(app)
 
-    # P05, P32–P41, P44 pages all return 200.
+    # P05, 6 active services, P40–P41, P44 pages all return 200.
     for path in (
         "/publishing",
-        "/publishing/writing-services",
         "/publishing/manuscript-writing",
         "/publishing/literature-review",
         "/publishing/thesis-support",
         "/publishing/editing-proofreading",
         "/publishing/book-publishing",
-        "/publishing/audio-books",
         "/publishing/multiformat",
         "/publishing/packages",
         "/publishing/authors",
@@ -97,8 +97,21 @@ def test_publishing_pages_enquiry_upload_book_registration_and_tracking(tmp_path
         resp = client.get(path)
         assert resp.status_code == 200, f"Failed {path}: {resp.status_code}"
 
+    # Retired services are hidden from the catalog and return 404.
+    assert client.get("/publishing/writing-services").status_code == 404
+    assert client.get("/publishing/audio-books").status_code == 404
     assert client.get("/publishing/unknown-service").status_code == 404
-    assert len(client.get("/api/v1/publishing/services").json()["data"]) == 8
+
+    services_resp = client.get("/api/v1/publishing/services").json()["data"]
+    assert len(services_resp) == 6
+    assert [s["title"] for s in services_resp] == [
+        "Research Paper Writing",
+        "Review Paper Writing",
+        "Thesis & Dissertation Writing",
+        "Editing & Proofreading",
+        "Book Publishing (ISBN / DOI)",
+        "Multiformat Publishing (Video, Audiobook Publishing with ISBN / DOI)",
+    ]
     assert len(client.get("/api/v1/publishing/packages").json()["data"]) == 4
     assert len(client.get("/api/v1/publishing/authors?spotlight=true").json()["data"]) == 3
 
@@ -197,20 +210,141 @@ def test_publishing_pages_enquiry_upload_book_registration_and_tracking(tmp_path
     assert login_resp.status_code == 303
     csrf = client.cookies.get(CSRF_COOKIE_NAME) or csrf
 
-    assert client.get("/publishing/book-registration").status_code == 200
+    bkr_page = client.get("/publishing/book-registration")
+    assert bkr_page.status_code == 200
+    assert "Upload Payment Proof" in bkr_page.text
+    assert "Add Author" in bkr_page.text
+    assert "/static/js/pages/book_registration.js" in bkr_page.text
+    assert 'id="authors-grid"' in bkr_page.text
+    assert "0 / 5 added" in bkr_page.text
+    assert client.get("/static/js/pages/book_registration.js").status_code == 200
+
+    author_form_fields = {
+        "author_name": ["Dr. Sample Author", "Dr. Co Author"],
+        "author_organization": ["Curevita Institute", "National Pharma Lab"],
+        "author_orcid": ["", "0000-0002-3456-7890"],
+        "author_email": ["author1@example.edu", "coauthor@example.edu"],
+        "author_whatsapp": ["+919999900001", "+919999900002"],
+        "author_mailing_address": ["123 Research Rd, Pune", "456 Science Ave, Delhi"],
+        "author_profile": ["Lead pharmacologist.", "Bioanalytical specialist."],
+        "corresponding_author_index": "1",
+    }
+    base_bkr_data = {
+        "_csrf_token": csrf,
+        "working_title": "Handbook of Analytical Pharmacology",
+        "genre_subject": "Pharmacology",
+        "book_format": "multiformat",
+        "estimated_pages": "320",
+        "language": "English",
+        "synopsis": "Comprehensive textbook covering chromatography and bioanalysis.",
+        "package_slug": "standard-book",
+        **author_form_fields,
+    }
+
+    # More than 5 authors is rejected with 422.
+    six_authors_data = {
+        **base_bkr_data,
+        "author_name": [f"Author {i}" for i in range(1, 7)],
+        "author_organization": [f"Org {i}" for i in range(1, 7)],
+        "author_orcid": ["" for _ in range(6)],
+        "author_email": [f"a{i}@example.edu" for i in range(1, 7)],
+        "author_whatsapp": [f"+91999990000{i}" for i in range(1, 7)],
+        "author_mailing_address": [f"Street {i}, City" for i in range(1, 7)],
+        "author_profile": [f"Short profile for author {i}." for i in range(1, 7)],
+        "corresponding_author_index": "0",
+    }
+    too_many_authors = client.post(
+        "/publishing/book-registration",
+        data=six_authors_data,
+        files={
+            "document": ("toc.docx", _MINIMAL_DOCX, "application/vnd.openxmlformats-officedocument.wordprocessingml.document"),
+            "payment_proof": ("receipt.png", _MINIMAL_PNG, "image/png"),
+        },
+    )
+    assert too_many_authors.status_code == 422
+    assert "maximum of 5" in too_many_authors.text.lower()
+
+    # Missing corresponding author fails with 422.
+    no_corr_data = {k: v for k, v in base_bkr_data.items() if k != "corresponding_author_index"}
+    missing_corr = client.post(
+        "/publishing/book-registration",
+        data=no_corr_data,
+        files={
+            "document": ("toc.docx", _MINIMAL_DOCX, "application/vnd.openxmlformats-officedocument.wordprocessingml.document"),
+            "payment_proof": ("receipt.png", _MINIMAL_PNG, "image/png"),
+        },
+    )
+    assert missing_corr.status_code == 422
+    assert "corresponding author" in missing_corr.text.lower()
+
+    # Missing required author field (e.g. organization) fails with 422.
+    missing_org_data = {**base_bkr_data, "author_organization": ["", "National Pharma Lab"]}
+    missing_org = client.post(
+        "/publishing/book-registration",
+        data=missing_org_data,
+        files={
+            "document": ("toc.docx", _MINIMAL_DOCX, "application/vnd.openxmlformats-officedocument.wordprocessingml.document"),
+            "payment_proof": ("receipt.png", _MINIMAL_PNG, "image/png"),
+        },
+    )
+    assert missing_org.status_code == 422
+    assert "organization" in missing_org.text.lower()
+
+    # Missing mandatory payment proof fails with 400.
+    missing_proof = client.post(
+        "/publishing/book-registration",
+        data=base_bkr_data,
+        files={"document": ("toc.docx", _MINIMAL_DOCX, "application/vnd.openxmlformats-officedocument.wordprocessingml.document")},
+    )
+    assert missing_proof.status_code == 400
+    assert "payment proof" in missing_proof.text.lower()
+
+    # PDF is rejected for Proposal / Sample Chapter (only DOC/DOCX allowed).
+    wrong_prop_type = client.post(
+        "/publishing/book-registration",
+        data=base_bkr_data,
+        files={
+            "document": ("toc.pdf", _MINIMAL_PDF, "application/pdf"),
+            "payment_proof": ("receipt.png", _MINIMAL_PNG, "image/png"),
+        },
+    )
+    assert wrong_prop_type.status_code == 415
+
+    # DOCX is rejected for Payment Proof (only PDF/JPG/PNG allowed).
+    wrong_proof_type = client.post(
+        "/publishing/book-registration",
+        data=base_bkr_data,
+        files={
+            "document": ("toc.docx", _MINIMAL_DOCX, "application/vnd.openxmlformats-officedocument.wordprocessingml.document"),
+            "payment_proof": ("receipt.docx", _MINIMAL_DOCX, "application/vnd.openxmlformats-officedocument.wordprocessingml.document"),
+        },
+    )
+    assert wrong_proof_type.status_code == 415
+
+    # Payment Proof > 5 MB is rejected with 413 mentioning 5 MB.
+    oversized_proof = client.post(
+        "/publishing/book-registration",
+        data=base_bkr_data,
+        files={
+            "document": ("toc.docx", _MINIMAL_DOCX, "application/vnd.openxmlformats-officedocument.wordprocessingml.document"),
+            "payment_proof": (
+                "big.png",
+                _MINIMAL_PNG + (b"\x00" * (5 * 1024 * 1024)),
+                "image/png",
+            ),
+        },
+    )
+    assert oversized_proof.status_code == 413
+    assert "5 MB" in oversized_proof.text
+
+    # Valid submission with multiple authors, DOCX proposal, and PNG payment proof.
     bkr_resp = client.post(
         "/publishing/book-registration",
-        data={
-            "_csrf_token": csrf,
-            "working_title": "Handbook of Analytical Pharmacology",
-            "genre_subject": "Pharmacology",
-            "book_format": "multiformat",
-            "estimated_pages": "320",
-            "language": "English",
-            "synopsis": "Comprehensive textbook covering chromatography and bioanalysis.",
-            "package_slug": "standard-book",
+        data=base_bkr_data,
+        files={
+            "document": ("toc.docx", _MINIMAL_DOCX, "application/vnd.openxmlformats-officedocument.wordprocessingml.document"),
+            "payment_proof": ("receipt.png", _MINIMAL_PNG, "image/png"),
         },
-        files={"document": ("toc.pdf", _MINIMAL_PDF, "application/pdf")},
     )
     assert bkr_resp.status_code == 200
     assert "CRN-BKR-" in bkr_resp.text
@@ -220,6 +354,17 @@ def test_publishing_pages_enquiry_upload_book_registration_and_tracking(tmp_path
             select(BookRegistration).where(BookRegistration.contact_email == "author@curevita.test")
         )
         assert bkr is not None
+        assert len(bkr.authors_json) == 2
+        assert bkr.authors_json[0]["name"] == "Dr. Sample Author"
+        assert bkr.authors_json[0]["orcid"] == ""
+        assert bkr.authors_json[0]["is_corresponding"] is False
+        assert bkr.authors_json[1]["email"] == "coauthor@example.edu"
+        assert bkr.authors_json[1]["orcid"] == "0000-0002-3456-7890"
+        assert bkr.authors_json[1]["is_corresponding"] is True
+        assert bkr.co_authors == "Dr. Sample Author, Dr. Co Author"
+        assert bkr.proposal_file_id is not None
+        assert bkr.payment_proof_file_id is not None
+        assert len(bkr.attachment_ids_json) == 2
         bkr_ref = bkr.reference_no
 
     trk_bkr = client.get(

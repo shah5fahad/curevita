@@ -195,8 +195,37 @@ def test_adm04_rbac_pages_sections_menus_seo_and_export(tmp_path: Path) -> None:
 
         content_html = ed.get("/admin/content?q=Ethics&status=published")
         assert content_html.status_code == 200
+        assert "Founder Photo (About Page)" in content_html.text
         assert "Research Ethics" in content_html.text
         assert "Research Ethics – Curevita" in content_html.text
+
+        # Founder photo upload -> public serve -> rendered on /about -> remove
+        png_bytes = b"\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDRfounder"
+        upload_resp = ed.post(
+            "/admin/content/founder-photo",
+            data={"_csrf_token": csrf},
+            files={"photo": ("founder.png", png_bytes, "image/png")},
+            follow_redirects=False,
+        )
+        assert upload_resp.status_code == 303
+        about_with_photo = ed.get("/about")
+        assert about_with_photo.status_code == 200
+        assert "/about/founder-photo/" in about_with_photo.text
+        import re
+        match = re.search(r"/about/founder-photo/(\d+)", about_with_photo.text)
+        assert match is not None
+        served = user_client.get(match.group(0))
+        assert served.status_code == 200
+        assert served.headers["x-content-type-options"] == "nosniff"
+        assert "inline" in served.headers["content-disposition"]
+
+        rm_resp = ed.post(
+            "/admin/content/founder-photo",
+            data={"_csrf_token": csrf, "remove_photo": "1"},
+            follow_redirects=False,
+        )
+        assert rm_resp.status_code == 303
+        assert "/about/founder-photo/" not in ed.get("/about").text
 
         # CSV export
         csv_resp = ed.get("/admin/content/pages/export?status=published")

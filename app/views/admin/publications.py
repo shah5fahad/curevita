@@ -1,10 +1,12 @@
 """Admin HTML views for ADM10 Publications Management (publishing.manage)."""
 
 from fastapi import APIRouter, Depends, Form, Request, Response
+from fastapi.responses import FileResponse
 from sqlalchemy.orm import Session
 
+from app.core.config import Settings
 from app.core.database import get_db
-from app.core.dependencies import get_optional_user, require_login_redirect
+from app.core.dependencies import get_app_settings, get_optional_user, require_login_redirect
 from app.core.exceptions import AppError, ForbiddenError
 from app.core.templates import render_template
 from app.models.identity import User
@@ -14,6 +16,7 @@ from app.services.admin_publications_service import (
     VALID_PUB_ENQUIRY_STATUSES,
     AdminPublicationsService,
 )
+from app.services.file_service import FileService
 
 router = APIRouter(prefix="/admin/publications", tags=["admin-publications"])
 
@@ -39,6 +42,7 @@ def admin_publications_index(
     request: Request,
     q: str = "",
     status: str = "",
+    tab: str = "",
     edit_package: int | None = None,
     msg: str = "",
     err: str = "",
@@ -49,13 +53,28 @@ def admin_publications_index(
     if guard is not None:
         return guard
     svc = AdminPublicationsService(db)
+    packages = svc.list_packages()
+    enquiries = svc.list_enquiries(q=q, status=status, page=1, per_page=50).items
+    book_registrations = svc.list_book_registrations(q=q, page=1, per_page=50).items
+    rich = svc.build_rich_view_context(
+        enquiries=enquiries,
+        book_registrations=book_registrations,
+        packages=packages,
+    )
+    active_tab = tab.strip().lower()
+    if edit_package is not None:
+        active_tab = "packages"
+    elif active_tab not in ("books", "enquiries", "packages"):
+        active_tab = "books"
     return render_template(
         request,
         "admin/publications.html",
         {
-            "packages": svc.list_packages(),
-            "enquiries": svc.list_enquiries(q=q, status=status, page=1, per_page=50).items,
-            "book_registrations": svc.list_book_registrations(q=q, page=1, per_page=50).items,
+            "packages": packages,
+            "enquiries": enquiries,
+            "book_registrations": book_registrations,
+            **rich,
+            "active_tab": active_tab,
             "editing_package": svc.get_package(edit_package) if edit_package else None,
             "enquiry_statuses": VALID_PUB_ENQUIRY_STATUSES,
             "book_reg_statuses": VALID_BOOK_REG_STATUSES,
@@ -63,6 +82,30 @@ def admin_publications_index(
             "selected_status": status,
             "message": msg or None,
             "error": err or None,
+        },
+    )
+
+
+@router.get("/files/{file_id}/download", response_model=None)
+def admin_publication_file_download(
+    file_id: int,
+    request: Request,
+    user: User | None = Depends(get_optional_user),
+    db: Session = Depends(get_db),
+    cfg: Settings = Depends(get_app_settings),
+) -> Response:
+    guard = _check_access(request, user)
+    if guard is not None:
+        return guard
+    assert user is not None
+    file_rec, disk_path = FileService(db, app_settings=cfg).get_download_target(file_id, user)
+    return FileResponse(
+        path=disk_path,
+        media_type=file_rec.mime_type,
+        filename=file_rec.original_name,
+        headers={
+            "Content-Disposition": f'attachment; filename="{file_rec.original_name}"',
+            "X-Content-Type-Options": "nosniff",
         },
     )
 
@@ -103,8 +146,8 @@ def admin_package_save(
             is_active=is_active.lower() in ("1", "true", "on", "yes"),
         )
     except AppError as exc:
-        return flash_redirect("/admin/publications", err=exc.message)
-    return flash_redirect("/admin/publications", msg="Publication package saved.")
+        return flash_redirect("/admin/publications?tab=packages", err=exc.message)
+    return flash_redirect("/admin/publications?tab=packages", msg="Publication package saved.")
 
 
 @router.post("/packages/{package_id}/delete", response_model=None)
@@ -119,7 +162,7 @@ def admin_package_delete(
         return guard
     assert user is not None
     AdminPublicationsService(db).delete_package(user, package_id)
-    return flash_redirect("/admin/publications", msg="Package deleted.")
+    return flash_redirect("/admin/publications?tab=packages", msg="Package deleted.")
 
 
 @router.post("/enquiries/{enquiry_id}/status", response_model=None)
@@ -137,8 +180,10 @@ def admin_pub_enquiry_status(
     try:
         row = AdminPublicationsService(db).update_enquiry_status(user, enquiry_id, status)
     except AppError as exc:
-        return flash_redirect("/admin/publications", err=exc.message)
-    return flash_redirect("/admin/publications", msg=f"Enquiry {row.reference_no} updated.")
+        return flash_redirect("/admin/publications?tab=enquiries", err=exc.message)
+    return flash_redirect(
+        "/admin/publications?tab=enquiries", msg=f"Enquiry {row.reference_no} updated."
+    )
 
 
 @router.post("/book-registrations/{reg_id}/status", response_model=None)
@@ -156,8 +201,10 @@ def admin_book_reg_status(
     try:
         row = AdminPublicationsService(db).update_book_reg_status(user, reg_id, status)
     except AppError as exc:
-        return flash_redirect("/admin/publications", err=exc.message)
-    return flash_redirect("/admin/publications", msg=f"Book reg {row.reference_no} updated.")
+        return flash_redirect("/admin/publications?tab=books", err=exc.message)
+    return flash_redirect(
+        "/admin/publications?tab=books", msg=f"Book reg {row.reference_no} updated."
+    )
 
 
 @router.get("/enquiries/export", response_model=None)

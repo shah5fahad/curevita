@@ -1,87 +1,435 @@
 {% extends "public/base_public.html" %}
-{% block title %}CurevitaHelp – Careers, Research &amp; Directory – {{ app_name }}{% endblock %}
+{% block title %}CurevitaHelp – Career, Research &amp; Academic Ecosystem – {{ app_name }}{% endblock %}
+
+{% block extra_css %}
+  <link href="/static/css/pages/help.css" rel="stylesheet">
+{% endblock %}
 
 {% block content %}
-<section class="py-5 bg-cv-navy text-white">
-  <div class="container-xl">
-    <h1 class="display-6 fw-bold mb-2">CurevitaHelp</h1>
-    <p class="lead opacity-75 mb-4">Academic jobs, research fellowships, internships, institutional directory, and promotional plans.</p>
-    <div class="d-flex flex-wrap gap-2">
-      <a href="/curevitahelp/careers" class="btn btn-cv-primary">Careers</a>
-      <a href="/curevitahelp/research" class="btn btn-outline-light">Research &amp; Fellowships</a>
-      <a href="/curevitahelp/internships" class="btn btn-outline-light">Internships</a>
-      <a href="/curevitahelp/institutions" class="btn btn-outline-light">Institutional Directory</a>
-      <a href="/curevitahelp/plans" class="btn btn-outline-light">Plans &amp; Advertising</a>
-    </div>
-  </div>
-</section>
+<div class="cv-help-page">
 
-<section class="cv-section">
-  <div class="container-xl">
-    <div class="row g-4">
-      <div class="col-12 col-lg-4">
-        <div class="cv-card p-4 h-100">
-          <div class="d-flex justify-content-between align-items-center mb-3">
-            <h2 class="h5 fw-bold mb-0">Latest Careers</h2>
-            <a href="/curevitahelp/careers" class="small">View all</a>
+  <!-- Hero Section -->
+  <section class="cv-help-hero">
+    <div class="container-xl">
+      <div class="row align-items-center g-4 g-lg-5">
+        <div class="col-12 col-lg-6">
+          <div class="cv-help-brand-mark">
+            <span class="cv-help-brand-icon"><i class="bi bi-mortarboard-fill" aria-hidden="true"></i></span>
+            <span class="cv-help-brand-name">CurevitaHelp</span>
           </div>
-          {% for o in careers %}
-            <div class="border-bottom py-2">
-              <a href="/curevitahelp/opportunities/{{ o.slug }}" class="fw-semibold d-block">{{ o.title }}</a>
-              <div class="small text-muted">{{ o.organization }}{% if o.location %} &middot; {{ o.location }}{% endif %}</div>
-            </div>
-          {% else %}
-            <p class="small text-body-secondary mb-0">No active career openings right now.</p>
-          {% endfor %}
+
+          <h1 class="cv-help-hero-title mb-3">
+            Career, Research &amp; Academic Ecosystem
+          </h1>
+          <p class="cv-help-hero-sub mb-4">
+            Empowering Researchers, Students, and Educational Institutions Through Real-Time Opportunities &amp; Strategic Visibility
+          </p>
+
+          <div class="d-flex flex-column gap-2 align-items-start mb-4">
+            <span class="cv-help-pill"><i class="bi bi-bell-fill text-info" aria-hidden="true"></i>100% Free Career &amp; Research Alerts</span>
+            <span class="cv-help-pill"><i class="bi bi-megaphone-fill" style="color: var(--hp-mint);" aria-hidden="true"></i>ByteBio Institutional Promotional Network</span>
+            <span class="cv-help-pill"><i class="bi bi-briefcase-fill text-warning" aria-hidden="true"></i>Jobs &bull; Fellowships &bull; Internships &bull; Admissions</span>
+          </div>
+
+          <div class="d-flex flex-wrap gap-2">
+            <a href="/curevitahelp/careers" class="btn btn-help-mint">
+              <i class="bi bi-briefcase me-1" aria-hidden="true"></i>Careers
+            </a>
+            <a href="/curevitahelp/research" class="btn btn-help-outline-light">
+              Research &amp; Fellowships
+            </a>
+            <a href="/curevitahelp/internships" class="btn btn-help-outline-light">
+              Internships
+            </a>
+            <a href="/curevitahelp/institutions" class="btn btn-help-outline-light">
+              Institutional Directory
+            </a>
+            <a href="/curevitahelp/plans" class="btn btn-help-outline-light">
+              Plans &amp; Advertising
+            </a>
+          </div>
         </div>
-      </div>
 
-      <div class="col-12 col-lg-4">
-        <div class="cv-card p-4 h-100">
-          <div class="d-flex justify-content-between align-items-center mb-3">
-            <h2 class="h5 fw-bold mb-0">Research &amp; PhD</h2>
-            <a href="/curevitahelp/research" class="small">View all</a>
+        <div class="col-12 col-lg-6">
+          <div class="cv-help-hero-visual">
+            <img
+              src="/static/images/help/help-hero-visual.jpg"
+              alt="CurevitaHelp ecosystem showing Free Alerts for Scholars (JRF, SRF, Jobs), ByteBio Outreach for Universities &amp; Hospitals, and Real-Time Academic Opportunities"
+              loading="eager"
+            >
           </div>
-          {% for o in research %}
-            <div class="border-bottom py-2">
-              <a href="/curevitahelp/opportunities/{{ o.slug }}" class="fw-semibold d-block">{{ o.title }}</a>
-              <div class="small text-muted">{{ o.organization }}{% if o.closing_date %} &middot; closes {{ o.closing_date }}{% endif %}</div>
-            </div>
-          {% else %}
-            <p class="small text-body-secondary mb-0">No active research fellowships right now.</p>
-          {% endfor %}
-        </div>
-      </div>
-
-      <div class="col-12 col-lg-4">
-        <div class="cv-card p-4 h-100">
-          <div class="d-flex justify-content-between align-items-center mb-3">
-            <h2 class="h5 fw-bold mb-0">Internships</h2>
-            <a href="/curevitahelp/internships" class="small">View all</a>
-          </div>
-          {% for o in internships %}
-            <div class="border-bottom py-2">
-              <a href="/curevitahelp/opportunities/{{ o.slug }}" class="fw-semibold d-block">{{ o.title }}</a>
-              <div class="small text-muted">{{ o.organization }}{% if o.location %} &middot; {{ o.location }}{% endif %}</div>
-            </div>
-          {% else %}
-            <p class="small text-body-secondary mb-0">No active internship openings right now.</p>
-          {% endfor %}
         </div>
       </div>
     </div>
+  </section>
 
-    <div class="cv-card p-4 mt-4 d-flex flex-wrap justify-content-between align-items-center gap-3">
-      <div>
-        <h2 class="h5 fw-bold mb-1">Institutional Directory &amp; Advertising</h2>
-        <p class="small text-body-secondary mb-0">Browse approved universities, hospitals, and labs — or submit your institution and promote opportunities.</p>
-      </div>
-      <div class="d-flex flex-wrap gap-2">
-        <a href="/curevitahelp/institutions" class="btn btn-sm btn-cv-outline">Browse Directory</a>
-        <a href="/curevitahelp/institutions/submit" class="btn btn-sm btn-cv-primary">Submit Institution</a>
-        <a href="/curevitahelp/plans" class="btn btn-sm btn-outline-secondary">Promotional Plans</a>
+  <!-- About & Two Core Missions -->
+  <section class="cv-help-section">
+    <div class="container-xl">
+      <div class="cv-help-about-card">
+        <div class="row align-items-center g-4">
+          <div class="col-12 col-md-auto text-center">
+            <div class="cv-help-emblem-box">
+              <img src="/static/images/help/help-emblem.png" alt="CurevitaHelp Emblem" loading="lazy">
+            </div>
+          </div>
+          <div class="col-12 col-md">
+            <span class="cv-help-eyebrow mb-1">About CurevitaHelp</span>
+            <h2 class="h3 fw-bold mb-3" style="color: var(--hp-navy);">Bridging Scientific Talent &amp; Premier Institutions</h2>
+            <div class="cv-help-mission-strip mb-3">
+              <strong>Two Core Missions, One Ecosystem:</strong>
+              100% free career &amp; research alerts for learners and scholars — paired with high-impact promotional visibility (<strong>ByteBio</strong>) for universities, hospitals, coaching centers, and research institutes.
+            </div>
+            <p class="mb-0" style="color: var(--hp-text-muted); line-height: 1.7;">
+              CurevitaHelp is a dedicated career, research, and institutional outreach initiative built to bridge the gap
+              between emerging scientific talent and premier academic or healthcare organizations. Across life sciences,
+              biotechnology, healthcare, and multidisciplinary research, it combines zero-cost opportunity discovery with
+              targeted institutional amplification.
+            </p>
+          </div>
+        </div>
       </div>
     </div>
-  </div>
-</section>
+  </section>
+
+  <!-- Live Opportunities Feed (DB-driven) -->
+  <section class="cv-help-section cv-help-section--white">
+    <div class="container-xl">
+      <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-4">
+        <div>
+          <span class="cv-help-eyebrow mb-1">Real-Time Alerts</span>
+          <h2 class="cv-help-heading mb-0">Live Opportunities Hub</h2>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+          <a href="/curevitahelp/careers" class="btn btn-sm btn-help-navy-outline">All Careers</a>
+          <a href="/curevitahelp/research" class="btn btn-sm btn-help-navy-outline">All Fellowships</a>
+          <a href="/curevitahelp/internships" class="btn btn-sm btn-help-navy-outline">All Internships</a>
+        </div>
+      </div>
+
+      <div class="row g-4">
+        <div class="col-12 col-lg-4">
+          <div class="cv-help-card">
+            <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom">
+              <div class="d-flex align-items-center gap-2">
+                <i class="bi bi-briefcase-fill fs-5" style="color: var(--hp-teal);" aria-hidden="true"></i>
+                <h3 class="h6 fw-bold mb-0" style="color: var(--hp-navy);">Latest Careers</h3>
+              </div>
+              <a href="/curevitahelp/careers" class="small fw-semibold" style="color: var(--hp-teal);">View all &rarr;</a>
+            </div>
+            {% for o in careers %}
+              <div class="cv-help-opp-item">
+                <a href="/curevitahelp/opportunities/{{ o.slug }}" class="cv-help-opp-link text-decoration-none">{{ o.title }}</a>
+                <div class="small text-muted">{{ o.organization }}{% if o.location %} &middot; {{ o.location }}{% endif %}</div>
+              </div>
+            {% else %}
+              <p class="small text-body-secondary mb-0">No active career openings right now.</p>
+            {% endfor %}
+          </div>
+        </div>
+
+        <div class="col-12 col-lg-4">
+          <div class="cv-help-card">
+            <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom">
+              <div class="d-flex align-items-center gap-2">
+                <i class="bi bi-mortarboard-fill fs-5" style="color: var(--hp-teal);" aria-hidden="true"></i>
+                <h3 class="h6 fw-bold mb-0" style="color: var(--hp-navy);">Research &amp; PhD</h3>
+              </div>
+              <a href="/curevitahelp/research" class="small fw-semibold" style="color: var(--hp-teal);">View all &rarr;</a>
+            </div>
+            {% for o in research %}
+              <div class="cv-help-opp-item">
+                <a href="/curevitahelp/opportunities/{{ o.slug }}" class="cv-help-opp-link text-decoration-none">{{ o.title }}</a>
+                <div class="small text-muted">{{ o.organization }}{% if o.closing_date %} &middot; closes {{ o.closing_date }}{% endif %}</div>
+              </div>
+            {% else %}
+              <p class="small text-body-secondary mb-0">No active research fellowships right now.</p>
+            {% endfor %}
+          </div>
+        </div>
+
+        <div class="col-12 col-lg-4">
+          <div class="cv-help-card">
+            <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom">
+              <div class="d-flex align-items-center gap-2">
+                <i class="bi bi-person-workspace fs-5" style="color: var(--hp-teal);" aria-hidden="true"></i>
+                <h3 class="h6 fw-bold mb-0" style="color: var(--hp-navy);">Internships</h3>
+              </div>
+              <a href="/curevitahelp/internships" class="small fw-semibold" style="color: var(--hp-teal);">View all &rarr;</a>
+            </div>
+            {% for o in internships %}
+              <div class="cv-help-opp-item">
+                <a href="/curevitahelp/opportunities/{{ o.slug }}" class="cv-help-opp-link text-decoration-none">{{ o.title }}</a>
+                <div class="small text-muted">{{ o.organization }}{% if o.location %} &middot; {{ o.location }}{% endif %}</div>
+              </div>
+            {% else %}
+              <p class="small text-body-secondary mb-0">No active internship openings right now.</p>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+
+      {% if institutions %}
+        <div class="mt-4 pt-2">
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <h3 class="h5 fw-bold mb-0" style="color: var(--hp-navy);">Featured Institutions in the Directory</h3>
+            <a href="/curevitahelp/institutions" class="small fw-semibold" style="color: var(--hp-teal);">Browse full directory &rarr;</a>
+          </div>
+          <div class="row g-3">
+            {% for inst in institutions %}
+              <div class="col-12 col-md-6 col-lg-3">
+                <a href="/curevitahelp/institutions/{{ inst.slug }}" class="cv-help-card d-block text-decoration-none p-3">
+                  <span class="badge rounded-pill mb-2" style="background: #e6f7f6; color: var(--hp-teal);">{{ inst.institution_type | replace("_", " ") | title }}</span>
+                  <div class="fw-bold small mb-1" style="color: var(--hp-navy);">{{ inst.name }}</div>
+                  <div class="text-muted" style="font-size: 0.78rem;"><i class="bi bi-geo-alt me-1" aria-hidden="true"></i>{{ inst.city }}{% if inst.state %}, {{ inst.state }}{% endif %}</div>
+                </a>
+              </div>
+            {% endfor %}
+          </div>
+        </div>
+      {% endif %}
+    </div>
+  </section>
+
+  <!-- Two Core Wings: 1. Free Updates & 2. ByteBio Promotional Network -->
+  <section class="cv-help-section">
+    <div class="container-xl">
+      <div class="row g-4">
+        <!-- Wing 1 -->
+        <div class="col-12 col-lg-6">
+          <div class="cv-help-pillar-card cv-help-pillar-card--free">
+            <div class="d-flex align-items-start justify-content-between gap-3 mb-3">
+              <div class="d-flex align-items-center gap-3">
+                <span class="cv-help-icon-circle"><i class="bi bi-bell-fill" aria-hidden="true"></i></span>
+                <div>
+                  <span class="cv-help-badge-free mb-1 d-inline-block">For Students, Scholars &amp; Professionals — 100% Free</span>
+                  <h2 class="h4 fw-bold mb-0" style="color: var(--hp-navy);">1. Free Career &amp; Research Updates</h2>
+                </div>
+              </div>
+            </div>
+            <p class="small mb-3" style="color: var(--hp-text-muted); line-height: 1.65;">
+              Timely, verified information makes the difference in competitive scientific careers. CurevitaHelp curates and distributes real-time alerts at zero cost:
+            </p>
+            <ul class="list-unstyled d-flex flex-column gap-3 mb-4 flex-grow-1">
+              <li class="d-flex gap-2">
+                <i class="bi bi-check-circle-fill mt-1 flex-shrink-0" style="color: var(--hp-teal-bright);" aria-hidden="true"></i>
+                <span class="small" style="color: #1f3b4d; line-height: 1.6;">
+                  <strong>Academic &amp; Industry Job Alerts:</strong> Faculty openings, research associate roles, lab technician positions, and corporate R&amp;D vacancies across government and private sectors.
+                </span>
+              </li>
+              <li class="d-flex gap-2">
+                <i class="bi bi-check-circle-fill mt-1 flex-shrink-0" style="color: var(--hp-teal-bright);" aria-hidden="true"></i>
+                <span class="small" style="color: #1f3b4d; line-height: 1.6;">
+                  <strong>Project Positions &amp; Fellowships:</strong> Funded research roles (JRF, SRF, Project Assistant) under national and international agencies, plus Ph.D. admission announcements.
+                </span>
+              </li>
+              <li class="d-flex gap-2">
+                <i class="bi bi-check-circle-fill mt-1 flex-shrink-0" style="color: var(--hp-teal-bright);" aria-hidden="true"></i>
+                <span class="small" style="color: #1f3b4d; line-height: 1.6;">
+                  <strong>Walk-In Interviews &amp; Internships:</strong> Short-term training, dissertation opportunities, and immediate hiring drives.
+                </span>
+              </li>
+            </ul>
+            <div class="d-flex flex-wrap gap-2 pt-2 border-top">
+              <a href="/curevitahelp/careers" class="btn btn-sm btn-help-teal">Explore Jobs</a>
+              <a href="/curevitahelp/research" class="btn btn-sm btn-help-navy-outline">Fellowships &amp; PhD</a>
+              <a href="/curevitahelp/internships" class="btn btn-sm btn-help-navy-outline">Internships</a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Wing 2: ByteBio -->
+        <div class="col-12 col-lg-6">
+          <div class="cv-help-pillar-card cv-help-pillar-card--bytebio">
+            <div class="d-flex align-items-start justify-content-between gap-3 mb-3">
+              <div class="d-flex align-items-center gap-3">
+                <span class="cv-help-icon-circle cv-help-icon-circle--dark"><i class="bi bi-megaphone-fill" aria-hidden="true"></i></span>
+                <div>
+                  <span class="cv-help-badge-paid mb-1 d-inline-block">Targeted Outreach &amp; Paid Visibility for Institutions</span>
+                  <h2 class="h4 fw-bold mb-0 text-white">2. ByteBio Promotional Network</h2>
+                </div>
+              </div>
+            </div>
+            <p class="small mb-3" style="color: rgba(230, 248, 250, 0.85); line-height: 1.65;">
+              ByteBio is CurevitaHelp’s specialized advertising and outreach wing for academic, clinical, and skill-development organizations seeking qualified science, medical, and technology audiences:
+            </p>
+            <ul class="list-unstyled d-flex flex-column gap-3 mb-4 flex-grow-1">
+              <li class="d-flex gap-2">
+                <i class="bi bi-check-circle-fill mt-1 flex-shrink-0" style="color: var(--hp-mint);" aria-hidden="true"></i>
+                <span class="small" style="color: rgba(240, 253, 250, 0.92); line-height: 1.6;">
+                  <strong>Colleges, Universities, Hospitals &amp; Diagnostic Centres:</strong> Promote UG, PG, and doctoral admissions, clinical services, departmental milestones, and placement drives nationwide.
+                </span>
+              </li>
+              <li class="d-flex gap-2">
+                <i class="bi bi-check-circle-fill mt-1 flex-shrink-0" style="color: var(--hp-mint);" aria-hidden="true"></i>
+                <span class="small" style="color: rgba(240, 253, 250, 0.92); line-height: 1.6;">
+                  <strong>Coaching &amp; Competitive Exam Centers:</strong> Reach active aspirants for IIT-JEE, NEET-UG &amp; PG, ICAR-UG &amp; PG, CSIR-NET, GATE, ICMR, DBT-JRF, and state-level faculty exams.
+                </span>
+              </li>
+              <li class="d-flex gap-2">
+                <i class="bi bi-check-circle-fill mt-1 flex-shrink-0" style="color: var(--hp-mint);" aria-hidden="true"></i>
+                <span class="small" style="color: rgba(240, 253, 250, 0.92); line-height: 1.6;">
+                  <strong>Research &amp; Skill-Development Institutes:</strong> Drive enrollment for hands-on workshops, wet-lab training, certificate courses, and faculty development programs (FDPs).
+                </span>
+              </li>
+            </ul>
+            <div class="d-flex flex-wrap gap-2 pt-2 border-top" style="border-color: rgba(153, 246, 228, 0.25) !important;">
+              <a href="/curevitahelp/plans" class="btn btn-sm btn-help-mint">View Outreach Plans</a>
+              <a href="/curevitahelp/institutions/submit" class="btn btn-sm btn-help-outline-light">Submit Institution</a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Why Partner with CurevitaHelp & ByteBio? -->
+      <div class="mt-5">
+        <div class="text-center mb-4">
+          <span class="cv-help-eyebrow mb-1">Strategic Advantage</span>
+          <h2 class="h3 fw-bold mb-0" style="color: var(--hp-navy);">Why Partner with CurevitaHelp &amp; ByteBio?</h2>
+        </div>
+        <div class="row g-3">
+          <div class="col-12 col-md-4">
+            <div class="cv-help-adv-card">
+              <div class="fw-bold mb-1" style="color: var(--hp-navy);">
+                <i class="bi bi-bullseye me-2" style="color: var(--hp-teal);" aria-hidden="true"></i>Targeted Scientific Audience
+              </div>
+              <p class="small mb-0" style="color: var(--hp-text-muted); line-height: 1.6;">
+                Direct reach to students, researchers, academicians, and industry professionals.
+              </p>
+            </div>
+          </div>
+          <div class="col-12 col-md-4">
+            <div class="cv-help-adv-card">
+              <div class="fw-bold mb-1" style="color: var(--hp-navy);">
+                <i class="bi bi-heart-fill me-2" style="color: var(--hp-teal);" aria-hidden="true"></i>Zero-Cost Student Empowerment
+              </div>
+              <p class="small mb-0" style="color: var(--hp-text-muted); line-height: 1.6;">
+                Keeps career discovery open and free for every learner, building organic trust.
+              </p>
+            </div>
+          </div>
+          <div class="col-12 col-md-4">
+            <div class="cv-help-adv-card">
+              <div class="fw-bold mb-1" style="color: var(--hp-navy);">
+                <i class="bi bi-broadcast me-2" style="color: var(--hp-teal);" aria-hidden="true"></i>Multi-Channel Amplification
+              </div>
+              <p class="small mb-0" style="color: var(--hp-text-muted); line-height: 1.6;">
+                Coordinated visibility across Curevita digital portals, academic newsletters, and social communities.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Membership & Outreach Plans Matrix -->
+  <section id="plans" class="cv-help-section cv-help-section--white">
+    <div class="container-xl">
+      <div class="text-center mb-4">
+        <span class="cv-help-eyebrow mb-1">ByteBio Visibility Packages</span>
+        <h2 class="cv-help-heading mb-2">Membership &amp; Outreach Plans</h2>
+        <p class="text-body-secondary small mb-0">
+          Choose the institutional outreach tier that matches your admissions, clinical, or academic visibility goals.
+        </p>
+      </div>
+
+      <div class="cv-help-plans-wrap table-responsive mb-4">
+        <table class="cv-help-plans-table">
+          <thead>
+            <tr>
+              <th scope="col">Feature / Deliverable</th>
+              <th scope="col">Starter Visibility Plan<br><span class="fw-normal small opacity-75">(Quarterly)</span></th>
+              <th scope="col" class="is-featured">
+                <span class="badge rounded-pill mb-1" style="background: #5eead4; color: #062a42; font-size: 0.68rem;">Most Popular</span><br>
+                Growth &amp; Outreach Plan<br><span class="fw-normal small opacity-75">(6 Months)</span>
+              </th>
+              <th scope="col">Institutional &amp; Healthcare Partner<br><span class="fw-normal small opacity-75">(Annual)</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">Best For</th>
+              <td>Admission drives, health camps, single events</td>
+              <td class="is-featured">Sustained branding, milestones, clinical outreach</td>
+              <td>Universities, multi-specialty hospitals, diagnostic chains</td>
+            </tr>
+            <tr>
+              <th scope="row">Portal Listing</th>
+              <td>Dedicated directory profile</td>
+              <td class="is-featured">Dedicated directory profile</td>
+              <td>Top-pinned ranking + permanent Verified Partner badge</td>
+            </tr>
+            <tr>
+              <th scope="row">Announcements</th>
+              <td>Up to 3 News/Notification posts</td>
+              <td class="is-featured">Unlimited News &amp; Notifications</td>
+              <td>Unlimited News &amp; Notifications</td>
+            </tr>
+            <tr>
+              <th scope="row">Featured Spotlight</th>
+              <td>1 Featured Event/Seminar (with reg. link)</td>
+              <td class="is-featured">1 Homepage Banner Ad (15 days/month)</td>
+              <td>Rotating Homepage &amp; Newsletter Banner Ads (all portals &amp; journals)</td>
+            </tr>
+            <tr>
+              <th scope="row">Social Media &amp; Leads</th>
+              <td>1 promotional banner share</td>
+              <td class="is-featured">Direct inquiry &amp; brochure download button</td>
+              <td>Full multi-channel campaign + synergy privileges</td>
+            </tr>
+            <tr>
+              <th scope="row">Events &amp; Recognition</th>
+              <td class="text-muted">&mdash;</td>
+              <td class="is-featured">Priority co-hosted National Webinar / Workshop</td>
+              <td>International Conference co-organizer branding, publication/ISBN support &amp; Awards eligibility</td>
+            </tr>
+            <tr class="is-price-row">
+              <th scope="row">Investment</th>
+              <td>&#8377; 4,000 INR</td>
+              <td class="is-featured">&#8377; 14,000 INR</td>
+              <td>&#8377; 22,000 INR</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="text-center">
+        <a href="/curevitahelp/plans" class="btn btn-help-teal px-4">
+          Enquire &amp; Book a ByteBio Plan <i class="bi bi-arrow-right ms-1" aria-hidden="true"></i>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Get Started CTA Banner -->
+  <section class="cv-help-section">
+    <div class="container-xl">
+      <div class="cv-help-cta-banner">
+        <div class="row align-items-center g-4">
+          <div class="col-12 col-lg-7">
+            <div class="text-uppercase fw-bold small mb-2" style="color: var(--hp-mint); letter-spacing: 0.1em;">
+              Get Started
+            </div>
+            <h2 class="h2 fw-bold mb-2 text-white">Discover Opportunities or Amplify Your Institution</h2>
+            <p class="mb-0" style="color: rgba(235, 248, 250, 0.9); max-width: 56ch;">
+              Explore 100% free career, fellowship, and internship alerts — or register your university, hospital, or institute on the CurevitaHelp &amp; ByteBio network at <strong>www.curevita.org</strong>.
+            </p>
+          </div>
+          <div class="col-12 col-lg-5 text-lg-end">
+            <div class="d-flex flex-wrap gap-2 justify-content-lg-end">
+              <a href="/curevitahelp/institutions/submit" class="btn btn-help-mint">
+                Submit Institution
+              </a>
+              <a href="/curevitahelp/plans" class="btn btn-help-outline-light">
+                ByteBio Plans
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</div>
 {% endblock %}

@@ -57,7 +57,7 @@ The website will contain three primary interfaces:
 2. Collaboration
 3. Earn with Curevita
 4. Testimonials
-5. Shop Books & Journals
+5. Shop with curevita
 6. Technology Business Incubator
 7. Free Facilities
 

@@ -1,6 +1,77 @@
 {% extends "public/base_public.html" %}
 {% import "components/_forms.html" as forms %}
 
+{% macro saved_author_card(author, idx_num) %}
+  {% set is_corr = author.get('is_corresponding', False) %}
+  <div class="col" data-author-card>
+    <div class="cv-card p-3 h-100 d-flex flex-column {% if is_corr %}border-primary bg-primary bg-opacity-10{% endif %}" data-author-card-box>
+      <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+        <div>
+          <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+            <span class="badge text-bg-light border text-dark" data-author-heading>Author #{{ idx_num }}</span>
+            <span class="badge text-bg-primary {% if not is_corr %}d-none{% endif %}" data-corresponding-badge>Corresponding</span>
+          </div>
+          <h3 class="h6 fw-bold mb-0 text-cv-navy">{{ author.get('name', '') }}</h3>
+          <div class="small text-body-secondary">{{ author.get('organization', '') }}</div>
+        </div>
+        <button type="button" class="btn btn-sm btn-outline-danger flex-shrink-0" data-remove-author title="Delete author" aria-label="Delete author">
+          <i class="bi bi-trash" aria-hidden="true"></i>
+        </button>
+      </div>
+
+      <dl class="small mb-2 flex-grow-1">
+        <div class="d-flex gap-2 mb-1">
+          <dt class="text-muted fw-semibold mb-0" style="min-width: 78px;">Email:</dt>
+          <dd class="mb-0 text-break">{{ author.get('email', '') }}</dd>
+        </div>
+        <div class="d-flex gap-2 mb-1">
+          <dt class="text-muted fw-semibold mb-0" style="min-width: 78px;">WhatsApp:</dt>
+          <dd class="mb-0">{{ author.get('whatsapp', '') }}</dd>
+        </div>
+        {% if author.get('orcid') %}
+          <div class="d-flex gap-2 mb-1">
+            <dt class="text-muted fw-semibold mb-0" style="min-width: 78px;">ORCID:</dt>
+            <dd class="mb-0"><code>{{ author.get('orcid', '') }}</code></dd>
+          </div>
+        {% endif %}
+        <div class="d-flex gap-2 mb-1">
+          <dt class="text-muted fw-semibold mb-0" style="min-width: 78px;">Address:</dt>
+          <dd class="mb-0 text-break">{{ author.get('mailing_address', '') }}</dd>
+        </div>
+        <div class="d-flex gap-2 mb-0">
+          <dt class="text-muted fw-semibold mb-0" style="min-width: 78px;">Profile:</dt>
+          <dd class="mb-0 text-body-secondary text-break">{{ author.get('short_profile', '') }}</dd>
+        </div>
+      </dl>
+
+      <div class="pt-2 mt-auto border-top">
+        <div class="form-check mb-0">
+          <input
+            class="form-check-input"
+            type="radio"
+            name="corresponding_author_index"
+            id="corresponding-author-{{ idx_num }}"
+            value="{{ idx_num - 1 }}"
+            data-corresponding-radio
+            {% if is_corr %}checked{% endif %}
+          >
+          <label class="form-check-label small fw-semibold" for="corresponding-author-{{ idx_num }}" data-corresponding-label>
+            Set as Corresponding Author
+          </label>
+        </div>
+      </div>
+
+      <input type="hidden" name="author_name" value="{{ author.get('name', '') }}">
+      <input type="hidden" name="author_organization" value="{{ author.get('organization', '') }}">
+      <input type="hidden" name="author_orcid" value="{{ author.get('orcid', '') }}">
+      <input type="hidden" name="author_email" value="{{ author.get('email', '') }}">
+      <input type="hidden" name="author_whatsapp" value="{{ author.get('whatsapp', '') }}">
+      <input type="hidden" name="author_mailing_address" value="{{ author.get('mailing_address', '') }}">
+      <input type="hidden" name="author_profile" value="{{ author.get('short_profile', '') }}">
+    </div>
+  </div>
+{% endmacro %}
+
 {% block content %}
 <section class="py-4 bg-white border-bottom">
   <div class="container-xl">
@@ -10,7 +81,7 @@
 </section>
 
 <section class="cv-section">
-  <div class="container-xl" style="max-width: 820px;">
+  <div class="container-xl" style="max-width: 960px;">
     {% if reference_no %}
       <div class="cv-card p-4 p-md-5 text-center">
         <i class="bi bi-check-circle-fill text-success fs-1 mb-2 d-block"></i>
@@ -24,7 +95,7 @@
       </div>
     {% else %}
       <div class="cv-card p-4 p-md-5">
-        <form method="post" action="/publishing/book-registration" enctype="multipart/form-data" data-prevent-double-submit>
+        <form method="post" action="/publishing/book-registration" enctype="multipart/form-data" data-prevent-double-submit id="book-registration-form">
           {{ forms.csrf_input(csrf_token) }}
           <div class="d-none" aria-hidden="true">
             <label for="bkr-website">Website</label>
@@ -50,12 +121,90 @@
               </div>
             </div>
           </div>
-          {{ forms.text_input("co_authors", "Co-Authors / Editors (comma separated)", value=form.get("co_authors", "")) }}
+
+          <!-- Authors / Editors Entry Box + Read-Only Grid -->
+          {% set authors_list = form.get("authors") or [] %}
+          <div class="mb-4" id="authors-section">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+              <div>
+                <h2 class="h6 fw-bold mb-0">Authors / Editors <span class="text-danger">*</span></h2>
+                <div class="form-text mt-0">Fill in each author's details (all mandatory except ORCID) and click <strong>Add Author</strong>. Maximum <strong>5 authors</strong>. The first author is selected as Corresponding by default and can be changed below.</div>
+              </div>
+              <span class="badge text-bg-light border text-dark" id="authors-count-badge">{{ authors_list | length }} / 5 added</span>
+            </div>
+
+            <!-- Draft Author Input Box (no name attribute so it never submits accidentally) -->
+            <div class="border rounded-3 p-3 p-md-4 bg-light bg-opacity-50 mb-3" id="author-draft-box">
+              <div class="row g-3">
+                <div class="col-12 col-md-6">
+                  <label for="draft-author-name" class="form-label fw-semibold small">Author's Name <span class="text-danger">*</span></label>
+                  <input id="draft-author-name" type="text" class="form-control" maxlength="150" placeholder="Full name">
+                </div>
+                <div class="col-12 col-md-6">
+                  <label for="draft-author-org" class="form-label fw-semibold small">Organization Name <span class="text-danger">*</span></label>
+                  <input id="draft-author-org" type="text" class="form-control" maxlength="200" placeholder="University / Institute">
+                </div>
+                <div class="col-12 col-md-4">
+                  <label for="draft-author-orcid" class="form-label fw-semibold small">ORCID (optional)</label>
+                  <input id="draft-author-orcid" type="text" class="form-control" maxlength="50" placeholder="0000-0000-0000-0000">
+                </div>
+                <div class="col-12 col-md-4">
+                  <label for="draft-author-email" class="form-label fw-semibold small">Email ID <span class="text-danger">*</span></label>
+                  <input id="draft-author-email" type="email" class="form-control" maxlength="255" placeholder="author@institution.edu">
+                </div>
+                <div class="col-12 col-md-4">
+                  <label for="draft-author-whatsapp" class="form-label fw-semibold small">WhatsApp Number <span class="text-danger">*</span></label>
+                  <input id="draft-author-whatsapp" type="tel" class="form-control" maxlength="30" placeholder="+91 XXXXX XXXXX">
+                </div>
+                <div class="col-12">
+                  <label for="draft-author-address" class="form-label fw-semibold small">Author's Mailing Address <span class="text-danger">*</span></label>
+                  <textarea id="draft-author-address" rows="2" class="form-control" maxlength="500" placeholder="Street, city, state, postal code, country"></textarea>
+                </div>
+                <div class="col-12">
+                  <label for="draft-author-profile" class="form-label fw-semibold small">Short Profile of Author <span class="text-danger">*</span></label>
+                  <textarea id="draft-author-profile" rows="2" class="form-control" maxlength="1000" placeholder="Brief academic bio, research interests, and affiliation highlights."></textarea>
+                </div>
+              </div>
+              <div id="author-draft-error" class="alert alert-danger small py-2 px-3 mt-3 mb-0 d-none" role="alert"></div>
+              <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mt-3">
+                <button type="button" class="btn btn-cv-outline btn-sm" id="add-author-btn">
+                  <i class="bi bi-plus-lg me-1" aria-hidden="true"></i>Add Author
+                </button>
+                <span class="small text-body-secondary d-none" id="author-limit-note">Maximum limit of 5 authors reached. Delete an author below to add another.</span>
+              </div>
+            </div>
+
+            <!-- Added Authors Grid (Non-editable cards with Delete & Corresponding radio) -->
+            <div id="authors-empty-state" class="border border-dashed rounded-3 p-3 text-center text-body-secondary small {% if authors_list %}d-none{% endif %}">
+              No authors added yet. Fill in the author details above and click <strong>Add Author</strong> (1 to 5 authors).
+            </div>
+            <div id="authors-grid" class="row row-cols-1 row-cols-md-2 g-3">
+              {% for author in authors_list %}
+                {{ saved_author_card(author, loop.index) }}
+              {% endfor %}
+            </div>
+          </div>
+
           {{ forms.textarea_field("synopsis", "Book Synopsis (min 10 characters)", value=form.get("synopsis", ""), rows=5, required=True) }}
-          {{ forms.file_input("document", "Upload Proposal / Table of Contents / Sample Chapter (optional)", accept=".pdf,.doc,.docx", help_text="Accepted: PDF, DOC, DOCX (max 20 MB).") }}
+
+          {{ forms.file_input(
+            "document",
+            "Upload Proposal / Table of Contents / Sample Chapter",
+            accept=".doc,.docx",
+            required=True,
+            help_text="Mandatory. Accepted formats: DOC, DOCX only (max 400 MB)."
+          ) }}
+
+          {{ forms.file_input(
+            "payment_proof",
+            "Upload Payment Proof",
+            accept=".pdf,.jpg,.jpeg,.png",
+            required=True,
+            help_text="Mandatory. Accepted formats: PDF, JPG, PNG only (max 5 MB)."
+          ) }}
 
           <div class="alert alert-light border small mb-4">
-            <i class="bi bi-info-circle me-1"></i>No online payment is collected during registration. Any publishing fee is communicated via offline quotation after editorial review.
+            <i class="bi bi-info-circle me-1"></i>Please upload your offline payment proof (receipt/screenshot). Payment verification and publishing schedules are confirmed by our editorial team after review.
           </div>
 
           <div class="d-flex gap-2">
@@ -67,4 +216,8 @@
     {% endif %}
   </div>
 </section>
+{% endblock %}
+
+{% block extra_js %}
+<script src="/static/js/pages/book_registration.js"></script>
 {% endblock %}

@@ -1,120 +1,444 @@
 {% extends "public/base_public.html" %}
 
+{% block extra_css %}
+  <link href="/static/css/pages/about.css" rel="stylesheet">
+{% endblock %}
+
 {% block content %}
-<section class="cv-section">
+<!-- Hero Banner -->
+<section class="cv-about-hero text-white" style="background-image: url('/static/images/about-hero-lab.jpg');">
+  <div class="container-xl cv-about-hero-inner">
+    <div class="row align-items-center">
+      <div class="col-12 col-lg-8">
+        <div class="cv-about-eyebrow mb-3">About Us</div>
+        <h1 class="cv-about-hero-title mb-3">
+          Curevita Research<br>
+          <span class="cv-about-hero-highlight">Innovative Autonomous<br class="d-none d-md-inline"> Organization (CRIAO)</span>
+        </h1>
+        <p class="cv-about-hero-tagline mb-0">
+          Advancing Science. Empowering Innovation. Building a Healthier &amp; More Sustainable Future.
+        </p>
+      </div>
+    </div>
+  </div>
+  <svg class="cv-about-hero-wave" viewBox="0 0 1440 72" fill="none" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M0 30C260 72 520 72 780 42C1040 12 1260 18 1440 46V72H0V30Z" fill="#ffffff" fill-opacity="0.45"/>
+    <path d="M0 48C290 74 580 68 860 40C1120 14 1300 24 1440 54V72H0V48Z" fill="#ffffff"/>
+  </svg>
+</section>
+
+<!-- Our Mission & Our Vision Split Section -->
+<section class="py-5 bg-white">
   <div class="container-xl">
-    <div class="row g-4 align-items-center mb-5">
-      <div class="col-12 col-lg-7">
-        <h1 class="display-6 fw-bold mb-3">About Curevita Research</h1>
-        <p class="text-body-secondary mb-3">
-          Curevita Research is a multidisciplinary research, academic publishing, laboratory
-          services, education, and innovation platform dedicated to empowering scientists,
-          scholars, students, and institutions worldwide.
+    <div class="row g-4 g-lg-5 align-items-stretch">
+      <!-- Mission & Core Capabilities -->
+      <div class="col-12 col-lg-7 d-flex flex-column">
+        <div class="cv-about-heading-row mb-3">
+          <span class="cv-about-heading-icon" aria-hidden="true"><i class="bi bi-bullseye"></i></span>
+          <h2 class="h3 cv-about-section-heading">Our Mission</h2>
+        </div>
+        <p class="text-body-secondary mb-3" style="line-height: 1.7;">
+          Curevita Research Innovative Autonomous Organization (CRIAO) is committed to advancing science,
+          innovation, and sustainable development. We specialize in publishing research in international
+          peer-reviewed journals, multiformat book publications, national &amp; international conferences,
+          Faculty Development Programs (FDPs), and immersive training &amp; internship initiatives; we
+          champion ethical research practices, open access to knowledge, and translating ideas into
+          impactful solutions. Guided by quality, integrity, and innovation, CRIAO empowers scholars to
+          build a healthier, smarter, and more sustainable future.
         </p>
-        <p class="small text-body-secondary mb-0">
-          Through integrated R&amp;D capabilities, training programs, editorial support,
-          international conferences, awards, and translational incubation, Curevita bridges
-          fundamental discovery and real-world impact.
+        <p class="small text-body-secondary mb-4" style="line-height: 1.65;">
+          Bringing advanced technologies from leading Indian and international manufacturers, we also offer
+          laboratory consumables, high-quality reagents, molecular biology solutions, diagnostic products,
+          and instrumentation. We are a trusted provider of end-to-end solutions for research institutions,
+          healthcare organizations, pharmaceutical companies, biotechnology industries, academic laboratories,
+          and diagnostic facilities across India—working closely with customers to provide expert guidance
+          and customized solutions supporting scientific research, diagnostics, and innovation.
         </p>
+
+        <div class="row row-cols-2 row-cols-md-4 g-3 mt-auto">
+          <div class="col">
+            <a href="/publishing" class="text-decoration-none d-block h-100">
+              <div class="cv-about-pillar">
+                <i class="bi bi-book-half" aria-hidden="true"></i>
+                <div class="cv-about-pillar-label">Research<br>Publications</div>
+              </div>
+            </a>
+          </div>
+          <div class="col">
+            <a href="/programs" class="text-decoration-none d-block h-100">
+              <div class="cv-about-pillar">
+                <i class="bi bi-people-fill" aria-hidden="true"></i>
+                <div class="cv-about-pillar-label">Training &amp;<br>Internships</div>
+              </div>
+            </a>
+          </div>
+          <div class="col">
+            <a href="/events" class="text-decoration-none d-block h-100">
+              <div class="cv-about-pillar">
+                <i class="bi bi-easel2-fill" aria-hidden="true"></i>
+                <div class="cv-about-pillar-label">Conferences<br>&amp; FDPs</div>
+              </div>
+            </a>
+          </div>
+          <div class="col">
+            <a href="/collaboration" class="text-decoration-none d-block h-100">
+              <div class="cv-about-pillar">
+                <i class="bi bi-globe2" aria-hidden="true"></i>
+                <div class="cv-about-pillar-label">Research<br>Collaboration</div>
+              </div>
+            </a>
+          </div>
+        </div>
       </div>
+
+      <!-- Vision Card with Earth Globe Visual -->
       <div class="col-12 col-lg-5">
-        <div class="cv-card p-4 bg-white">
-          <h2 class="h5 fw-bold mb-2">History &amp; Background</h2>
-          <p class="small text-body-secondary mb-0">
-            Founded to address the gap between academic research and accessible publishing,
-            laboratory, and innovation infrastructure, Curevita Research has expanded into a
-            collaborative ecosystem connecting universities, hospitals, labs, and industry partners.
-          </p>
+        <div class="cv-about-vision-card h-100" style="background-image: url('/static/images/about-vision-globe.jpg');">
+          <div class="cv-about-vision-content">
+            <div class="cv-about-heading-row justify-content-lg-start mb-3">
+              <span class="cv-about-heading-icon" aria-hidden="true"><i class="bi bi-eye-fill"></i></span>
+              <h2 class="h3 cv-about-section-heading">Our Vision</h2>
+            </div>
+            <p class="fw-medium mb-0" style="color: #0f2c5f; font-size: 1.03rem; line-height: 1.65;">
+              To be a leading international platform that bridges cutting-edge science, innovation,
+              and holistic/traditional practices to build a sustainable, healthy, and resilient world.
+            </p>
+          </div>
         </div>
       </div>
     </div>
+  </div>
+</section>
 
-    <!-- Vision, Mission & Values -->
-    <div class="row g-4 mb-5">
-      <div class="col-12 col-md-4">
-        <div class="cv-card p-4 h-100">
-          <i class="bi bi-eye fs-3 text-cv-primary mb-2 d-block"></i>
-          <h2 class="h5 fw-bold">Our Vision</h2>
-          <p class="small text-body-secondary mb-0">
-            To build a globally respected research and knowledge ecosystem advancing ethical
-            science, healthcare, sustainability, and translational innovation.
-          </p>
-        </div>
-      </div>
-      <div class="col-12 col-md-4">
-        <div class="cv-card p-4 h-100">
-          <i class="bi bi-bullseye fs-3 text-cv-primary mb-2 d-block"></i>
-          <h2 class="h5 fw-bold">Our Mission</h2>
-          <p class="small text-body-secondary mb-0">
-            To deliver high-integrity laboratory services, skill development, academic publishing
-            support, and collaborative platforms for scholars and institutions.
-          </p>
-        </div>
-      </div>
-      <div class="col-12 col-md-4">
-        <div class="cv-card p-4 h-100">
-          <i class="bi bi-shield-check fs-3 text-cv-primary mb-2 d-block"></i>
-          <h2 class="h5 fw-bold">Core Values</h2>
-          <ul class="small text-body-secondary mb-0 ps-3">
-            <li>Scientific integrity &amp; transparency</li>
-            <li>Collaborative multidisciplinary research</li>
-            <li>Quality, rigor &amp; mentorship</li>
-            <li>Accessible education &amp; open innovation</li>
-          </ul>
-        </div>
-      </div>
+<!-- Our Leadership Section -->
+{% set founder_photo = (leadership.founder[0].photo_url if leadership and leadership.founder and leadership.founder[0].photo_url else '') %}
+<section class="py-5 bg-white border-top">
+  <div class="container-xl">
+    <div class="cv-about-heading-row mb-4">
+      <span class="cv-about-heading-icon" aria-hidden="true"><i class="bi bi-people-fill"></i></span>
+      <h2 class="h3 cv-about-section-heading">Our Leadership</h2>
     </div>
 
-    <!-- Achievements -->
-    {% if achievements %}
-      <section class="mb-5">
-        <h2 class="h3 fw-bold mb-3">Key Achievements</h2>
-        <div class="row g-3">
-          {% for ach in achievements %}
-            <div class="col-6 col-lg-3">
-              <div class="cv-card p-3 p-md-4 text-center h-100">
-                <div class="fs-2 fw-bold text-cv-primary">{{ ach.metric_value }}</div>
-                <div class="fw-semibold small">{{ ach.title }}</div>
-                {% if ach.description %}<p class="small text-muted mb-0 mt-1">{{ ach.description }}</p>{% endif %}
+    <div class="row g-4 g-lg-5 align-items-start">
+      <!-- Featured Founder -->
+      <div class="col-12 col-lg-5 pe-lg-4">
+        <div class="cv-about-founder-card">
+          <div class="cv-about-founder-avatar flex-shrink-0">
+            {% if founder_photo %}
+              <img src="{{ founder_photo }}" alt="Dr KP Jaiswal" loading="lazy">
+            {% else %}
+              <span class="cv-about-founder-initials">KP</span>
+              <span class="cv-about-founder-badge">Founder</span>
+            {% endif %}
+          </div>
+          <div>
+            <h3 class="h4 fw-bold mb-1" style="color: #0b2d5b;">Dr KP Jaiswal</h3>
+            <div class="fw-semibold mb-2" style="color: #0b5bd3;">Founder</div>
+            <p class="small text-body-secondary mb-0" style="line-height: 1.65;">
+              Curevita Research Innovative Autonomous Organization (CRIAO), Bhopal, India.
+              Bridging the gap between academic theory and industrial application, he leads CRIAO
+              to advance autonomous scientific research and translational technology business.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Executive Board & Advisory Councils -->
+      <div class="col-12 col-lg-7 cv-about-leadership-right ps-lg-4">
+        <!-- Executive Board -->
+        <div class="cv-about-council-row pt-0">
+          <span class="cv-about-council-icon" aria-hidden="true"><i class="bi bi-diagram-3-fill"></i></span>
+          <div class="flex-grow-1">
+            <h3 class="h5 fw-bold mb-1" style="color: #0b2d5b;">Executive Board</h3>
+            <p class="small text-body-secondary mb-0" style="line-height: 1.6;">
+              Driving institutional strategy, research excellence, and publishing innovation &mdash;
+              led by <strong>Dr. KP Jaiswal</strong> (Founder), <strong>Dr. RK Choudhary</strong>
+              (Managing Director), and <strong>Miss P Sharnagat</strong> (Publication Managing Director).
+            </p>
+          </div>
+        </div>
+
+        <!-- National Advisory Council -->
+        <div class="cv-about-council-row">
+          <span class="cv-about-council-icon" aria-hidden="true"><i class="bi bi-bank2"></i></span>
+          <div class="flex-grow-1">
+            <h3 class="h5 fw-bold mb-1" style="color: #0b2d5b;">National Advisory Council</h3>
+            <p class="small text-body-secondary mb-2" style="line-height: 1.6;">
+              Aligning CRIAO&rsquo;s initiatives with national academic benchmarks and policy frameworks:
+            </p>
+            <div class="row g-2">
+              <div class="col-12 col-md-4">
+                <div class="cv-about-advisor-chip">
+                  <div class="fw-bold small" style="color: #0b2d5b;">Dr. MK Agnihotry</div>
+                  <div class="text-body-secondary" style="font-size: 0.76rem;">ADG, ICAR, New Delhi</div>
+                </div>
+              </div>
+              <div class="col-12 col-md-4">
+                <div class="cv-about-advisor-chip">
+                  <div class="fw-bold small" style="color: #0b2d5b;">Shree RN Mishra</div>
+                  <div class="text-body-secondary" style="font-size: 0.76rem;">Geetika Palmistry &amp; Research, Bhopal; Ret. Director Finance, Vallabh Bhawan, Govt. of MP</div>
+                </div>
+              </div>
+              <div class="col-12 col-md-4">
+                <div class="cv-about-advisor-chip">
+                  <div class="fw-bold small" style="color: #0b2d5b;">Dr. Sheetal Jain</div>
+                  <div class="text-body-secondary" style="font-size: 0.76rem;">International Marketing, HR &amp; Sales Advisor</div>
+                </div>
               </div>
             </div>
-          {% endfor %}
-        </div>
-      </section>
-    {% endif %}
-
-    <!-- Leadership & Advisory Councils -->
-    {% set council_sections = [
-      ("founder", "Founder & Leadership"),
-      ("executive_board", "Executive Board"),
-      ("national_advisory", "National Advisory Council"),
-      ("international_advisory", "International Advisory Council"),
-    ] %}
-    {% for key, heading in council_sections %}
-      {% set members = leadership[key] %}
-      {% if members %}
-        <section class="mb-5">
-          <h2 class="h4 fw-bold mb-3">{{ heading }}</h2>
-          <div class="row g-3">
-            {% for m in members %}
-              <div class="col-12 col-md-6 col-lg-4">
-                <article class="cv-card p-4 h-100">
-                  <div class="d-flex align-items-center gap-3 mb-2">
-                    <div class="cv-brand-mark">{{ m.name[0] | upper }}</div>
-                    <div>
-                      <h3 class="h6 fw-bold mb-0">{{ m.name }}</h3>
-                      {% if m.role_title %}<div class="small text-cv-primary">{{ m.role_title }}</div>{% endif %}
-                    </div>
-                  </div>
-                  {% if m.affiliation %}<div class="small text-muted mb-2">{{ m.affiliation }}</div>{% endif %}
-                  {% if m.bio %}<p class="small text-body-secondary mb-0">{{ m.bio }}</p>{% endif %}
-                </article>
-              </div>
-            {% endfor %}
           </div>
-        </section>
-      {% endif %}
-    {% endfor %}
+        </div>
+
+        <!-- International Advisory Council -->
+        <div class="cv-about-council-row pb-0">
+          <span class="cv-about-council-icon" aria-hidden="true"><i class="bi bi-globe-americas"></i></span>
+          <div class="flex-grow-1">
+            <h3 class="h5 fw-bold mb-1" style="color: #0b2d5b;">International Advisory Council</h3>
+            <p class="small text-body-secondary mb-2" style="line-height: 1.6;">
+              Expanding global research partnerships and international standards:
+            </p>
+            {% set intl_advisors = [
+              ("Dr. Gebremedhin Gebreselassie", "Professor, Animal Biotechnology, Genomics, and Climate Resilience in Livestock, Mekelle University, Ethiopia"),
+              ("Dr. Prashant Kadam, DVM, PhD", "FELASA-Accredited Laboratory Animal Veterinarian | Animal Welfare, 3Rs & Preclinical Research | Scientific Leadership & Coaching, Brussels Region, Belgium"),
+              ("Dr. Rahul Verma", "Research Scientist, Florida International University, Florida, USA"),
+              ("Dr. Rajdeep Jaswal", "Research Scientist, USDA-ARS, North Dakota State University, USA"),
+              ("Dr. Ravi Prasad Mukku", "Research Scientist, Dept. of Biomedical and Clinical Sciences (BKV), Division of Molecular Medicine and Virology (MMV), Linköping University (LIU), USA"),
+              ("Dr. Amit Duby", "Scientist, Baylor College of Medicine, Houston, Texas, USA"),
+              ("Dr. Rupinder Kaur", "Professor, University of Illinois Chicago, UK")
+            ] %}
+            <div class="row g-2">
+              {% for name, role in intl_advisors %}
+                <div class="col-12 col-md-6">
+                  <div class="cv-about-advisor-chip">
+                    <div class="fw-bold small" style="color: #0b2d5b;">{{ name }}</div>
+                    <div class="text-body-secondary" style="font-size: 0.74rem; line-height: 1.4;">{{ role }}</div>
+                  </div>
+                </div>
+              {% endfor %}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Our Global Partnerships (The 'National & International' Edge) -->
+<section class="cv-about-partners-band py-5" id="national-international-edge" style="background-image: url('/static/images/about-world-map.jpg');">
+  <div class="cv-about-partners-scrim" aria-hidden="true"></div>
+  <div class="container-xl cv-about-partners-overlay">
+    <!-- Section Heading & Primary Banner -->
+    <div class="row g-4 align-items-center mb-4">
+      <div class="col-12 col-lg-6">
+        <div class="cv-about-heading-row mb-3">
+          <span class="cv-about-heading-icon" aria-hidden="true"><i class="bi bi-globe"></i></span>
+          <div>
+            <h2 class="h3 cv-about-section-heading">The &lsquo;National &amp; International&rsquo; Edge</h2>
+            <div class="small fw-semibold" style="color: #0b5bd3;">Our Global Partnerships</div>
+          </div>
+        </div>
+        <div class="cv-about-edge-tagline mb-3">
+          <i class="bi bi-compass-fill" aria-hidden="true"></i>Borderless Research. Sovereign Impact.
+        </div>
+        <p class="mb-3" style="color: #2c4159; line-height: 1.72;">
+          At <strong>Curevita Research Innovative Research Autonomous Organization (CRIAO)</strong>,
+          innovation isn&rsquo;t confined by geography or bureaucracy. Through formal Memoranda of
+          Understanding (MoUs), we connect international scholarship, national policy frameworks, and
+          frontier technology ecosystems&mdash;turning institutional alliances into practical research,
+          publishing, and career pathways.
+        </p>
+        <div class="cv-about-edge-quote">
+          <i class="bi bi-patch-check-fill" style="color: #d4a12a;" aria-hidden="true"></i>
+          <span>One autonomous research hub. Multiple continents of credibility.</span>
+        </div>
+      </div>
+
+      <div class="col-12 col-lg-6">
+        <a
+          href="/static/images/about/about-edge-banner.jpg"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="cv-about-edge-banner-frame d-block"
+          title="Open The National &amp; International Edge banner"
+        >
+          <img
+            src="/static/images/about/about-edge-banner.jpg"
+            alt="Abstract global research network illustrating CRIAO’s formal MoUs across international universities, Indian ministries, and technology ecosystems."
+            loading="lazy"
+          >
+        </a>
+      </div>
+    </div>
+
+    <!-- Where Global Rigor Meets National Scale -->
+    <div class="mb-4">
+      <h3 class="h5 fw-bold mb-3" style="color: #0b2d5b;">Where Global Rigor Meets National Scale</h3>
+      <div class="row g-3">
+        <div class="col-12 col-lg-4">
+          <article class="cv-about-edge-pillar cv-about-edge-pillar--gold">
+            <div class="d-flex align-items-center gap-3 mb-2">
+              <span class="cv-about-edge-pillar-icon" aria-hidden="true"><i class="bi bi-mortarboard-fill"></i></span>
+              <h4 class="h6 fw-bold mb-0" style="color: #0b2d5b;">International Academic Anchors</h4>
+            </div>
+            <p class="small text-body-secondary mb-0" style="line-height: 1.65;">
+              Collaborations such as <strong>International Walfer University (Switzerland)</strong> bring
+              cross-border scholarly standards, comparative research perspectives, and global academic mobility.
+            </p>
+          </article>
+        </div>
+
+        <div class="col-12 col-lg-4">
+          <article class="cv-about-edge-pillar">
+            <div class="d-flex align-items-center gap-3 mb-2">
+              <span class="cv-about-edge-pillar-icon" aria-hidden="true"><i class="bi bi-bank2"></i></span>
+              <h4 class="h6 fw-bold mb-0" style="color: #0b2d5b;">National Policy &amp; Publishing Alignment</h4>
+            </div>
+            <p class="small text-body-secondary mb-0" style="line-height: 1.65;">
+              Engagement across key Indian institutions and ministries&mdash;including
+              <strong>MoE, DPIIT, MSME, Startup India, MCA, CSIR-NISPR</strong>, and frameworks associated
+              with <strong>ISBN &amp; ISSN</strong>&mdash;helps researchers align projects with recognition,
+              compliance, and real-world translation.
+            </p>
+          </article>
+        </div>
+
+        <div class="col-12 col-lg-4">
+          <article class="cv-about-edge-pillar cv-about-edge-pillar--cyan">
+            <div class="d-flex align-items-center gap-3 mb-2">
+              <span class="cv-about-edge-pillar-icon" aria-hidden="true"><i class="bi bi-cpu-fill"></i></span>
+              <h4 class="h6 fw-bold mb-0" style="color: #0b2d5b;">Frontier Tech &amp; Distribution Ecosystems</h4>
+            </div>
+            <p class="small text-body-secondary mb-0" style="line-height: 1.65;">
+              Working alongside industry leaders and platforms&mdash;including
+              <strong>IEEE, Amazon, Google Play, and Google Gemini-AI</strong>&mdash;accelerates technical
+              dissemination, AI-enabled workflows, and global reach.
+            </p>
+          </article>
+        </div>
+      </div>
+    </div>
+
+    <!-- Split Section: What This Edge Means for You + Alliance Architecture Diagram -->
+    <div class="row g-4 align-items-center mb-4">
+      <div class="col-12 col-lg-5">
+        <h3 class="h5 fw-bold mb-3" style="color: #0b2d5b;">What This Edge Means for You</h3>
+        <div class="d-grid gap-3 mb-3">
+          <div class="cv-about-edge-benefit">
+            <span class="cv-about-edge-num" aria-hidden="true">1</span>
+            <div>
+              <h4 class="h6 fw-bold mb-1" style="color: #0b2d5b;">Faster Lab-to-Market Translation</h4>
+              <p class="small text-body-secondary mb-0" style="line-height: 1.6;">
+                Move from hypothesis and prototyping to recognized outputs and venture readiness.
+              </p>
+            </div>
+          </div>
+          <div class="cv-about-edge-benefit">
+            <span class="cv-about-edge-num" aria-hidden="true">2</span>
+            <div>
+              <h4 class="h6 fw-bold mb-1" style="color: #0b2d5b;">Credible Global Visibility</h4>
+              <p class="small text-body-secondary mb-0" style="line-height: 1.6;">
+                Publish, present, and distribute work designed for both domestic relevance and international scrutiny.
+              </p>
+            </div>
+          </div>
+          <div class="cv-about-edge-benefit">
+            <span class="cv-about-edge-num" aria-hidden="true">3</span>
+            <div>
+              <h4 class="h6 fw-bold mb-1" style="color: #0b2d5b;">Multidisciplinary Mentorship</h4>
+              <p class="small text-body-secondary mb-0" style="line-height: 1.6;">
+                Learn and co-create across policy, engineering, enterprise, and applied AI.
+              </p>
+            </div>
+          </div>
+        </div>
+        <a href="/collaboration" class="btn btn-sm btn-cv-primary px-3 py-2">
+          Explore Formal MoU Partnerships <i class="bi bi-arrow-right ms-1" aria-hidden="true"></i>
+        </a>
+      </div>
+
+      <div class="col-12 col-lg-7">
+        <a
+          href="/static/images/about/about-alliance-architecture.jpg"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="cv-about-edge-diagram-card"
+          title="Open Alliance Architecture diagram"
+        >
+          <img
+            src="/static/images/about/about-alliance-architecture.jpg"
+            alt="Three-tier diagram showing how CRIAO connects international academia with national ministries and industry platforms."
+            loading="lazy"
+          >
+        </a>
+      </div>
+    </div>
+
+    {% set partners = [
+      ("bi-mortarboard-fill", "International Walfer University", "Switzerland"),
+      ("bi-bank", "Ministry of Education", "Dept. of Education · ISBN & ISSN"),
+      ("bi-award-fill", "DPIIT · Startup India", "MSME & MCA"),
+      ("bi-eyedropper", "CSIR-NISPR", "Govt. of India"),
+      ("bi-cpu-fill", "IEEE", "Global Standards"),
+      ("bi-book-half", "Amazon", "Global Distribution"),
+      ("bi-google-play", "Google Play", "Digital Publishing"),
+      ("bi-stars", "Google Gemini-AI", "AI Innovation")
+    ] %}
+    <div class="row row-cols-2 row-cols-md-4 g-3">
+      {% for icon, name, sub in partners %}
+        <div class="col">
+          <div class="cv-about-partner-card">
+            <span class="cv-about-partner-icon" aria-hidden="true"><i class="bi {{ icon }}"></i></span>
+            <div class="cv-about-partner-name">{{ name }}</div>
+            <div class="cv-about-partner-sub">{{ sub }}</div>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- About CRIAO (History & Background) & Our Commitment / Core Values -->
+<section class="py-5 bg-white">
+  <div class="container-xl">
+    <div class="cv-about-criao-card p-4 p-md-5">
+      <div class="row g-4 align-items-center">
+        <div class="col-12 col-lg-7 pe-lg-4">
+          <div class="d-flex align-items-center gap-3 mb-3">
+            <i class="bi bi-bank fs-2" style="color: #7dd3fc;" aria-hidden="true"></i>
+            <div>
+              <h2 class="h4 fw-bold text-white mb-0">About CRIAO</h2>
+              <div class="small" style="color: #bae6fd;">History &amp; Background</div>
+            </div>
+          </div>
+          <p class="small mb-0" style="color: rgba(230, 240, 252, 0.92); line-height: 1.72;">
+            Curevita Research Innovative Autonomous Organization (CRIAO) under Curevita Research Private Limited
+            was founded on <strong>October 14, 2024</strong>, and is headquartered in
+            <strong>Bhopal, Madhya Pradesh, India</strong>. From its inception, Curevita Research has focused on
+            building modern scholarly infrastructure&mdash;supporting authors, reviewers, educators, and
+            institutions as they move ideas from early inquiry to real-world application.
+          </p>
+        </div>
+
+        <div class="col-12 col-lg-5 cv-about-criao-right ps-lg-4">
+          <div class="d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-3">
+            <div>
+              <h3 class="h6 fw-bold text-white mb-2">Our Commitment &amp; Core Values</h3>
+              <ul class="list-unstyled cv-about-commitment-list d-grid gap-2 mb-0">
+                <li><i class="bi bi-check-circle-fill" aria-hidden="true"></i><span>Quality &amp; Integrity</span></li>
+                <li><i class="bi bi-check-circle-fill" aria-hidden="true"></i><span>Scientific Excellence</span></li>
+                <li><i class="bi bi-check-circle-fill" aria-hidden="true"></i><span>Ethical Research &amp; Open Access</span></li>
+                <li><i class="bi bi-check-circle-fill" aria-hidden="true"></i><span>Innovation for a Better Tomorrow</span></li>
+              </ul>
+            </div>
+            <div class="flex-shrink-0">
+              <a href="/contact" class="btn cv-about-learn-btn text-nowrap">
+                Learn More <i class="bi bi-arrow-right ms-1" aria-hidden="true"></i>
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
   </div>
 </section>
 {% endblock %}

@@ -238,8 +238,7 @@ def test_events_directories_registration_submissions_gallery_and_certs(tmp_path:
         assert reg_after is not None and reg_after.attendance_status == "attended"
         cert_no = reg_after.certificate_no
 
-    verify = anon.get(f"/api/v1/certificates/verify/{cert_no}")
-    assert verify.status_code == 200
-    assert verify.json()["data"]["status"] == "valid"
+    assert cert_no.startswith("CRN-CERT-")
+    assert anon.get(f"/api/v1/certificates/verify/{cert_no}").status_code == 404
 
     engine.dispose()

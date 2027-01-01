@@ -16,6 +16,7 @@ from app.models.base import utcnow
 from app.models.cms import (
     Banner,
     ContactMessage,
+    LeadershipMember,
     Menu,
     MenuItem,
     NewsCategory,
@@ -503,6 +504,48 @@ class AdminCMSService:
         self.db.commit()
 
     # --- Navigation Menus (ADM04) ---
+    def get_founder_member(self) -> LeadershipMember | None:
+        return self.db.scalar(
+            select(LeadershipMember)
+            .where(LeadershipMember.group_type == "founder", LeadershipMember.is_active.is_(True))
+            .order_by(LeadershipMember.sort_order, LeadershipMember.id)
+        )
+
+    def update_founder_photo(self, actor: User, *, photo_url: str) -> LeadershipMember:
+        clean_url = _safe_url(photo_url, allow_empty=True)
+        member = self.get_founder_member()
+        if member is None:
+            member = LeadershipMember(
+                group_type="founder",
+                name="Dr KP Jaiswal",
+                role_title="Founder",
+                affiliation="Curevita Research Innovative Autonomous Organization (CRIAO), Bhopal, India",
+                bio=(
+                    "Bridging the gap between academic theory and industrial application, "
+                    "he leads CRIAO to advance autonomous scientific research and translational "
+                    "technology business."
+                ),
+                photo_url=clean_url,
+                sort_order=1,
+                is_active=True,
+            )
+            self.db.add(member)
+            self.db.flush()
+            action = "admin.leadership.founder_create"
+        else:
+            member.photo_url = clean_url
+            action = "admin.leadership.founder_photo"
+        self._log(
+            actor,
+            action,
+            "leadership_member",
+            member.id,
+            metadata={"photo_url": clean_url},
+        )
+        self.db.commit()
+        self.db.refresh(member)
+        return member
+
     def list_menus(self) -> list[Menu]:
         stmt = select(Menu).options(selectinload(Menu.items)).order_by(Menu.code)
         return list(self.db.scalars(stmt).all())

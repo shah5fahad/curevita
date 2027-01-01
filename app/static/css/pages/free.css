@@ -1,0 +1,738 @@
+/* ============================================================================
+   Curevita Research – Free Facilities & Digital Health Suite (/free)
+   Scoped strictly to .cv-free-page — does not modify header, footer, or globals.
+   Theme inspired by the Free Facilities visual: crisp aqua-ice canvas,
+   deep brand navy (#0c2340), research teal (#0e8c81), emerald-mint (#1fb592),
+   and clean scientific card hierarchy (no full-page background image).
+   ========================================================================== */
+
+.cv-free-page {
+  --fr-navy: #0c2340;
+  --fr-navy-deep: #081a30;
+  --fr-navy-mid: #133b60;
+  --fr-teal: #0e8c81;
+  --fr-teal-dark: #0a6e66;
+  --fr-mint: #1fb592;
+  --fr-mint-soft: #e2f6f2;
+  --fr-aqua: #f1fbfa;
+  --fr-surface: #ffffff;
+  --fr-border: #cfe4e2;
+  --fr-border-strong: #a9cfcb;
+  --fr-text: #102638;
+  --fr-text-muted: #455f70;
+  --fr-shadow-sm: 0 4px 14px rgba(12, 35, 64, 0.055);
+  --fr-shadow: 0 12px 32px rgba(12, 35, 64, 0.085);
+  --fr-shadow-lg: 0 18px 44px rgba(12, 35, 64, 0.13);
+
+  background: linear-gradient(180deg, #f4fbfa 0%, #f7fbfd 48%, #f1f9f8 100%);
+  color: var(--fr-text);
+  overflow-x: hidden;
+}
+
+/* ---- Eyebrows & Section Headers ---- */
+.cv-free-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  color: var(--fr-teal-dark);
+}
+
+.cv-free-eyebrow-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.36rem 1rem;
+  border-radius: 999px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--fr-teal-dark);
+  background: var(--fr-mint-soft);
+  border: 1px solid rgba(14, 140, 129, 0.28);
+}
+
+.cv-free-section {
+  padding-block: 3.75rem;
+}
+
+.cv-free-section--white {
+  background-color: var(--fr-surface);
+  border-top: 1px solid rgba(12, 35, 64, 0.06);
+  border-bottom: 1px solid rgba(12, 35, 64, 0.06);
+}
+
+.cv-free-section--tint {
+  background: linear-gradient(180deg, #ecf7f6 0%, #f5fbfc 100%);
+  border-top: 1px solid rgba(14, 140, 129, 0.1);
+  border-bottom: 1px solid rgba(14, 140, 129, 0.1);
+}
+
+.cv-free-heading {
+  font-weight: 800;
+  font-size: clamp(1.65rem, 3vw, 2.25rem);
+  letter-spacing: -0.02em;
+  color: var(--fr-navy);
+  line-height: 1.18;
+}
+
+.cv-free-accent-bar {
+  width: 3.5rem;
+  height: 4px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--fr-navy) 0%, var(--fr-teal) 55%, var(--fr-mint) 100%);
+}
+
+/* ---- Buttons ---- */
+.btn-free-gradient {
+  background: linear-gradient(90deg, var(--fr-navy) 0%, var(--fr-teal) 100%);
+  border: 1px solid transparent;
+  color: #ffffff;
+  font-weight: 700;
+  border-radius: 999px;
+  padding: 0.72rem 1.65rem;
+  box-shadow: 0 8px 22px rgba(14, 140, 129, 0.26);
+  transition: transform 0.16s ease, box-shadow 0.16s ease, filter 0.16s ease;
+}
+
+.btn-free-gradient:hover,
+.btn-free-gradient:focus {
+  color: #ffffff;
+  filter: brightness(1.07);
+  transform: translateY(-1px);
+  box-shadow: 0 12px 26px rgba(14, 140, 129, 0.34);
+}
+
+.btn-free-teal {
+  background: linear-gradient(135deg, var(--fr-teal) 0%, var(--fr-mint) 100%);
+  border: 1px solid var(--fr-teal);
+  color: #ffffff;
+  font-weight: 600;
+  border-radius: 0.6rem;
+  padding: 0.62rem 1.3rem;
+  transition: transform 0.16s ease, box-shadow 0.16s ease, filter 0.16s ease;
+}
+
+.btn-free-teal:hover,
+.btn-free-teal:focus {
+  color: #ffffff;
+  filter: brightness(1.06);
+  transform: translateY(-1px);
+  box-shadow: 0 8px 20px rgba(14, 140, 129, 0.28);
+}
+
+.btn-free-outline {
+  background: #ffffff;
+  border: 1.5px solid var(--fr-teal);
+  color: var(--fr-teal-dark);
+  font-weight: 600;
+  border-radius: 999px;
+  padding: 0.66rem 1.45rem;
+  transition: background-color 0.16s ease, color 0.16s ease;
+}
+
+.btn-free-outline:hover,
+.btn-free-outline:focus {
+  background: var(--fr-teal);
+  color: #ffffff;
+}
+
+.btn-free-outline-sq {
+  background: #ffffff;
+  border: 1.5px solid var(--fr-border-strong);
+  color: var(--fr-navy);
+  font-weight: 600;
+  border-radius: 0.6rem;
+  padding: 0.56rem 1.1rem;
+  transition: border-color 0.16s ease, background-color 0.16s ease, color 0.16s ease;
+}
+
+.btn-free-outline-sq:hover,
+.btn-free-outline-sq:focus {
+  border-color: var(--fr-teal);
+  background: var(--fr-mint-soft);
+  color: var(--fr-teal-dark);
+}
+
+/* ---- Hero Section (mirrors Free Facilities poster) ---- */
+.cv-free-hero {
+  position: relative;
+  background:
+    radial-gradient(circle at 86% 14%, rgba(31, 181, 146, 0.12) 0%, transparent 45%),
+    radial-gradient(circle at 8% 88%, rgba(14, 140, 129, 0.10) 0%, transparent 42%),
+    linear-gradient(125deg, #f7fcfb 0%, #eff8f8 58%, #e9f6f4 100%);
+  border-bottom: 1px solid var(--fr-border);
+  padding-block: 3rem 3.25rem;
+}
+
+.cv-free-hero-title {
+  font-weight: 800;
+  font-size: clamp(2.3rem, 4.8vw, 3.85rem);
+  line-height: 1.02;
+  letter-spacing: -0.025em;
+  color: var(--fr-navy);
+}
+
+.cv-free-hero-title .cv-free-teal-word {
+  color: var(--fr-teal);
+}
+
+.cv-free-hero-sub {
+  font-size: clamp(1.04rem, 1.8vw, 1.26rem);
+  line-height: 1.5;
+  font-weight: 500;
+  color: var(--fr-text);
+  max-width: 34rem;
+}
+
+.cv-free-hero-feature {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding: 0.75rem 0.85rem;
+  border-radius: 0.85rem;
+  background: rgba(255, 255, 255, 0.78);
+  border: 1px solid rgba(14, 140, 129, 0.16);
+  text-decoration: none;
+  color: var(--fr-text);
+  height: 100%;
+  transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease, background-color 0.16s ease;
+}
+
+.cv-free-hero-feature:hover,
+.cv-free-hero-feature:focus-visible {
+  background: #ffffff;
+  border-color: var(--fr-teal);
+  transform: translateY(-2px);
+  box-shadow: var(--fr-shadow-sm);
+  color: var(--fr-text);
+}
+
+.cv-free-hero-icon {
+  flex-shrink: 0;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.2rem;
+  color: #ffffff;
+  background: var(--fr-navy);
+  box-shadow: 0 6px 14px rgba(12, 35, 64, 0.16);
+}
+
+.cv-free-hero-icon--teal {
+  background: linear-gradient(135deg, var(--fr-teal) 0%, var(--fr-mint) 100%);
+  box-shadow: 0 6px 14px rgba(14, 140, 129, 0.22);
+}
+
+.cv-free-hero-feature-title {
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--fr-navy);
+  line-height: 1.25;
+  margin-bottom: 0.15rem;
+}
+
+.cv-free-hero-feature-sub {
+  font-size: 0.76rem;
+  line-height: 1.4;
+  color: var(--fr-text-muted);
+}
+
+.cv-free-hero-visual {
+  border-radius: 1.25rem;
+  background: #f2f9f9;
+  border: 1px solid rgba(14, 140, 129, 0.2);
+  padding: 0.5rem;
+  box-shadow: var(--fr-shadow-lg);
+  overflow: hidden;
+}
+
+.cv-free-hero-visual img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 0.9rem;
+  object-fit: cover;
+}
+
+/* ---- Gradient Ribbon Strip ---- */
+.cv-free-ribbon {
+  background: linear-gradient(90deg, var(--fr-navy) 0%, #104e68 50%, var(--fr-teal) 100%);
+  color: #ffffff;
+  padding-block: 0.85rem;
+}
+
+.cv-free-ribbon-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: rgba(242, 253, 252, 0.95);
+}
+
+.cv-free-ribbon-item i {
+  color: #79f2d8;
+}
+
+/* ---- Academic & Research Facility Cards ---- */
+.cv-free-facility-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background: #ffffff;
+  border: 1px solid var(--fr-border);
+  border-radius: 1rem;
+  padding: 1.6rem;
+  box-shadow: var(--fr-shadow-sm);
+  overflow: hidden;
+  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+}
+
+.cv-free-facility-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: linear-gradient(90deg, var(--fr-teal) 0%, var(--fr-mint) 100%);
+}
+
+.cv-free-facility-card--navy::before {
+  background: linear-gradient(90deg, var(--fr-navy) 0%, var(--fr-teal) 100%);
+}
+
+.cv-free-facility-card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--fr-shadow);
+  border-color: var(--fr-teal);
+}
+
+.cv-free-card-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.22rem 0.65rem;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  background: var(--fr-mint-soft);
+  color: var(--fr-teal-dark);
+  border: 1px solid rgba(14, 140, 129, 0.22);
+}
+
+.cv-free-card-icon {
+  width: 2.85rem;
+  height: 2.85rem;
+  border-radius: 0.75rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.3rem;
+  background: rgba(12, 35, 64, 0.07);
+  color: var(--fr-navy);
+}
+
+.cv-free-checklist {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 0.45rem;
+}
+
+.cv-free-checklist li {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  font-size: 0.88rem;
+  color: var(--fr-text-muted);
+  line-height: 1.5;
+}
+
+.cv-free-checklist li i {
+  color: var(--fr-teal);
+  margin-top: 0.14rem;
+  flex-shrink: 0;
+}
+
+.cv-free-note {
+  background: var(--fr-aqua);
+  border: 1px solid var(--fr-border);
+  border-left: 3px solid var(--fr-teal);
+  border-radius: 0.55rem;
+  padding: 0.65rem 0.85rem;
+  font-size: 0.8rem;
+  color: var(--fr-text-muted);
+  line-height: 1.5;
+}
+
+.cv-free-brochure-card {
+  background: #ffffff;
+  border: 1px solid var(--fr-border);
+  border-radius: 1rem;
+  overflow: hidden;
+  box-shadow: var(--fr-shadow-sm);
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.cv-free-brochure-card img {
+  display: block;
+  width: 100%;
+  height: auto;
+  object-fit: cover;
+}
+
+/* ---- Digital Health Risk Assessment Suite ---- */
+.cv-free-suite-summary {
+  background: linear-gradient(120deg, var(--fr-navy) 0%, #0f4562 65%, var(--fr-teal-dark) 100%);
+  color: #ffffff;
+  border-radius: 1rem;
+  padding: 1.15rem 1.4rem;
+  box-shadow: var(--fr-shadow);
+}
+
+.cv-free-live-stat {
+  background: rgba(255, 255, 255, 0.09);
+  border: 1px solid rgba(121, 242, 216, 0.25);
+  border-radius: 0.7rem;
+  padding: 0.55rem 0.85rem;
+  height: 100%;
+}
+
+.cv-free-live-label {
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: rgba(212, 248, 242, 0.82);
+}
+
+.cv-free-live-val {
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: #ffffff;
+  line-height: 1.25;
+}
+
+.cv-free-tabs {
+  gap: 0.55rem;
+  background: #ffffff;
+  border: 1px solid var(--fr-border);
+  border-radius: 0.9rem;
+  padding: 0.45rem;
+  box-shadow: var(--fr-shadow-sm);
+}
+
+.cv-free-tabs .nav-link {
+  border-radius: 0.65rem;
+  padding: 0.62rem 1rem;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--fr-navy);
+  background: transparent;
+  transition: background-color 0.16s ease, color 0.16s ease;
+}
+
+.cv-free-tabs .nav-link:hover {
+  background: var(--fr-aqua);
+  color: var(--fr-teal-dark);
+}
+
+.cv-free-tabs .nav-link.active {
+  background: linear-gradient(90deg, var(--fr-navy) 0%, var(--fr-teal) 100%);
+  color: #ffffff;
+  box-shadow: 0 6px 14px rgba(14, 140, 129, 0.22);
+}
+
+.cv-free-module-card {
+  background: #ffffff;
+  border: 1px solid var(--fr-border);
+  border-radius: 1rem;
+  padding: 1.6rem;
+  box-shadow: var(--fr-shadow-sm);
+  height: 100%;
+}
+
+.cv-free-module-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-bottom: 1rem;
+  margin-bottom: 1.25rem;
+  border-bottom: 1px solid var(--fr-border);
+}
+
+.cv-free-result-box {
+  background: var(--fr-aqua);
+  border: 1px solid var(--fr-border-strong);
+  border-radius: 0.85rem;
+  padding: 1.15rem 1.25rem;
+}
+
+.cv-free-metric-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.26rem 0.7rem;
+  border-radius: 999px;
+  font-size: 0.76rem;
+  font-weight: 700;
+  border: 1px solid transparent;
+}
+
+.cv-free-metric-pill--ok {
+  background: #dcfce7;
+  color: #166534;
+  border-color: #86efac;
+}
+
+.cv-free-metric-pill--warn {
+  background: #fef3c7;
+  color: #92400e;
+  border-color: #fcd34d;
+}
+
+.cv-free-metric-pill--high {
+  background: #fee2e2;
+  color: #991b1b;
+  border-color: #fca5a5;
+}
+
+.cv-free-metric-pill--info {
+  background: #e0f2fe;
+  color: #075985;
+  border-color: #7dd3fc;
+}
+
+/* BMI Visual Spectrum Gauge */
+.cv-free-gauge-track {
+  position: relative;
+  height: 12px;
+  border-radius: 999px;
+  background: linear-gradient(
+    90deg,
+    #38bdf8 0%,
+    #38bdf8 16%,
+    #22c55e 16%,
+    #22c55e 38%,
+    #f59e0b 38%,
+    #f59e0b 58%,
+    #ef4444 58%,
+    #b91c1c 100%
+  );
+  margin-block: 0.5rem 0.35rem;
+}
+
+.cv-free-gauge-marker {
+  position: absolute;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 18px;
+  height: 18px;
+  border-radius: 999px;
+  background: #ffffff;
+  border: 3.5px solid var(--fr-navy);
+  box-shadow: 0 2px 6px rgba(12, 35, 64, 0.35);
+  transition: left 0.25s ease;
+}
+
+.cv-free-macro-bar {
+  display: flex;
+  height: 10px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: #e2ecef;
+}
+
+/* Wellbeing Screening Items */
+.cv-free-screen-group {
+  background: var(--fr-aqua);
+  border: 1px solid var(--fr-border);
+  border-radius: 0.85rem;
+  padding: 1.15rem;
+  height: 100%;
+}
+
+.cv-free-screen-q {
+  padding-block: 0.65rem;
+  border-bottom: 1px solid rgba(14, 140, 129, 0.14);
+}
+
+.cv-free-screen-q:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.cv-free-score-circle {
+  width: 120px;
+  height: 120px;
+  border-radius: 999px;
+  margin-inline: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: conic-gradient(var(--fr-teal) calc(var(--score, 75) * 1%), #d8e9e8 0);
+  position: relative;
+}
+
+.cv-free-score-circle::before {
+  content: "";
+  position: absolute;
+  inset: 11px;
+  border-radius: 999px;
+  background: #ffffff;
+}
+
+.cv-free-score-inner {
+  position: relative;
+  z-index: 1;
+  text-align: center;
+  line-height: 1.1;
+}
+
+.cv-free-score-num {
+  font-size: 1.9rem;
+  font-weight: 800;
+  color: var(--fr-navy);
+}
+
+.cv-free-score-cap {
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: var(--fr-teal-dark);
+  text-transform: uppercase;
+}
+
+/* Holistic Recommendation Tiles */
+.cv-free-rec-card {
+  background: var(--fr-aqua);
+  border: 1px solid var(--fr-border);
+  border-left: 4px solid var(--fr-teal);
+  border-radius: 0.75rem;
+  padding: 1rem 1.1rem;
+  height: 100%;
+}
+
+/* Unified Report Sheet */
+.cv-free-report-sheet {
+  background: #ffffff;
+  border: 1.5px solid var(--fr-border-strong);
+  border-radius: 1rem;
+  overflow: hidden;
+  box-shadow: var(--fr-shadow);
+}
+
+.cv-free-report-banner {
+  background: linear-gradient(120deg, var(--fr-navy) 0%, var(--fr-teal-dark) 100%);
+  color: #ffffff;
+  padding: 1.4rem 1.75rem;
+}
+
+.cv-free-report-body {
+  padding: 1.75rem;
+}
+
+.cv-free-report-block {
+  background: #f8fcfc;
+  border: 1px solid var(--fr-border);
+  border-radius: 0.75rem;
+  padding: 1rem 1.15rem;
+  height: 100%;
+}
+
+/* ---- Closing CTA Banner ---- */
+.cv-free-cta {
+  border-radius: 1.25rem;
+  background:
+    radial-gradient(circle at 88% 20%, rgba(31, 181, 146, 0.25) 0%, transparent 45%),
+    linear-gradient(125deg, var(--fr-navy-deep) 0%, var(--fr-navy) 52%, var(--fr-teal-dark) 100%);
+  color: #ffffff;
+  padding: 2.75rem 2.25rem;
+  box-shadow: var(--fr-shadow-lg);
+}
+
+/* ---- Disclaimer Box ---- */
+.cv-free-disclaimer {
+  background: #f3faf9;
+  border: 1px solid var(--fr-border-strong);
+  border-left: 4px solid var(--fr-navy);
+  border-radius: 0.85rem;
+  padding: 1.25rem 1.4rem;
+  font-size: 0.9rem;
+  color: var(--fr-text-muted);
+  line-height: 1.65;
+}
+
+/* ---- Print Styles for Module 04 PDF Export ---- */
+@media print {
+  header,
+  footer,
+  nav,
+  .breadcrumb,
+  .cv-skip-link,
+  .cv-free-no-print,
+  .cv-free-hero,
+  .cv-free-ribbon,
+  #academic-facilities,
+  .cv-free-tabs,
+  .cv-free-suite-summary,
+  .cv-free-cta,
+  #module-01,
+  #module-02,
+  #module-03 {
+    display: none !important;
+  }
+
+  body,
+  .cv-free-page,
+  .cv-free-section {
+    background: #ffffff !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+
+  #module-04 {
+    display: block !important;
+    opacity: 1 !important;
+  }
+
+  .cv-free-report-sheet {
+    box-shadow: none !important;
+    border: 1px solid #cbd5e1 !important;
+  }
+}
+
+@media (max-width: 991.98px) {
+  .cv-free-section {
+    padding-block: 2.75rem;
+  }
+}
+
+@media (max-width: 575.98px) {
+  .cv-free-hero {
+    padding-block: 2.25rem;
+  }
+  .cv-free-module-card,
+  .cv-free-facility-card,
+  .cv-free-report-body {
+    padding: 1.25rem;
+  }
+  .cv-free-cta {
+    padding: 2rem 1.25rem;
+  }
+}

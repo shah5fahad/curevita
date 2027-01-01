@@ -1,4 +1,4 @@
-"""JSON API endpoints for Programs, Eligibility Checks, and Certificate Verification."""
+"""JSON API endpoints for Programs and Eligibility Checks."""
 
 from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
@@ -50,16 +50,4 @@ def check_eligibility(
     result = EducationService(db, app_settings=cfg).check_eligibility_by_id(
         program_id, payload.qualification, payload.discipline
     )
-    return {"data": result}
-
-
-@router.get("/certificates/verify/{certificate_no}", summary="Verify certificate (P31)")
-def verify_certificate(
-    certificate_no: str,
-    db: Session = Depends(get_db),
-    cfg: Settings = Depends(get_app_settings),
-) -> dict[str, object]:
-    result = EducationService(db, app_settings=cfg).verify_certificate(certificate_no)
-    if result is None:
-        raise NotFoundError("Certificate not found.", code="certificate_not_found")
     return {"data": result}

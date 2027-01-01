@@ -1,54 +1,260 @@
 {% extends "public/base_public.html" %}
-{% import "components/_filters.html" as filters %}
+{% import "components/_forms.html" as forms %}
 {% import "components/_pagination.html" as pagination %}
+{% block title %}News &amp; Notifications – {{ app_name }}{% endblock %}
+{% block meta_description %}Stay informed with Curevita Research curated eNews, scientific breakthroughs, call-for-papers alerts, conference notices, and academic announcements.{% endblock %}
+
+{% block extra_css %}
+  <link href="/static/css/pages/news.css" rel="stylesheet">
+{% endblock %}
 
 {% block content %}
-<section class="cv-section">
-  <div class="container-xl">
-    <div class="mb-4">
-      <h1 class="h2 fw-bold mb-1">News &amp; Notifications</h1>
-      <p class="text-body-secondary mb-0">
-        Latest announcements, academic updates, conference alerts, internship notices, and institutional news.
-      </p>
-    </div>
+<div class="cv-news-page">
 
-    {{ filters.filter_bar("/news", q=q, categories=category_options, selected_category=selected_category, placeholder="Search announcements...") }}
-
-    {% if news_items %}
-      <div class="row g-4">
-        {% for item in news_items %}
-          <div class="col-12 col-md-6 col-lg-4">
-            <article class="cv-card cv-card-hover p-4 h-100 d-flex flex-column">
-              <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
-                {% if item.is_featured %}
-                  <span class="badge text-bg-warning">Featured</span>
-                {% endif %}
-                {% if item.category %}
-                  <span class="badge text-bg-light border">{{ item.category.name }}</span>
-                {% endif %}
-              </div>
-              <h2 class="h6 fw-bold mb-2">
-                <a href="/news/{{ item.slug }}" class="text-dark">{{ item.title }}</a>
-              </h2>
-              {% if item.summary %}
-                <p class="small text-body-secondary flex-grow-1 mb-3">{{ item.summary }}</p>
-              {% endif %}
-              <div class="d-flex justify-content-between align-items-center small text-muted mt-auto pt-2 border-top">
-                <span><i class="bi bi-calendar3 me-1"></i>{{ item.published_date }}</span>
-                <a href="/news/{{ item.slug }}" class="fw-semibold">Read More &rarr;</a>
-              </div>
-            </article>
+  <!-- 1. Hero Section (mirrors News & Notifications reference theme) -->
+  <section class="cv-news-hero">
+    <div class="container-xl">
+      <div class="row align-items-center g-4 g-lg-5">
+        <div class="col-12 col-lg-6">
+          <div class="mb-3">
+            <span class="cv-news-eyebrow-pill">
+              <i class="bi bi-bell-fill" aria-hidden="true"></i>Curevita eNews &amp; Alerts
+            </span>
           </div>
-        {% endfor %}
+
+          <h1 class="cv-news-hero-title mb-3">
+            NEWS &amp;<br><span class="cv-news-teal-word">NOTIFICATIONS</span>
+          </h1>
+          <p class="cv-news-hero-sub mb-4">
+            Stay Informed with Curated eNews, Scientific Breakthroughs, and Academic Alerts
+          </p>
+
+          <!-- 4 Hero Feature Tiles (mirrors reference poster grid) -->
+          <div class="row g-2 g-sm-3 mb-4">
+            <div class="col-12 col-sm-6">
+              <div class="cv-news-hero-feature">
+                <span class="cv-news-hero-icon"><i class="bi bi-newspaper" aria-hidden="true"></i></span>
+                <span>
+                  <span class="d-block cv-news-hero-feature-title">Complimentary eNews</span>
+                  <span class="cv-news-hero-feature-sub">Curated scientific breakthroughs &amp; current affairs updates</span>
+                </span>
+              </div>
+            </div>
+            <div class="col-12 col-sm-6">
+              <div class="cv-news-hero-feature">
+                <span class="cv-news-hero-icon cv-news-hero-icon--teal"><i class="bi bi-envelope-paper" aria-hidden="true"></i></span>
+                <span>
+                  <span class="d-block cv-news-hero-feature-title">Call-for-Papers Alerts</span>
+                  <span class="cv-news-hero-feature-sub">Manuscript deadlines &amp; journal submission announcements</span>
+                </span>
+              </div>
+            </div>
+            <div class="col-12 col-sm-6">
+              <div class="cv-news-hero-feature">
+                <span class="cv-news-hero-icon"><i class="bi bi-microscope" aria-hidden="true"></i></span>
+                <span>
+                  <span class="d-block cv-news-hero-feature-title">Scientific Discoveries</span>
+                  <span class="cv-news-hero-feature-sub">Latest findings in translational research &amp; preventive wellness</span>
+                </span>
+              </div>
+            </div>
+            <div class="col-12 col-sm-6">
+              <div class="cv-news-hero-feature">
+                <span class="cv-news-hero-icon cv-news-hero-icon--teal"><i class="bi bi-calendar-event" aria-hidden="true"></i></span>
+                <span>
+                  <span class="d-block cv-news-hero-feature-title">Conference &amp; Event Notices</span>
+                  <span class="cv-news-hero-feature-sub">Upcoming symposia, webinars, and global academic summits</span>
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <div class="d-flex flex-wrap gap-2">
+            <a href="#enews-subscribe" class="btn btn-news-gradient">
+              Subscribe to eNews Alerts <i class="bi bi-arrow-right ms-1" aria-hidden="true"></i>
+            </a>
+            <a href="#announcements" class="btn btn-news-outline">
+              Browse Announcements
+            </a>
+          </div>
+        </div>
+
+        <div class="col-12 col-lg-6">
+          <div class="cv-news-hero-visual">
+            <img
+              src="/static/images/news/news-hero-visual.jpg"
+              alt="Curevita eNews and Notifications ecosystem connecting scientific breakthroughs, call-for-papers alerts, conference notices, and open-access research updates"
+              loading="eager"
+            >
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Accent Ribbon -->
+  <div class="cv-news-ribbon">
+    <div class="container-xl">
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 gap-md-4">
+        <span class="cv-news-ribbon-link">
+          <i class="bi bi-broadcast" aria-hidden="true"></i>
+          <span>{{ meta.total if meta and meta.total is defined else (news_items|length) }} Published Updates</span>
+        </span>
+        <a href="/events" class="cv-news-ribbon-link"><i class="bi bi-calendar2-event" aria-hidden="true"></i>Upcoming Events</a>
+        <a href="/journals" class="cv-news-ribbon-link"><i class="bi bi-journal-bookmark" aria-hidden="true"></i>Open-Access Journals</a>
+        <a href="/free" class="cv-news-ribbon-link"><i class="bi bi-stars" aria-hidden="true"></i>Free Facilities</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. Filter & Announcements Grid -->
+  <section class="cv-news-section cv-news-section--white" id="announcements">
+    <div class="container-xl">
+      <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-2 mb-4">
+        <div>
+          <div class="cv-news-eyebrow mb-2">
+            <i class="bi bi-megaphone-fill" aria-hidden="true"></i>Latest Updates
+          </div>
+          <h2 class="cv-news-heading mb-2">Institutional News &amp; Academic Alerts</h2>
+          <div class="cv-news-accent-bar"></div>
+        </div>
+        {% if q or selected_category %}
+          <a href="/news" class="small fw-semibold text-decoration-none" style="color: var(--nw-teal-dark);">
+            <i class="bi bi-x-circle me-1" aria-hidden="true"></i>Clear filters
+          </a>
+        {% endif %}
       </div>
 
-      {{ pagination.render_pagination(meta.page, meta.total_pages, "/news", query_suffix) }}
-    {% else %}
-      <div class="cv-card p-5 text-center text-body-secondary">
-        <i class="bi bi-newspaper fs-2 d-block mb-2"></i>
-        <p class="mb-0">No matching announcements found.</p>
+      <!-- Scoped Filter Bar -->
+      <form method="get" action="/news" class="cv-news-filter-panel mb-4">
+        <div class="row g-2 align-items-end">
+          <div class="col-12 col-md-5">
+            <label class="form-label small fw-semibold mb-1" for="filter-q" style="color: var(--nw-navy);">Search Announcements</label>
+            <input
+              id="filter-q"
+              type="search"
+              name="q"
+              value="{{ q }}"
+              class="form-control form-control-sm"
+              placeholder="Search announcements, CFPs, or conferences..."
+            >
+          </div>
+          {% if category_options %}
+            <div class="col-12 col-sm-6 col-md-4">
+              <label class="form-label small fw-semibold mb-1" for="filter-category" style="color: var(--nw-navy);">Category</label>
+              <select id="filter-category" name="category" class="form-select form-select-sm">
+                <option value="">All Categories</option>
+                {% for cat in category_options %}
+                  <option value="{{ cat.value }}" {% if cat.value == selected_category %}selected{% endif %}>{{ cat.label }}</option>
+                {% endfor %}
+              </select>
+            </div>
+          {% endif %}
+          <div class="col-12 col-sm-6 col-md-3 d-flex gap-2">
+            <button type="submit" class="btn btn-sm btn-news-teal flex-grow-1">
+              <i class="bi bi-funnel me-1" aria-hidden="true"></i>Apply
+            </button>
+            <a href="/news" class="btn btn-sm btn-outline-secondary">Reset</a>
+          </div>
+        </div>
+
+        {% if category_options %}
+          <div class="d-flex flex-wrap gap-2 mt-3 pt-3 border-top" style="border-color: var(--nw-border) !important;">
+            <a href="/news{% if q %}?q={{ q|urlencode }}{% endif %}" class="cv-news-cat-pill {% if not selected_category %}active{% endif %}">All</a>
+            {% for cat in category_options %}
+              <a
+                href="/news?category={{ cat.value|urlencode }}{% if q %}&amp;q={{ q|urlencode }}{% endif %}"
+                class="cv-news-cat-pill {% if cat.value == selected_category %}active{% endif %}"
+              >{{ cat.label }}</a>
+            {% endfor %}
+          </div>
+        {% endif %}
+      </form>
+
+      {% if news_items %}
+        <div class="row g-4">
+          {% for item in news_items %}
+            <div class="col-12 col-md-6 col-lg-4">
+              <article class="cv-news-card {% if item.is_featured %}cv-news-card--featured{% endif %}">
+                <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+                  {% if item.is_featured %}
+                    <span class="cv-news-badge-featured"><i class="bi bi-star-fill" aria-hidden="true"></i>Featured</span>
+                  {% endif %}
+                  {% if item.category %}
+                    <span class="cv-news-badge-cat">{{ item.category.name }}</span>
+                  {% endif %}
+                </div>
+                <h3 class="h6 fw-bold mb-2 cv-news-card-title" style="line-height: 1.4;">
+                  <a href="/news/{{ item.slug }}">{{ item.title }}</a>
+                </h3>
+                {% if item.summary %}
+                  <p class="small flex-grow-1 mb-3" style="color: var(--nw-text-muted); line-height: 1.6;">
+                    {{ item.summary }}
+                  </p>
+                {% endif %}
+                <div class="cv-news-card-footer">
+                  <span style="color: var(--nw-text-muted);">
+                    <i class="bi bi-calendar3 me-1" aria-hidden="true"></i>{{ item.published_date }}
+                  </span>
+                  <a href="/news/{{ item.slug }}" class="cv-news-read-link">Read More &rarr;</a>
+                </div>
+              </article>
+            </div>
+          {% endfor %}
+        </div>
+
+        {{ pagination.render_pagination(meta.page, meta.total_pages, "/news", query_suffix) }}
+      {% else %}
+        <div class="cv-news-empty">
+          <i class="bi bi-newspaper fs-1 d-block mb-2" style="color: var(--nw-teal);" aria-hidden="true"></i>
+          <h3 class="h6 fw-bold mb-1" style="color: var(--nw-navy);">No matching announcements found</h3>
+          <p class="small mb-3" style="color: var(--nw-text-muted);">Try adjusting your search keywords or selecting a different category.</p>
+          <a href="/news" class="btn btn-sm btn-news-teal">View All Announcements</a>
+        </div>
+      {% endif %}
+    </div>
+  </section>
+
+  <!-- 3. Subscribe to eNews Alerts CTA -->
+  <section class="cv-news-section" id="enews-subscribe">
+    <div class="container-xl">
+      <div class="cv-news-cta">
+        <div class="row align-items-center g-4">
+          <div class="col-12 col-lg-7">
+            <div class="small text-uppercase fw-bold mb-2" style="color: #79f2d8; letter-spacing: 0.1em;">
+              Complimentary Subscription
+            </div>
+            <h2 class="h3 fw-bold mb-2 text-white">Subscribe to Curevita eNews Alerts</h2>
+            <p class="mb-0" style="color: rgba(235, 250, 249, 0.9); line-height: 1.65;">
+              Receive curated scientific breakthroughs, call-for-papers deadlines, conference updates,
+              and academic alerts directly in your inbox&mdash;free of charge.
+            </p>
+          </div>
+          <div class="col-12 col-lg-5">
+            <form method="post" action="/newsletter/subscribe" class="d-flex flex-column flex-sm-row gap-2">
+              {{ forms.csrf_input(csrf_token) }}
+              <label for="news-subscribe-email" class="visually-hidden">Email address</label>
+              <input
+                id="news-subscribe-email"
+                type="email"
+                name="email"
+                class="form-control"
+                placeholder="you@institution.edu"
+                required
+                style="border-radius: 0.6rem;"
+              >
+              <button type="submit" class="btn btn-news-teal text-nowrap px-4">
+                Subscribe <i class="bi bi-arrow-right ms-1" aria-hidden="true"></i>
+              </button>
+            </form>
+            <div class="small mt-2" style="color: rgba(212, 244, 241, 0.8);">
+              No spam. <a href="/newsletter/unsubscribe" class="text-decoration-underline" style="color: #79f2d8;">Unsubscribe anytime</a>.
+            </div>
+          </div>
+        </div>
       </div>
-    {% endif %}
-  </div>
-</section>
+    </div>
+  </section>
+
+</div>
 {% endblock %}

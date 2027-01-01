@@ -41,7 +41,7 @@
                 <td>{{ badges.status_badge(r.attendance_status) }}</td>
                 <td class="text-end small">
                   {% if r.certificate_no %}
-                    <a href="/certificates/verify/{{ r.certificate_no }}" target="_blank" rel="noopener noreferrer"><code>{{ r.certificate_no }}</code></a>
+                    <code>{{ r.certificate_no }}</code>
                   {% else %}
                     <span class="text-muted">&mdash;</span>
                   {% endif %}

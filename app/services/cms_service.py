@@ -31,7 +31,6 @@ STATIC_SITEMAP_PATHS: tuple[str, ...] = (
     "/news",
     "/testimonials",
     "/collaboration",
-    "/certificates/verify",
 )
 
 

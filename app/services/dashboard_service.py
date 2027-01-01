@@ -32,6 +32,27 @@ def _fmt_date(dt: datetime | None) -> str:
     return _as_utc(dt).strftime("%d %b %Y, %H:%M")
 
 
+def _fmt_file_size(num_bytes: int | None) -> str:
+    if not num_bytes or num_bytes <= 0:
+        return "0 B"
+    if num_bytes < 1024:
+        return f"{num_bytes} B"
+    if num_bytes < 1024 * 1024:
+        return f"{num_bytes / 1024:.1f} KB"
+    return f"{num_bytes / (1024 * 1024):.2f} MB"
+
+
+def _serialize_submission_file(rec: UploadedFile, label: str) -> dict[str, Any]:
+    return {
+        "id": rec.id,
+        "label": label,
+        "original_name": rec.original_name,
+        "mime_type": rec.mime_type,
+        "size_label": _fmt_file_size(rec.size_bytes),
+        "download_url": f"/dashboard/documents/{rec.id}/download",
+    }
+
+
 class UserDashboardService:
     """Computes user-scoped KPIs, recent activity, and unread alerts for A06."""
 
@@ -239,7 +260,7 @@ class UserDashboardService:
                     "title": c.program_title,
                     "reference_no": c.certificate_no,
                     "status": c.status,
-                    "url": f"/certificates/verify/{c.certificate_no}",
+                    "url": "/dashboard/certificates",
                     "sort_ts": _as_utc(c.created_at),
                     "date_label": _fmt_date(c.created_at),
                 }
@@ -499,6 +520,145 @@ class UserDashboardService:
                 .order_by(BookRegistration.created_at.desc(), BookRegistration.id.desc())
             ).all()
         )
+        file_ids: set[int] = set()
+        for p in pub_enquiries:
+            for fid in p.file_ids_json or []:
+                if isinstance(fid, int):
+                    file_ids.add(fid)
+        for b in book_regs:
+            if b.proposal_file_id is not None:
+                file_ids.add(b.proposal_file_id)
+            if b.payment_proof_file_id is not None:
+                file_ids.add(b.payment_proof_file_id)
+            for fid in b.attachment_ids_json or []:
+                if isinstance(fid, int):
+                    file_ids.add(fid)
+
+        files_by_id: dict[int, UploadedFile] = {}
+        if file_ids:
+            for rec in self.db.scalars(
+                select(UploadedFile).where(
+                    UploadedFile.id.in_(file_ids),
+                    UploadedFile.deleted_at.is_(None),
+                )
+            ).all():
+                files_by_id[rec.id] = rec
+
+        def _build_enquiry_item(p: PublishingEnquiry) -> dict[str, Any]:
+            applicant = dict(p.applicant_json or {})
+            services_meta = dict(p.services_json or {})
+            research = dict(p.research_json or {})
+            additional = dict(p.additional_json or {})
+            selected_services = [
+                str(s).strip()
+                for s in (services_meta.get("selected_services") or [])
+                if str(s).strip()
+            ]
+            docs: list[dict[str, Any]] = []
+            seen_ids: set[int] = set()
+            for idx, fid in enumerate(p.file_ids_json or [], start=1):
+                if isinstance(fid, int) and fid not in seen_ids and fid in files_by_id:
+                    seen_ids.add(fid)
+                    docs.append(
+                        _serialize_submission_file(files_by_id[fid], f"Supporting Document #{idx}")
+                    )
+            return {
+                "id": p.id,
+                "reference_no": p.reference_no,
+                "title": str(research.get("working_title") or "Enquiry"),
+                "services": ", ".join(selected_services) or "General",
+                "selected_services": [
+                    s.replace("-", " ").title() for s in selected_services
+                ],
+                "preferred_package": str(services_meta.get("preferred_package") or "")
+                .replace("-", " ")
+                .title(),
+                "applicant": {
+                    "full_name": str(applicant.get("full_name") or ""),
+                    "email": str(applicant.get("email") or p.contact_email or ""),
+                    "mobile": str(applicant.get("mobile") or ""),
+                    "designation": str(applicant.get("designation") or ""),
+                    "organization": str(applicant.get("organization") or ""),
+                    "country": str(applicant.get("country") or ""),
+                },
+                "research": {
+                    "discipline": str(research.get("discipline") or ""),
+                    "word_count": research.get("word_count"),
+                    "target_timeline": str(research.get("target_timeline") or ""),
+                    "research_summary": str(research.get("research_summary") or ""),
+                },
+                "additional": {
+                    "formatting_style": str(additional.get("formatting_style") or ""),
+                    "target_audience": str(additional.get("target_audience") or ""),
+                    "special_requirements": str(additional.get("special_requirements") or ""),
+                },
+                "contact_email": p.contact_email,
+                "documents": docs,
+                "status": p.status,
+                "application_id": p.application_id,
+                "date_label": _fmt_date(p.created_at),
+            }
+
+        def _build_book_reg_item(b: BookRegistration) -> dict[str, Any]:
+            docs: list[dict[str, Any]] = []
+            seen_ids: set[int] = set()
+            if b.proposal_file_id is not None and b.proposal_file_id in files_by_id:
+                seen_ids.add(b.proposal_file_id)
+                docs.append(
+                    _serialize_submission_file(
+                        files_by_id[b.proposal_file_id], "Proposal / Sample Chapter"
+                    )
+                )
+            if b.payment_proof_file_id is not None and b.payment_proof_file_id in files_by_id:
+                seen_ids.add(b.payment_proof_file_id)
+                docs.append(
+                    _serialize_submission_file(
+                        files_by_id[b.payment_proof_file_id], "Payment Proof"
+                    )
+                )
+            for idx, fid in enumerate(b.attachment_ids_json or [], start=1):
+                if isinstance(fid, int) and fid not in seen_ids and fid in files_by_id:
+                    seen_ids.add(fid)
+                    docs.append(
+                        _serialize_submission_file(files_by_id[fid], f"Attachment #{idx}")
+                    )
+
+            authors = [
+                {
+                    "name": str(a.get("name") or ""),
+                    "organization": str(a.get("organization") or ""),
+                    "orcid": str(a.get("orcid") or ""),
+                    "email": str(a.get("email") or ""),
+                    "whatsapp": str(a.get("whatsapp") or ""),
+                    "mailing_address": str(a.get("mailing_address") or ""),
+                    "short_profile": str(a.get("short_profile") or ""),
+                    "is_corresponding": bool(a.get("is_corresponding", False)),
+                }
+                for a in (b.authors_json or [])
+                if isinstance(a, dict)
+            ]
+            return {
+                "id": b.id,
+                "reference_no": b.reference_no,
+                "title": b.working_title,
+                "subtitle": b.subtitle,
+                "genre_subject": b.genre_subject,
+                "format": b.format.title(),
+                "estimated_pages": b.estimated_pages,
+                "language": b.language,
+                "package_slug": b.package_slug.replace("-", " ").title()
+                if b.package_slug
+                else "",
+                "synopsis": b.synopsis,
+                "co_authors": b.co_authors,
+                "authors": authors,
+                "contact_email": b.contact_email,
+                "documents": docs,
+                "status": b.status,
+                "application_id": b.application_id,
+                "date_label": _fmt_date(b.created_at),
+            }
+
         return {
             "event_submissions": [
                 {
@@ -513,29 +673,8 @@ class UserDashboardService:
                 }
                 for s in event_subs
             ],
-            "publishing_enquiries": [
-                {
-                    "reference_no": p.reference_no,
-                    "title": str((p.research_json or {}).get("working_title") or "Enquiry"),
-                    "services": ", ".join((p.services_json or {}).get("selected_services") or [])
-                    or "General",
-                    "status": p.status,
-                    "application_id": p.application_id,
-                    "date_label": _fmt_date(p.created_at),
-                }
-                for p in pub_enquiries
-            ],
-            "book_registrations": [
-                {
-                    "reference_no": b.reference_no,
-                    "title": b.working_title,
-                    "format": b.format.title(),
-                    "status": b.status,
-                    "application_id": b.application_id,
-                    "date_label": _fmt_date(b.created_at),
-                }
-                for b in book_regs
-            ],
+            "publishing_enquiries": [_build_enquiry_item(p) for p in pub_enquiries],
+            "book_registrations": [_build_book_reg_item(b) for b in book_regs],
         }
 
     # --- A11 My Payments (Simple Offline Fee Ledger) ---
@@ -606,7 +745,6 @@ class UserDashboardService:
                 "status": c.status,
                 "has_pdf": c.pdf_file_id is not None,
                 "download_url": f"/dashboard/certificates/{c.id}/download",
-                "verify_url": f"/certificates/verify/{c.certificate_no}",
             }
             for c in rows
         ]
@@ -628,9 +766,6 @@ class UserDashboardService:
         cert_no = html.escape(cert.certificate_no)
         issued = cert.issued_on.strftime("%d %B %Y") if cert.issued_on else ""
         status_label = html.escape(cert.status.upper())
-        verify_url = html.escape(
-            f"{verify_base_url.rstrip('/')}/certificates/verify/{cert.certificate_no}"
-        )
         return (
             "<!DOCTYPE html><html lang='en'><head><meta charset='utf-8'>"
             f"<title>Certificate {cert_no}</title>"
@@ -650,8 +785,7 @@ class UserDashboardService:
             "<p>has successfully completed / participated in</p>"
             f"<h2>{title}</h2>"
             f"<p class='meta'>Certificate No.: <strong>{cert_no}</strong> &middot; "
-            f"Issued: <strong>{issued}</strong> &middot; Status: <strong>{status_label}</strong>"
-            f"<br>Verify online: <a href='{verify_url}'>{verify_url}</a></p>"
+            f"Issued: <strong>{issued}</strong> &middot; Status: <strong>{status_label}</strong></p>"
             "</div></body></html>"
         )
 

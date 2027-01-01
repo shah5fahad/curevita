@@ -1,39 +1,727 @@
 {% extends "public/base_public.html" %}
-{% block title %}Earn with Curevita – {{ app_name }}{% endblock %}
+{% block title %}Earn with Curevita – Partnership Ecosystem – {{ app_name }}{% endblock %}
+
+{% block extra_css %}
+  <link href="/static/css/pages/earn.css" rel="stylesheet">
+{% endblock %}
 
 {% block content %}
-<section class="cv-section">
-  <div class="container-xl">
-    <div class="cv-card p-4 p-lg-5 mb-5">
-      <span class="badge text-bg-light text-dark border mb-2">Earn with Curevita (P13, P91)</span>
-      <h1 class="display-6 fw-bold mb-2">Collaborate, Refer &amp; Earn</h1>
-      <p class="lead text-body-secondary mb-4">
-        Join our academic ambassador, faculty, scholar, campus mobilizer, or content creator tracks. Approved partners receive a unique referral code and earn commissions when referred payments are manually verified as paid.
-      </p>
-      <div class="d-flex flex-wrap gap-2">
-        <a href="/earn/register" class="btn btn-cv-primary"><i class="bi bi-person-plus me-1"></i>Register as Partner</a>
-        <a href="/dashboard/affiliate" class="btn btn-outline-primary">Affiliate Dashboard</a>
-      </div>
-    </div>
+<div class="cv-earn-page">
 
-    <div class="row g-4">
-      {% for p in programs %}
-        <div class="col-12 col-md-6 col-lg-4">
-          <div class="cv-card cv-card-hover p-4 h-100 d-flex flex-column">
-            <div class="d-flex justify-content-between align-items-start mb-2">
-              <i class="bi {{ p.icon }} fs-2 text-primary"></i>
-              <span class="badge text-bg-success-subtle text-success border">{{ p.default_commission_pct }}% default</span>
+  <!-- Hero Section -->
+  <section class="cv-earn-hero">
+    <div class="container-xl">
+      <div class="row align-items-center g-4 g-lg-5">
+        <div class="col-12 col-lg-6">
+          <div class="cv-earn-eyebrow mb-3">
+            <i class="bi bi-stars" aria-hidden="true"></i>Curevita Partnership Ecosystem
+          </div>
+          <h1 class="cv-earn-hero-title mb-2">
+            <span class="cv-earn-gold-text">EARN WITH</span> CUREVITA
+          </h1>
+          <p class="cv-earn-hero-tagline mb-3">
+            Monetize Your Expertise. Amplify Your Academic Impact.
+          </p>
+          <p class="cv-earn-hero-desc mb-4">
+            A mutually beneficial partnership ecosystem designed for Faculty, Professors, Research Scholars,
+            Professionals, and Students to generate substantial income, lifetime royalties, and global
+            academic recognition.
+          </p>
+
+          <div class="d-flex flex-wrap gap-2 mb-4">
+            <a href="#pathways" class="btn btn-earn-gold">
+              Explore Earning Pathways <i class="bi bi-arrow-down-right ms-1" aria-hidden="true"></i>
+            </a>
+            <a
+              href="https://wa.me/917987082627?text=Hello%20Curevita%20Partnership%20Desk%2C%20I%20would%20like%20to%20explore%20Earn%20with%20Curevita%20opportunities."
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn btn-earn-whatsapp"
+            >
+              <i class="bi bi-whatsapp me-1" aria-hidden="true"></i>Message Partnership Desk
+            </a>
+          </div>
+
+          <div class="small fw-semibold mb-2" style="color: var(--earn-text-muted);">
+            Interactive audience pathways for:
+          </div>
+          <div class="row g-2">
+            <div class="col-6 col-sm-3">
+              <button type="button" class="cv-earn-audience-card" data-earn-jump="tab-faculty">
+                <span class="cv-earn-audience-icon"><i class="bi bi-mortarboard-fill" aria-hidden="true"></i></span>
+                <span class="min-w-0">
+                  <span class="d-block cv-earn-audience-title">Faculty &amp; Professors</span>
+                  <span class="cv-earn-audience-sub">15%–50% share</span>
+                </span>
+              </button>
             </div>
-            <h2 class="h5 fw-bold mb-2">{{ p.title }}</h2>
-            <p class="small text-body-secondary flex-grow-1">{{ p.summary }}</p>
-            <div class="d-flex gap-2 pt-2 border-top">
-              <a href="/earn/{{ p.slug }}" class="btn btn-sm btn-outline-secondary flex-grow-1">Learn More</a>
-              <a href="/earn/register?program={{ p.key }}" class="btn btn-sm btn-cv-primary flex-grow-1">Apply</a>
+            <div class="col-6 col-sm-3">
+              <button type="button" class="cv-earn-audience-card" data-earn-jump="tab-scholars">
+                <span class="cv-earn-audience-icon"><i class="bi bi-microscope" aria-hidden="true"></i></span>
+                <span class="min-w-0">
+                  <span class="d-block cv-earn-audience-title">Research Scholars</span>
+                  <span class="cv-earn-audience-sub">Per-task payouts</span>
+                </span>
+              </button>
+            </div>
+            <div class="col-6 col-sm-3">
+              <button type="button" class="cv-earn-audience-card" data-earn-jump="tab-faculty">
+                <span class="cv-earn-audience-icon"><i class="bi bi-briefcase-fill" aria-hidden="true"></i></span>
+                <span class="min-w-0">
+                  <span class="d-block cv-earn-audience-title">Professionals</span>
+                  <span class="cv-earn-audience-sub">Books &amp; MoUs</span>
+                </span>
+              </button>
+            </div>
+            <div class="col-6 col-sm-3">
+              <button type="button" class="cv-earn-audience-card" data-earn-jump="tab-students">
+                <span class="cv-earn-audience-icon"><i class="bi bi-backpack-fill" aria-hidden="true"></i></span>
+                <span class="min-w-0">
+                  <span class="d-block cv-earn-audience-title">Students</span>
+                  <span class="cv-earn-audience-sub">10%–20% affiliate</span>
+                </span>
+              </button>
             </div>
           </div>
         </div>
-      {% endfor %}
+
+        <div class="col-12 col-lg-6">
+          <div class="cv-earn-hero-visual">
+            <img
+              src="/static/images/earn/earn-hero-pathway.jpg"
+              alt="Curevita Partnership Ecosystem showing Special Issues &amp; Royalties (15%-25%), Technical Freelancing, Campus Brand Ambassador (10%-20%), Revenue growth, Global Academic Impact, and Flexible Skill-Based Payouts"
+              loading="eager"
+            >
+          </div>
+        </div>
+      </div>
     </div>
-  </div>
-</section>
+  </section>
+
+  <!-- Key Highlights Strip -->
+  <section class="cv-earn-highlights-band cv-earn-highlights-rule" aria-label="Key Highlights">
+    <div class="container-xl">
+      <div class="cv-earn-highlights-bar">
+        <div class="row g-3">
+          <div class="col-12 col-md-4">
+            <div class="cv-earn-highlight-tile">
+              <span class="cv-earn-highlight-icon"><i class="bi bi-cash-coin" aria-hidden="true"></i></span>
+              <span class="cv-earn-highlight-label">Revenue Sharing &amp; Royalties</span>
+            </div>
+          </div>
+          <div class="col-12 col-md-4">
+            <div class="cv-earn-highlight-tile">
+              <span class="cv-earn-highlight-icon"><i class="bi bi-wallet2" aria-hidden="true"></i></span>
+              <span class="cv-earn-highlight-label">Flexible, Skill-Based Payouts</span>
+            </div>
+          </div>
+          <div class="col-12 col-md-4">
+            <div class="cv-earn-highlight-tile">
+              <span class="cv-earn-highlight-icon"><i class="bi bi-globe2" aria-hidden="true"></i></span>
+              <span class="cv-earn-highlight-label">Global Editorial &amp; Campus Leadership</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Earning Pathways at a Glance (Interactive Tabbed Showcase) -->
+  <section id="pathways" class="cv-earn-section">
+    <div class="container-xl">
+      <div class="row align-items-end g-4 mb-4">
+        <div class="col-12 col-lg-5">
+          <div class="cv-earn-section-eyebrow mb-2">Inside Spread &bull; Structured Rewards</div>
+          <h2 class="cv-earn-section-title mb-2">EARNING PATHWAYS AT A GLANCE</h2>
+          <p class="cv-earn-section-sub mb-0">
+            Explore dedicated revenue tracks tailored for academics, doctoral scholars, and students.
+          </p>
+        </div>
+        <div class="col-12 col-lg-7">
+          <div class="row g-2 g-sm-3">
+            <div class="col-6 col-md-3">
+              <div class="cv-earn-stat-card">
+                <div class="cv-earn-stat-value">15%–25%</div>
+                <div class="cv-earn-stat-label">APC Revenue-Sharing</div>
+              </div>
+            </div>
+            <div class="col-6 col-md-3">
+              <div class="cv-earn-stat-card">
+                <div class="cv-earn-stat-value">50/50</div>
+                <div class="cv-earn-stat-label">to 60/40 Workshop Split</div>
+              </div>
+            </div>
+            <div class="col-6 col-md-3">
+              <div class="cv-earn-stat-card">
+                <div class="cv-earn-stat-value">₹500–₹2.5k+</div>
+                <div class="cv-earn-stat-label">Per Manuscript Editing</div>
+              </div>
+            </div>
+            <div class="col-6 col-md-3">
+              <div class="cv-earn-stat-card">
+                <div class="cv-earn-stat-value">10%–20%</div>
+                <div class="cv-earn-stat-label">Campus Commissions</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pathway Selector Pills -->
+      <div class="mb-4">
+        <ul class="nav nav-pills cv-earn-tabs" id="earnPathwayTabs" role="tablist">
+          <li class="nav-item" role="presentation">
+            <button class="nav-link active" id="tab-faculty-btn" data-bs-toggle="pill" data-bs-target="#tab-faculty" type="button" role="tab" aria-controls="tab-faculty" aria-selected="true">
+              <i class="bi bi-mortarboard me-1" aria-hidden="true"></i>For Faculty &amp; Academics
+            </button>
+          </li>
+          <li class="nav-item" role="presentation">
+            <button class="nav-link" id="tab-scholars-btn" data-bs-toggle="pill" data-bs-target="#tab-scholars" type="button" role="tab" aria-controls="tab-scholars" aria-selected="false">
+              <i class="bi bi-journal-richtext me-1" aria-hidden="true"></i>For PhD &amp; Research Scholars
+            </button>
+          </li>
+          <li class="nav-item" role="presentation">
+            <button class="nav-link" id="tab-students-btn" data-bs-toggle="pill" data-bs-target="#tab-students" type="button" role="tab" aria-controls="tab-students" aria-selected="false">
+              <i class="bi bi-people me-1" aria-hidden="true"></i>For UG &amp; PG Students
+            </button>
+          </li>
+        </ul>
+      </div>
+
+      <div class="tab-content" id="earnPathwayTabContent">
+        <!-- 1. For Faculty & Senior Academics -->
+        <div class="tab-pane fade show active" id="tab-faculty" role="tabpanel" aria-labelledby="tab-faculty-btn" tabindex="0">
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <h3 class="h5 fw-bold mb-0 text-white">1. For Faculty &amp; Senior Academics</h3>
+            <span class="small" style="color: var(--earn-gold-bright);">4 Revenue Pathways</span>
+          </div>
+          <div class="row g-4">
+            <div class="col-12 col-md-6">
+              <article class="cv-earn-pathway-card">
+                <div class="d-flex align-items-center justify-content-between gap-2 mb-3">
+                  <div class="d-flex align-items-center gap-2">
+                    <span class="cv-earn-pathway-letter">A</span>
+                    <h4 class="h6 fw-bold mb-0 text-white">Lead “Guest Editor” Special Issues</h4>
+                  </div>
+                  <i class="bi bi-journal-check cv-earn-pathway-icon" aria-hidden="true"></i>
+                </div>
+                <p class="small mb-3" style="color: var(--earn-text-soft); line-height: 1.65;">
+                  Propose a trending, high-demand theme within your field (e.g., AI in Clinical Diagnostics,
+                  Sustainable Agri-Biotech, or Data Science). Use your global network to invite 10–15 researchers
+                  to submit papers to a Curevita journal, driving Article Processing Charge (APC) revenue.
+                </p>
+                <div class="cv-earn-reward-box">
+                  <div class="cv-earn-reward-tag"><i class="bi bi-award-fill me-1" aria-hidden="true"></i>Your Reward</div>
+                  <p class="cv-earn-reward-text">
+                    15%–25% revenue-sharing honorarium on collected APCs (or a fixed editorial stipend upon issue completion), plus a free publication slot for your own research.
+                  </p>
+                </div>
+              </article>
+            </div>
+
+            <div class="col-12 col-md-6">
+              <article class="cv-earn-pathway-card">
+                <div class="d-flex align-items-center justify-content-between gap-2 mb-3">
+                  <div class="d-flex align-items-center gap-2">
+                    <span class="cv-earn-pathway-letter">B</span>
+                    <h4 class="h6 fw-bold mb-0 text-white">Co-Branded Edited Book Volumes &amp; Textbooks</h4>
+                  </div>
+                  <i class="bi bi-book-half cv-earn-pathway-icon" aria-hidden="true"></i>
+                </div>
+                <p class="small mb-3" style="color: var(--earn-text-soft); line-height: 1.65;">
+                  Serve as Chief Editor for multi-author edited books or curriculum-aligned textbooks with full
+                  ISBN and DOI assignments, bringing in chapter contributors and institutional library orders.
+                </p>
+                <div class="cv-earn-reward-box">
+                  <div class="cv-earn-reward-tag"><i class="bi bi-award-fill me-1" aria-hidden="true"></i>Your Reward</div>
+                  <p class="cv-earn-reward-text">
+                    Lifetime royalties on book sales, a share of chapter processing fees (if applicable), and direct consultation fees for institutional adoption.
+                  </p>
+                </div>
+              </article>
+            </div>
+
+            <div class="col-12 col-md-6">
+              <article class="cv-earn-pathway-card">
+                <div class="d-flex align-items-center justify-content-between gap-2 mb-3">
+                  <div class="d-flex align-items-center gap-2">
+                    <span class="cv-earn-pathway-letter">C</span>
+                    <h4 class="h6 fw-bold mb-0 text-white">Institutional &amp; Departmental Partnership Coordinator</h4>
+                  </div>
+                  <i class="bi bi-building-check cv-earn-pathway-icon" aria-hidden="true"></i>
+                </div>
+                <p class="small mb-3" style="color: var(--earn-text-soft); line-height: 1.65;">
+                  Facilitate Memorandums of Understanding (MoUs) between your university or department and
+                  Curevita for bulk thesis-to-book conversions, conference proceedings, or annual journal subscriptions.
+                </p>
+                <div class="cv-earn-reward-box">
+                  <div class="cv-earn-reward-tag"><i class="bi bi-award-fill me-1" aria-hidden="true"></i>Your Reward</div>
+                  <p class="cv-earn-reward-text">
+                    10%–15% Institutional Referral Commission on the total contract value, plus honorary advisory board recognition.
+                  </p>
+                </div>
+              </article>
+            </div>
+
+            <div class="col-12 col-md-6">
+              <article class="cv-earn-pathway-card">
+                <div class="d-flex align-items-center justify-content-between gap-2 mb-3">
+                  <div class="d-flex align-items-center gap-2">
+                    <span class="cv-earn-pathway-letter">D</span>
+                    <h4 class="h6 fw-bold mb-0 text-white">Paid Webinar &amp; Workshop Host (Curevita Academy)</h4>
+                  </div>
+                  <i class="bi bi-easel2-fill cv-earn-pathway-icon" aria-hidden="true"></i>
+                </div>
+                <p class="small mb-3" style="color: var(--earn-text-soft); line-height: 1.65;">
+                  Lead specialized, paid certification workshops (e.g., Mastering Systematic Reviews, Grant Writing,
+                  or Biostatistics using R) marketed to Curevita’s global database.
+                </p>
+                <div class="cv-earn-reward-box">
+                  <div class="cv-earn-reward-tag"><i class="bi bi-award-fill me-1" aria-hidden="true"></i>Your Reward</div>
+                  <p class="cv-earn-reward-text">
+                    50/50 or 60/40 net profit split on participant registration fees—turning a 2-day online workshop into high-margin active and passive income.
+                  </p>
+                </div>
+              </article>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. For PhD & Post-Doctoral Research Scholars -->
+        <div class="tab-pane fade" id="tab-scholars" role="tabpanel" aria-labelledby="tab-scholars-btn" tabindex="0">
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <h3 class="h5 fw-bold mb-0 text-white">2. For PhD &amp; Post-Doctoral Research Scholars</h3>
+            <span class="small" style="color: var(--earn-gold-bright);">3 Flexible Freelance Tracks</span>
+          </div>
+          <div class="row g-4">
+            <div class="col-12 col-md-6 col-lg-4">
+              <article class="cv-earn-pathway-card">
+                <div class="d-flex align-items-center justify-content-between gap-2 mb-3">
+                  <div class="d-flex align-items-center gap-2">
+                    <span class="cv-earn-pathway-letter">A</span>
+                    <h4 class="h6 fw-bold mb-0 text-white">Technical Peer-Review &amp; Language Editing Freelancer</h4>
+                  </div>
+                  <i class="bi bi-file-earmark-check cv-earn-pathway-icon" aria-hidden="true"></i>
+                </div>
+                <p class="small mb-3" style="color: var(--earn-text-soft); line-height: 1.65;">
+                  Support Curevita’s premium Fast-Track Pre-Submission Review, plagiarism reduction, and
+                  scientific English polishing services for international authors prior to peer review.
+                </p>
+                <div class="cv-earn-reward-box">
+                  <div class="cv-earn-reward-tag"><i class="bi bi-award-fill me-1" aria-hidden="true"></i>Your Reward</div>
+                  <p class="cv-earn-reward-text">
+                    ₹500–₹2,500+ per manuscript (based on length and technical depth)—flexible, skill-based side income.
+                  </p>
+                </div>
+              </article>
+            </div>
+
+            <div class="col-12 col-md-6 col-lg-4">
+              <article class="cv-earn-pathway-card">
+                <div class="d-flex align-items-center justify-content-between gap-2 mb-3">
+                  <div class="d-flex align-items-center gap-2">
+                    <span class="cv-earn-pathway-letter">B</span>
+                    <h4 class="h6 fw-bold mb-0 text-white">Graphical Abstract &amp; Scientific Figure Designer</h4>
+                  </div>
+                  <i class="bi bi-bezier2 cv-earn-pathway-icon" aria-hidden="true"></i>
+                </div>
+                <p class="small mb-3" style="color: var(--earn-text-soft); line-height: 1.65;">
+                  Help authors transform complex concepts into publication-grade figures, molecular pathways,
+                  and graphical abstracts through Curevita’s Visual Enhancement Packages.
+                </p>
+                <div class="cv-earn-reward-box">
+                  <div class="cv-earn-reward-tag"><i class="bi bi-award-fill me-1" aria-hidden="true"></i>Your Reward</div>
+                  <p class="cv-earn-reward-text">
+                    ₹300–₹1,000 per diagram/figure for clean, high-resolution scientific illustrations.
+                  </p>
+                </div>
+              </article>
+            </div>
+
+            <div class="col-12 col-md-6 col-lg-4">
+              <article class="cv-earn-pathway-card">
+                <div class="d-flex align-items-center justify-content-between gap-2 mb-3">
+                  <div class="d-flex align-items-center gap-2">
+                    <span class="cv-earn-pathway-letter">C</span>
+                    <h4 class="h6 fw-bold mb-0 text-white">Thesis-to-Monograph Scout</h4>
+                  </div>
+                  <i class="bi bi-bookmark-star cv-earn-pathway-icon" aria-hidden="true"></i>
+                </div>
+                <p class="small mb-3" style="color: var(--earn-text-soft); line-height: 1.65;">
+                  Connect graduating researchers in your lab or university with Curevita to publish their
+                  completed theses as peer-reviewed monographs with ISBNs.
+                </p>
+                <div class="cv-earn-reward-box">
+                  <div class="cv-earn-reward-tag"><i class="bi bi-award-fill me-1" aria-hidden="true"></i>Your Reward</div>
+                  <p class="cv-earn-reward-text">
+                    A direct referral bonus for every successfully published thesis or book.
+                  </p>
+                </div>
+              </article>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. For Undergraduate & Postgraduate Students -->
+        <div class="tab-pane fade" id="tab-students" role="tabpanel" aria-labelledby="tab-students-btn" tabindex="0">
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <h3 class="h5 fw-bold mb-0 text-white">3. For Undergraduate &amp; Postgraduate Students</h3>
+            <span class="small" style="color: var(--earn-gold-bright);">Inside Flap &bull; Campus Pathways</span>
+          </div>
+          <div class="row g-4">
+            <div class="col-12 col-md-6 col-lg-4">
+              <article class="cv-earn-pathway-card">
+                <div class="d-flex align-items-center justify-content-between gap-2 mb-3">
+                  <div class="d-flex align-items-center gap-2">
+                    <span class="cv-earn-pathway-letter">A</span>
+                    <h4 class="h6 fw-bold mb-0 text-white">Curevita Student Brand Ambassador (Campus Affiliate)</h4>
+                  </div>
+                  <i class="bi bi-patch-check-fill cv-earn-pathway-icon" aria-hidden="true"></i>
+                </div>
+                <p class="small mb-3" style="color: var(--earn-text-soft); line-height: 1.65;">
+                  Promote Curevita’s journals, book chapters, and international conferences across college
+                  departments, WhatsApp groups, and student clubs using your unique referral code.
+                </p>
+                <div class="cv-earn-reward-box">
+                  <div class="cv-earn-reward-tag"><i class="bi bi-award-fill me-1" aria-hidden="true"></i>Your Reward</div>
+                  <p class="cv-earn-reward-text">
+                    10%–20% tier-based cash commissions per paid registration, book order, or paper referral, performance bonuses, and a formal Corporate Internship Certificate.
+                  </p>
+                </div>
+              </article>
+            </div>
+
+            <div class="col-12 col-md-6 col-lg-4">
+              <article class="cv-earn-pathway-card">
+                <div class="d-flex align-items-center justify-content-between gap-2 mb-3">
+                  <div class="d-flex align-items-center gap-2">
+                    <span class="cv-earn-pathway-letter">B</span>
+                    <h4 class="h6 fw-bold mb-0 text-white">Conference &amp; Event Campus Mobilizer</h4>
+                  </div>
+                  <i class="bi bi-megaphone-fill cv-earn-pathway-icon" aria-hidden="true"></i>
+                </div>
+                <p class="small mb-3" style="color: var(--earn-text-soft); line-height: 1.65;">
+                  Organize group registrations (groups of 5, 10, or 20 students/faculty) for Curevita’s
+                  international conferences, poster competitions, and award nominations.
+                </p>
+                <div class="cv-earn-reward-box">
+                  <div class="cv-earn-reward-tag"><i class="bi bi-award-fill me-1" aria-hidden="true"></i>Your Reward</div>
+                  <p class="cv-earn-reward-text">
+                    Free conference entry or paper presentation for yourself, plus a cash payout per delegate recruited beyond the minimum threshold.
+                  </p>
+                </div>
+              </article>
+            </div>
+
+            <div class="col-12 col-md-6 col-lg-4">
+              <article class="cv-earn-pathway-card">
+                <div class="d-flex align-items-center justify-content-between gap-2 mb-3">
+                  <div class="d-flex align-items-center gap-2">
+                    <span class="cv-earn-pathway-letter">C</span>
+                    <h4 class="h6 fw-bold mb-0 text-white">Micro-Content &amp; Research Digest Creator</h4>
+                  </div>
+                  <i class="bi bi-camera-video-fill cv-earn-pathway-icon" aria-hidden="true"></i>
+                </div>
+                <p class="small mb-3" style="color: var(--earn-text-soft); line-height: 1.65;">
+                  Summarize newly published Curevita papers into engaging 60-second video reels, LinkedIn
+                  carousels, or infographics to drive traffic, readership, and submissions.
+                </p>
+                <div class="cv-earn-reward-box">
+                  <div class="cv-earn-reward-tag"><i class="bi bi-award-fill me-1" aria-hidden="true"></i>Your Reward</div>
+                  <p class="cv-earn-reward-text">
+                    A monthly stipend or per-post bounty, plus performance bonuses tied to referral link conversions.
+                  </p>
+                </div>
+              </article>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Revenue Models Comparison Table & Embedded Brochure Visuals -->
+  <section id="revenue-models" class="cv-earn-section cv-earn-section--alt">
+    <div class="container-xl">
+      <div class="text-center mb-4">
+        <div class="cv-earn-section-eyebrow mb-2">Summary &amp; Revenue Models</div>
+        <h2 class="cv-earn-section-title mb-2">Mutually Beneficial Models by Role</h2>
+        <p class="cv-earn-section-sub mb-0">
+          Compare the best revenue model and earning mechanism for Faculty, Scholars, and Students.
+        </p>
+      </div>
+
+      <div class="cv-earn-table-wrap table-responsive mb-5">
+        <table class="cv-earn-table">
+          <thead>
+            <tr>
+              <th scope="col">Role</th>
+              <th scope="col">Best Revenue Model</th>
+              <th scope="col">Earning Mechanism</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>
+                <div class="cv-earn-role-badge">
+                  <span class="cv-earn-role-icon"><i class="bi bi-mortarboard-fill" aria-hidden="true"></i></span>
+                  <span>Professor / Faculty</span>
+                </div>
+              </td>
+              <td>Special Issues, Textbooks, Workshops, Institutional MoUs</td>
+              <td>Lifetime Royalties, Revenue Share (15%–50%), Consulting Fees</td>
+            </tr>
+            <tr>
+              <td>
+                <div class="cv-earn-role-badge">
+                  <span class="cv-earn-role-icon"><i class="bi bi-microscope" aria-hidden="true"></i></span>
+                  <span>Research Scholar</span>
+                </div>
+              </td>
+              <td>Language Polishing, Figure Design, Thesis Scouting</td>
+              <td>Per-Manuscript Fees, Per-Figure Payouts, Referral Bonuses</td>
+            </tr>
+            <tr>
+              <td>
+                <div class="cv-earn-role-badge">
+                  <span class="cv-earn-role-icon"><i class="bi bi-person-badge-fill" aria-hidden="true"></i></span>
+                  <span>Student</span>
+                </div>
+              </td>
+              <td>Brand Ambassador, Group Delegate Mobilizer, Content Creator</td>
+              <td>Affiliate Commissions (10%–20%), Cash Bounties, Stipends</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Embedded Brochure Graphics from "web page EARN WITH CUREVITA.docx" -->
+      <div class="row g-4">
+        <div class="col-12 col-md-6">
+          <div class="cv-earn-brochure-card">
+            <a
+              href="/static/images/earn/earn-partnership-brochure.jpg"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="cv-earn-brochure-media"
+              title="Open full Partnership Ecosystem brochure image"
+            >
+              <img
+                src="/static/images/earn/earn-partnership-brochure.jpg"
+                alt="Curevita Partnership Ecosystem Brochure — Opportunities for Faculty, Professors, Research Scholars, Professionals, and Students"
+                loading="lazy"
+              >
+            </a>
+            <div class="p-3 d-flex justify-content-between align-items-center gap-2 border-top" style="border-color: var(--earn-border) !important;">
+              <div>
+                <div class="fw-bold small text-white">Partnership Ecosystem Brochure</div>
+                <div class="small" style="color: var(--earn-text-muted);">Front overview for Faculty, Scholars &amp; Students</div>
+              </div>
+              <a
+                href="/static/images/earn/earn-partnership-brochure.jpg"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="btn btn-sm btn-earn-outline text-nowrap"
+              >
+                <i class="bi bi-arrows-fullscreen me-1" aria-hidden="true"></i>View Full
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-12 col-md-6">
+          <div class="cv-earn-brochure-card">
+            <a
+              href="/static/images/earn/earn-summary-onboarding.jpg"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="cv-earn-brochure-media"
+              title="Open full Summary &amp; Onboarding brochure image"
+            >
+              <img
+                src="/static/images/earn/earn-summary-onboarding.jpg"
+                alt="Earning Pathways at a Glance — Summary table, How to Join steps, and Curevita Partnership Desk WhatsApp +91 79870 82627"
+                loading="lazy"
+              >
+            </a>
+            <div class="p-3 d-flex justify-content-between align-items-center gap-2 border-top" style="border-color: var(--earn-border) !important;">
+              <div>
+                <div class="fw-bold small text-white">Summary &amp; Onboarding Guide</div>
+                <div class="small" style="color: var(--earn-text-muted);">Pathways comparison &amp; quick onboarding card</div>
+              </div>
+              <a
+                href="/static/images/earn/earn-summary-onboarding.jpg"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="btn btn-sm btn-earn-outline text-nowrap"
+              >
+                <i class="bi bi-arrows-fullscreen me-1" aria-hidden="true"></i>View Full
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- How to Join -->
+  <section id="how-to-join" class="cv-earn-section">
+    <div class="container-xl">
+      <div class="cv-earn-join-panel mb-5">
+        <div class="row align-items-center g-4">
+          <div class="col-12 col-lg-3 text-center">
+            <div class="cv-earn-emblem-wrap">
+              <img
+                src="/static/images/earn/earn-emblem.png"
+                alt="Curevita Research Partnership Emblem"
+                loading="lazy"
+              >
+            </div>
+          </div>
+          <div class="col-12 col-lg-9">
+            <div class="cv-earn-section-eyebrow mb-2">Fast Onboarding</div>
+            <h2 class="cv-earn-section-title mb-2">HOW TO JOIN</h2>
+            <p class="small mb-4" style="color: var(--earn-text-soft); max-width: 66ch; line-height: 1.65;">
+              Whether you are submitting a book or special issue proposal, joining as a freelance scientific
+              editor or illustrator, or registering as a student brand ambassador, onboarding takes just one message:
+            </p>
+            <div class="row g-3">
+              <div class="col-12 col-md-4">
+                <div class="cv-earn-step-card">
+                  <span class="cv-earn-step-icon"><i class="bi bi-file-earmark-person" aria-hidden="true"></i></span>
+                  <div>
+                    <div class="fw-bold small" style="color: var(--earn-gold-bright);">Step 1</div>
+                    <div class="fw-semibold text-white small">Prepare your CV</div>
+                  </div>
+                </div>
+              </div>
+              <div class="col-12 col-md-4">
+                <div class="cv-earn-step-card">
+                  <span class="cv-earn-step-icon"><i class="bi bi-mortarboard" aria-hidden="true"></i></span>
+                  <div>
+                    <div class="fw-bold small" style="color: var(--earn-gold-bright);">Step 2</div>
+                    <div class="fw-semibold text-white small">Note your academic affiliation</div>
+                  </div>
+                </div>
+              </div>
+              <div class="col-12 col-md-4">
+                <div class="cv-earn-step-card">
+                  <span class="cv-earn-step-icon"><i class="bi bi-signpost-split" aria-hidden="true"></i></span>
+                  <div>
+                    <div class="fw-bold small" style="color: var(--earn-gold-bright);">Step 3</div>
+                    <div class="fw-semibold text-white small">Choose your preferred collaboration track</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Official Online Affiliate & Partner Tracks (DB / Service-backed) -->
+      <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+        <div>
+          <div class="cv-earn-section-eyebrow mb-1">Online Affiliate Portal</div>
+          <h2 class="h3 fw-bold mb-1 text-white">Apply to an Official Partner Track</h2>
+          <p class="small mb-0" style="color: var(--earn-text-muted);">
+            Approved partners receive a unique referral code and track earnings in the Affiliate Dashboard when payments are verified.
+          </p>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+          <a href="/earn/register" class="btn btn-sm btn-earn-gold">
+            <i class="bi bi-person-plus me-1" aria-hidden="true"></i>Register as Partner
+          </a>
+          <a href="/dashboard/affiliate" class="btn btn-sm btn-earn-outline-gold">
+            <i class="bi bi-speedometer2 me-1" aria-hidden="true"></i>Affiliate Dashboard
+          </a>
+        </div>
+      </div>
+
+      <div class="row g-4">
+        {% for p in programs %}
+          <div class="col-12 col-md-6 col-lg-4">
+            <div class="cv-earn-track-card">
+              <div class="d-flex justify-content-between align-items-start gap-2 mb-3">
+                <span class="cv-earn-track-icon"><i class="bi {{ p.icon }}" aria-hidden="true"></i></span>
+                <span class="cv-earn-pct-badge">{{ p.default_commission_pct }}% default</span>
+              </div>
+              <h3 class="h6 fw-bold mb-2 text-white">{{ p.title }}</h3>
+              <p class="small flex-grow-1 mb-3" style="color: var(--earn-text-soft); line-height: 1.55;">{{ p.summary }}</p>
+              <div class="d-flex gap-2 pt-3 border-top" style="border-color: rgba(138, 198, 206, 0.16) !important;">
+                <a href="/earn/{{ p.slug }}" class="btn btn-sm btn-earn-outline flex-grow-1">Learn More</a>
+                <a href="/earn/register?program={{ p.key }}" class="btn btn-sm btn-earn-gold flex-grow-1">Apply</a>
+              </div>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+
+  <!-- Ready to Get Started? CTA Banner -->
+  <section class="pb-5">
+    <div class="container-xl">
+      <div class="cv-earn-cta-banner">
+        <div class="row align-items-center g-4">
+          <div class="col-12 col-lg-7">
+            <div class="text-uppercase fw-bold small mb-2" style="color: var(--earn-gold-bright); letter-spacing: 0.09em;">
+              Curevita Partnership Desk
+            </div>
+            <h2 class="h2 fw-bold mb-2 text-white">Ready to get started?</h2>
+            <p class="mb-3" style="color: rgba(241, 249, 248, 0.92); max-width: 56ch;">
+              Send your CV, academic affiliation, and preferred collaboration track to the Curevita Partnership Desk to get onboarded today.
+            </p>
+            <div class="d-flex flex-wrap gap-2">
+              <a href="mailto:infocvrb@curevita.org" class="cv-earn-contact-chip text-decoration-none">
+                <i class="bi bi-envelope-fill" aria-hidden="true"></i>infocvrb@curevita.org
+              </a>
+              <a
+                href="https://wa.me/917987082627"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="cv-earn-contact-chip text-decoration-none"
+              >
+                <i class="bi bi-whatsapp" aria-hidden="true"></i>+91 79870 82627
+              </a>
+            </div>
+          </div>
+          <div class="col-12 col-lg-5 text-lg-end">
+            <div class="d-flex flex-wrap gap-2 justify-content-lg-end">
+              <a
+                href="https://wa.me/917987082627?text=Hello%20Curevita%20Partnership%20Desk%2C%20I%20would%20like%20to%20join%20Earn%20with%20Curevita."
+                target="_blank"
+                rel="noopener noreferrer"
+                class="btn btn-earn-gold"
+              >
+                <i class="bi bi-whatsapp me-1" aria-hidden="true"></i>WhatsApp Now
+              </a>
+              <a href="/earn/register" class="btn btn-outline-light fw-semibold" style="border-radius: 0.55rem; padding: 0.65rem 1.3rem;">
+                Register Online
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  document.querySelectorAll('[data-earn-jump]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var targetId = btn.getAttribute('data-earn-jump');
+      var trigger = document.querySelector('[data-bs-target="#' + targetId + '"]');
+      if (trigger && window.bootstrap && window.bootstrap.Tab) {
+        window.bootstrap.Tab.getOrCreateInstance(trigger).show();
+      }
+      var section = document.getElementById('pathways');
+      if (section) {
+        section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    });
+  });
+</script>
 {% endblock %}

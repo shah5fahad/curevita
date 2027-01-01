@@ -2,7 +2,7 @@
 
 from typing import Literal
 
-from pydantic import BaseModel, EmailStr, Field, field_validator
+from pydantic import BaseModel, EmailStr, Field, field_validator, model_validator
 
 BOOK_FORMATS = Literal["ebook", "paperback", "hardcover", "audiobook", "multiformat"]
 
@@ -42,6 +42,22 @@ class PublishingEnquiryCreate(BaseModel):
         return value.strip().lower() if isinstance(value, str) else value
 
 
+class BookAuthorEntry(BaseModel):
+    name: str = Field(..., min_length=2, max_length=150)
+    organization: str = Field(..., min_length=2, max_length=200)
+    orcid: str = Field(default="", max_length=50)
+    email: EmailStr
+    whatsapp: str = Field(..., min_length=7, max_length=30)
+    mailing_address: str = Field(..., min_length=5, max_length=500)
+    short_profile: str = Field(..., min_length=5, max_length=1000)
+    is_corresponding: bool = False
+
+    @field_validator("email", mode="before")
+    @classmethod
+    def _normalize_email(cls, value: str) -> str:
+        return value.strip().lower() if isinstance(value, str) else value
+
+
 class BookRegistrationCreate(BaseModel):
     working_title: str = Field(..., min_length=3, max_length=250)
     subtitle: str = Field(default="", max_length=250)
@@ -50,6 +66,15 @@ class BookRegistrationCreate(BaseModel):
     estimated_pages: int | None = Field(default=None, ge=1, le=5000)
     language: str = Field(default="English", max_length=60)
     co_authors: str = Field(default="", max_length=2000)
+    authors: list[BookAuthorEntry] = Field(default_factory=list, max_length=5)
     synopsis: str = Field(..., min_length=10, max_length=5000)
     package_slug: str = Field(default="", max_length=120)
     website: str = Field(default="", max_length=200)
+
+    @model_validator(mode="after")
+    def _validate_corresponding_author(self) -> "BookRegistrationCreate":
+        if self.authors:
+            corr_count = sum(1 for a in self.authors if a.is_corresponding)
+            if corr_count != 1:
+                raise ValueError("Please select exactly one corresponding author.")
+        return self

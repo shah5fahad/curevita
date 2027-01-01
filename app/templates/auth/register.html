@@ -12,7 +12,7 @@
     {{ forms.text_input("mobile", "Mobile (optional)", maxlength="30") }}
     {{ forms.text_input("organization", "Organization (optional)", maxlength="200") }}
     {{ forms.text_input("country", "Country (optional)", maxlength="100") }}
-    {{ forms.text_input("password", "Password", type="password", required=True, autocomplete="new-password", help_text="Minimum 10 characters.") }}
+    {{ forms.text_input("password", "Password", type="password", required=True, autocomplete="new-password", help_text="Minimum 6 characters.") }}
     {{ forms.checkbox_field("accepted_terms", "I accept the Terms and Conditions and Privacy Policy.", required=True) }}
     {{ forms.submit_button("Register", full_width=True) }}
   </form>

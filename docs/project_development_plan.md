@@ -65,7 +65,7 @@ The secondary navigation identifies:
 -   Collaboration
 -   Earn with Curevita
 -   Testimonials
--   Shop Books & Journals
+-   Shop with curevita
 -   Technology Business Incubator
 -   Free Facilities
 

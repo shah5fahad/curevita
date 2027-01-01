@@ -1,0 +1,522 @@
+/* ============================================================================
+   Curevita Research – Translational Technology Business Incubator (/incubator)
+   Scoped strictly to .cv-inc-page — does not modify header, footer, or globals.
+   Theme: Deep Slate Navy, Electric Cyan & Amber-Gold futuristic lab aesthetic
+   (pure CSS gradients — no full-page background image).
+   ========================================================================== */
+
+.cv-inc-page {
+  --inc-bg-deep: #071624;
+  --inc-bg-mid: #0b2235;
+  --inc-bg-panel: rgba(11, 33, 52, 0.86);
+  --inc-bg-glass: rgba(14, 42, 64, 0.68);
+  --inc-border: rgba(56, 189, 248, 0.24);
+  --inc-border-strong: rgba(34, 211, 238, 0.48);
+  --inc-border-gold: rgba(245, 183, 59, 0.48);
+  --inc-cyan: #22d3ee;
+  --inc-cyan-bright: #67e8f9;
+  --inc-cyan-soft: rgba(34, 211, 238, 0.14);
+  --inc-gold: #f5b73b;
+  --inc-gold-bright: #fcd36a;
+  --inc-text: #f0f8fc;
+  --inc-text-soft: rgba(219, 237, 246, 0.86);
+  --inc-text-muted: rgba(169, 204, 222, 0.74);
+
+  background: linear-gradient(180deg, #071624 0%, #091e30 48%, #071522 100%);
+  color: var(--inc-text);
+  overflow-x: hidden;
+}
+
+.cv-inc-cyan {
+  color: var(--inc-cyan);
+}
+
+.cv-inc-gold {
+  color: var(--inc-gold);
+}
+
+/* ---- Hero Section ---- */
+.cv-inc-hero {
+  position: relative;
+  background:
+    radial-gradient(circle at 80% 35%, rgba(34, 211, 238, 0.18) 0%, rgba(14, 72, 98, 0.08) 44%, transparent 72%),
+    radial-gradient(circle at 12% 20%, rgba(245, 183, 59, 0.08) 0%, transparent 45%),
+    linear-gradient(130deg, #061522 0%, #0a2236 55%, #0c2e42 100%);
+  padding-top: 3.5rem;
+  padding-bottom: 3rem;
+  border-bottom: 1px solid rgba(56, 189, 248, 0.18);
+}
+
+.cv-inc-ribbon {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.36rem 1rem;
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #e6f6fc;
+  background: linear-gradient(90deg, rgba(16, 74, 102, 0.82) 0%, rgba(14, 52, 74, 0.62) 100%);
+  border-left: 3px solid var(--inc-cyan);
+  border-radius: 0 0.4rem 0.4rem 0;
+}
+
+.cv-inc-hero-title {
+  font-weight: 900;
+  font-size: clamp(2rem, 4.1vw, 3.35rem);
+  line-height: 1.07;
+  letter-spacing: -0.02em;
+  color: #ffffff;
+  text-transform: uppercase;
+}
+
+.cv-inc-hero-tagline {
+  font-size: clamp(1rem, 1.7vw, 1.28rem);
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--inc-gold);
+}
+
+.cv-inc-hero-sub {
+  font-size: 1.02rem;
+  color: var(--inc-text-soft);
+  line-height: 1.55;
+  max-width: 38rem;
+}
+
+.cv-inc-mandate-box {
+  padding: 0.85rem 1.05rem;
+  border-radius: 0.75rem;
+  background: rgba(8, 28, 44, 0.72);
+  border: 1px solid var(--inc-border);
+  border-left: 3px solid var(--inc-gold);
+  font-size: 0.88rem;
+  line-height: 1.55;
+  color: var(--inc-text-soft);
+}
+
+/* Dual-Core quick icon chips in hero */
+.cv-inc-chip {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.55rem 0.72rem;
+  height: 100%;
+  border-radius: 0.65rem;
+  background: rgba(11, 34, 52, 0.76);
+  border: 1px solid var(--inc-border);
+  color: #eaf6fc;
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.25;
+  transition: border-color 0.16s ease, background-color 0.16s ease;
+}
+
+.cv-inc-chip:hover {
+  border-color: var(--inc-border-strong);
+  background: rgba(16, 52, 78, 0.85);
+}
+
+.cv-inc-chip-icon {
+  flex-shrink: 0;
+  width: 1.95rem;
+  height: 1.95rem;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.95rem;
+  color: var(--inc-cyan-bright);
+  background: var(--inc-cyan-soft);
+  border: 1px solid rgba(34, 211, 238, 0.36);
+}
+
+/* Inline hero lab visual */
+.cv-inc-hero-visual {
+  position: relative;
+  border-radius: 1.15rem;
+  padding: 0.5rem;
+  background: linear-gradient(145deg, rgba(34, 211, 238, 0.28) 0%, rgba(245, 183, 59, 0.22) 100%);
+  border: 1px solid rgba(34, 211, 238, 0.38);
+  box-shadow:
+    0 24px 56px rgba(2, 10, 18, 0.55),
+    0 0 42px rgba(34, 211, 238, 0.14);
+}
+
+.cv-inc-hero-visual img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 0.85rem;
+  object-fit: cover;
+}
+
+/* Glowing bottom hero CTA dock */
+.cv-inc-cta-dock {
+  margin-top: 2rem;
+  padding: 0.95rem 1.25rem;
+  border-radius: 0.95rem;
+  background: linear-gradient(90deg, rgba(10, 32, 48, 0.92) 0%, rgba(14, 52, 74, 0.88) 100%);
+  border: 1px solid rgba(34, 211, 238, 0.35);
+  box-shadow: 0 12px 32px rgba(2, 12, 22, 0.45), 0 0 28px rgba(34, 211, 238, 0.12);
+}
+
+.cv-inc-dock-labels {
+  font-size: 0.8rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #e9f6fc;
+}
+
+/* Buttons */
+.btn-inc-cyan {
+  background: linear-gradient(135deg, #22d3ee 0%, #0ea5b7 100%);
+  border: 1px solid rgba(165, 243, 252, 0.45);
+  color: #05202f;
+  font-weight: 800;
+  border-radius: 0.6rem;
+  padding: 0.62rem 1.3rem;
+  transition: transform 0.16s ease, box-shadow 0.16s ease, filter 0.16s ease;
+}
+
+.btn-inc-cyan:hover,
+.btn-inc-cyan:focus {
+  color: #05202f;
+  filter: brightness(1.08);
+  transform: translateY(-1px);
+  box-shadow: 0 8px 24px rgba(34, 211, 238, 0.38);
+}
+
+.btn-inc-gold {
+  background: linear-gradient(135deg, #fcd36a 0%, #e5a92e 100%);
+  border: 1px solid rgba(255, 238, 173, 0.45);
+  color: #091d2b;
+  font-weight: 700;
+  border-radius: 0.6rem;
+  padding: 0.6rem 1.25rem;
+  transition: transform 0.16s ease, box-shadow 0.16s ease, filter 0.16s ease;
+}
+
+.btn-inc-gold:hover,
+.btn-inc-gold:focus {
+  color: #091d2b;
+  filter: brightness(1.06);
+  transform: translateY(-1px);
+  box-shadow: 0 8px 22px rgba(245, 183, 59, 0.32);
+}
+
+.btn-inc-outline {
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--inc-border);
+  color: #e4f3fa;
+  font-weight: 600;
+  border-radius: 0.6rem;
+  padding: 0.56rem 1.1rem;
+  transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+}
+
+.btn-inc-outline:hover,
+.btn-inc-outline:focus {
+  background: rgba(34, 211, 238, 0.12);
+  border-color: var(--inc-border-strong);
+  color: var(--inc-cyan-bright);
+}
+
+/* ---- Sections & Headings ---- */
+.cv-inc-section {
+  padding-block: 3.75rem;
+}
+
+.cv-inc-section--alt {
+  background: linear-gradient(180deg, rgba(12, 38, 58, 0.55) 0%, rgba(8, 24, 38, 0.85) 100%);
+  border-top: 1px solid rgba(56, 189, 248, 0.14);
+  border-bottom: 1px solid rgba(56, 189, 248, 0.14);
+}
+
+.cv-inc-eyebrow {
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--inc-cyan);
+}
+
+.cv-inc-section-title {
+  font-weight: 800;
+  font-size: clamp(1.5rem, 2.6vw, 2.15rem);
+  letter-spacing: -0.015em;
+  color: #ffffff;
+}
+
+.cv-inc-section-sub {
+  font-size: 0.96rem;
+  color: var(--inc-text-muted);
+}
+
+/* ---- Flagship Spotlight: Innovator Pitch Arena ---- */
+.cv-inc-pitch-card {
+  border-radius: 1.15rem;
+  overflow: hidden;
+  padding: 2rem;
+  background:
+    radial-gradient(circle at 85% 50%, rgba(34, 211, 238, 0.14) 0%, transparent 58%),
+    linear-gradient(135deg, #0b2438 0%, #0d2e44 100%);
+  border: 1px solid rgba(34, 211, 238, 0.36);
+  box-shadow: 0 18px 42px rgba(2, 12, 22, 0.42);
+}
+
+.cv-inc-pitch-img {
+  border-radius: 0.9rem;
+  overflow: hidden;
+  border: 1px solid rgba(34, 211, 238, 0.32);
+  background: #081c2c;
+}
+
+.cv-inc-pitch-img img {
+  display: block;
+  width: 100%;
+  height: auto;
+  object-fit: cover;
+}
+
+/* ---- Glass Cards ---- */
+.cv-inc-card {
+  height: 100%;
+  padding: 1.4rem;
+  border-radius: 0.95rem;
+  background: linear-gradient(160deg, rgba(13, 40, 62, 0.88) 0%, rgba(8, 25, 40, 0.94) 100%);
+  border: 1px solid var(--inc-border);
+  box-shadow: 0 10px 26px rgba(2, 10, 18, 0.28);
+  transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.cv-inc-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--inc-border-strong);
+  box-shadow: 0 16px 34px rgba(2, 10, 18, 0.42);
+}
+
+.cv-inc-card--gold:hover {
+  border-color: var(--inc-border-gold);
+}
+
+.cv-inc-card-icon {
+  width: 2.55rem;
+  height: 2.55rem;
+  border-radius: 0.65rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.25rem;
+  background: var(--inc-cyan-soft);
+  color: var(--inc-cyan-bright);
+  border: 1px solid rgba(34, 211, 238, 0.34);
+  flex-shrink: 0;
+}
+
+.cv-inc-card-icon--gold {
+  background: rgba(245, 183, 59, 0.14);
+  color: var(--inc-gold-bright);
+  border-color: rgba(245, 183, 59, 0.35);
+}
+
+/* ---- Six Verticals Table ---- */
+.cv-inc-table-wrap {
+  border-radius: 1rem;
+  overflow: hidden;
+  border: 1px solid rgba(34, 211, 238, 0.28);
+  background: rgba(8, 26, 42, 0.9);
+  box-shadow: 0 16px 36px rgba(2, 10, 18, 0.36);
+}
+
+.cv-inc-table {
+  width: 100%;
+  margin-bottom: 0;
+  border-collapse: separate;
+  border-spacing: 0;
+  color: var(--inc-text);
+}
+
+.cv-inc-table thead th {
+  background: linear-gradient(90deg, #0d4563 0%, #0d6272 100%);
+  color: #ffffff;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 0.95rem 1.15rem;
+  border-bottom: 1px solid rgba(56, 189, 248, 0.3);
+}
+
+.cv-inc-table tbody td {
+  padding: 1.05rem 1.15rem;
+  font-size: 0.89rem;
+  line-height: 1.58;
+  vertical-align: top;
+  border-bottom: 1px solid rgba(56, 189, 248, 0.13);
+  color: var(--inc-text-soft);
+}
+
+.cv-inc-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.cv-inc-table tbody tr:hover td {
+  background: rgba(34, 211, 238, 0.045);
+}
+
+.cv-inc-vertical-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.cv-inc-ai-col {
+  color: #a5f3fc !important;
+}
+
+/* ---- Stage Track Cards ---- */
+.cv-inc-stage-card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: 1.55rem;
+  border-radius: 1rem;
+  background: linear-gradient(165deg, rgba(13, 42, 66, 0.9) 0%, rgba(8, 25, 40, 0.95) 100%);
+  border: 1px solid var(--inc-border);
+  border-top: 3px solid var(--inc-cyan);
+  transition: transform 0.18s ease, border-color 0.18s ease;
+}
+
+.cv-inc-stage-card--gold {
+  border-top-color: var(--inc-gold);
+}
+
+.cv-inc-stage-card:hover {
+  transform: translateY(-3px);
+  border-color: var(--inc-border-strong);
+}
+
+.cv-inc-duration-badge {
+  font-size: 0.74rem;
+  font-weight: 700;
+  padding: 0.25rem 0.7rem;
+  border-radius: 999px;
+  background: rgba(245, 183, 59, 0.16);
+  color: var(--inc-gold-bright);
+  border: 1px solid rgba(245, 183, 59, 0.36);
+}
+
+/* ---- Impact / Governance / Brochure Panel ---- */
+.cv-inc-impact-panel {
+  border-radius: 1.15rem;
+  padding: 2rem;
+  background: linear-gradient(145deg, rgba(11, 38, 58, 0.9) 0%, rgba(8, 24, 38, 0.95) 100%);
+  border: 1px solid rgba(34, 211, 238, 0.32);
+  box-shadow: 0 18px 40px rgba(2, 10, 18, 0.36);
+}
+
+.cv-inc-emblem-wrap {
+  width: 156px;
+  height: 156px;
+  border-radius: 50%;
+  padding: 6px;
+  background: radial-gradient(circle, rgba(34, 211, 238, 0.35) 0%, rgba(16, 72, 92, 0.12) 100%);
+  box-shadow: 0 0 36px rgba(34, 211, 238, 0.28);
+  margin-inline: auto;
+}
+
+.cv-inc-emblem-wrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  border-radius: 50%;
+}
+
+.cv-inc-brochure-card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  border-radius: 1rem;
+  overflow: hidden;
+  background: rgba(8, 26, 42, 0.9);
+  border: 1px solid var(--inc-border);
+  transition: transform 0.18s ease, border-color 0.18s ease;
+}
+
+.cv-inc-brochure-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--inc-border-strong);
+}
+
+.cv-inc-brochure-media {
+  display: block;
+  background: #061522;
+}
+
+.cv-inc-brochure-media img {
+  width: 100%;
+  height: 360px;
+  object-fit: contain;
+  display: block;
+  padding: 0.5rem;
+}
+
+/* ---- Dark Theme Filter Controls for DB Portfolio ---- */
+.cv-inc-input,
+.cv-inc-select {
+  background-color: rgba(7, 24, 38, 0.88);
+  border: 1px solid var(--inc-border);
+  color: #f0f8fc;
+  border-radius: 0.55rem;
+}
+
+.cv-inc-input::placeholder {
+  color: rgba(169, 204, 222, 0.6);
+}
+
+.cv-inc-input:focus,
+.cv-inc-select:focus {
+  background-color: rgba(9, 30, 48, 0.95);
+  border-color: var(--inc-cyan);
+  color: #ffffff;
+  box-shadow: 0 0 0 0.2rem rgba(34, 211, 238, 0.18);
+}
+
+.cv-inc-select option {
+  background-color: #0b2235;
+  color: #f0f8fc;
+}
+
+/* ---- Final CTA Strip ---- */
+.cv-inc-cta-banner {
+  border-radius: 1.15rem;
+  padding: 2.25rem;
+  background: linear-gradient(110deg, #0d4567 0%, #0d6d7a 55%, #12586c 100%);
+  border: 1px solid rgba(34, 211, 238, 0.45);
+  box-shadow: 0 20px 44px rgba(2, 10, 18, 0.42);
+}
+
+.cv-inc-contact-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.48rem 0.95rem;
+  border-radius: 999px;
+  background: rgba(6, 21, 34, 0.45);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  color: #f0f8fc;
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+
+.cv-inc-contact-chip:hover {
+  border-color: var(--inc-cyan);
+  color: var(--inc-cyan-bright);
+}

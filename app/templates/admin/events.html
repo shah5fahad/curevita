@@ -221,7 +221,7 @@
                   </td>
                   <td>
                     {% if r.certificate_no %}
-                      <a href="/certificates/verify/{{ r.certificate_no }}" target="_blank" rel="noopener noreferrer" class="small"><code>{{ r.certificate_no }}</code></a>
+                      <code class="small">{{ r.certificate_no }}</code>
                     {% else %}
                       <form method="post" action="/admin/events/registrations/{{ r.id }}/certificate" class="m-0">
                         {{ forms.csrf_input(csrf_token) }}

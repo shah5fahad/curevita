@@ -171,25 +171,9 @@ def test_internship_application_and_certificate_verification(tmp_path: Path) -> 
         )
         db.commit()
 
-    # Valid certificate (HTML + API)
-    v_ok = client.get("/certificates/verify/CRN-CERT-2026-000001")
-    assert v_ok.status_code == 200
-    assert "Authentic Certificate" in v_ok.text
-    v_api = client.get("/api/v1/certificates/verify/CRN-CERT-2026-000001")
-    assert v_api.status_code == 200
-    assert v_api.json()["data"]["valid"] is True
-
-    # Revoked certificate clearly flagged
-    v_rev = client.get("/certificates/verify/CRN-CERT-2026-999999")
-    assert v_rev.status_code == 200
-    assert "Certificate Revoked" in v_rev.text
-    assert "Issued in error" in v_rev.text
-
-    # Unknown certificate returns 404
-    assert client.get("/certificates/verify/NO-SUCH-CERT").status_code == 404
-    assert (
-        client.get("/api/v1/certificates/verify/NO-SUCH-CERT").json()["error"]["code"]
-        == "certificate_not_found"
-    )
+    # Public certificate verification routes have been discarded.
+    assert client.get("/certificates/verify").status_code == 404
+    assert client.get("/certificates/verify/CRN-CERT-2026-000001").status_code == 404
+    assert client.get("/api/v1/certificates/verify/CRN-CERT-2026-000001").status_code == 404
 
     engine.dispose()

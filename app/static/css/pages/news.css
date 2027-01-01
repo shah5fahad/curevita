@@ -1,0 +1,437 @@
+/* ============================================================================
+   Curevita Research – News & Notifications (/news)
+   Scoped strictly to .cv-news-page — does not modify header, footer, or globals.
+   Theme inspired by the News & Notifications visual: crisp aqua-ice canvas,
+   deep brand navy (#0c2340), research teal (#0e8c81), emerald-mint (#1fb592),
+   and clean editorial card hierarchy (no full-page background image).
+   ========================================================================== */
+
+.cv-news-page {
+  --nw-navy: #0c2340;
+  --nw-navy-deep: #081a30;
+  --nw-teal: #0e8c81;
+  --nw-teal-dark: #0a6e66;
+  --nw-mint: #1fb592;
+  --nw-mint-soft: #e2f6f2;
+  --nw-aqua: #f1fbfa;
+  --nw-surface: #ffffff;
+  --nw-border: #cfe4e2;
+  --nw-border-strong: #a9cfcb;
+  --nw-text: #102638;
+  --nw-text-muted: #455f70;
+  --nw-shadow-sm: 0 4px 14px rgba(12, 35, 64, 0.055);
+  --nw-shadow: 0 12px 32px rgba(12, 35, 64, 0.09);
+  --nw-shadow-lg: 0 18px 44px rgba(12, 35, 64, 0.14);
+
+  background: linear-gradient(180deg, #f4fbfa 0%, #f7fbfd 50%, #f1f9f8 100%);
+  color: var(--nw-text);
+  overflow-x: hidden;
+}
+
+/* ---- Eyebrows & Section Headers ---- */
+.cv-news-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  color: var(--nw-teal-dark);
+}
+
+.cv-news-eyebrow-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.36rem 1rem;
+  border-radius: 999px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--nw-teal-dark);
+  background: var(--nw-mint-soft);
+  border: 1px solid rgba(14, 140, 129, 0.28);
+}
+
+.cv-news-section {
+  padding-block: 3.5rem;
+}
+
+.cv-news-section--white {
+  background-color: var(--nw-surface);
+  border-top: 1px solid rgba(12, 35, 64, 0.06);
+  border-bottom: 1px solid rgba(12, 35, 64, 0.06);
+}
+
+.cv-news-heading {
+  font-weight: 800;
+  font-size: clamp(1.6rem, 2.8vw, 2.15rem);
+  letter-spacing: -0.02em;
+  color: var(--nw-navy);
+  line-height: 1.18;
+}
+
+.cv-news-accent-bar {
+  width: 3.25rem;
+  height: 4px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--nw-navy) 0%, var(--nw-teal) 55%, var(--nw-mint) 100%);
+}
+
+/* ---- Buttons ---- */
+.btn-news-gradient {
+  background: linear-gradient(90deg, var(--nw-navy) 0%, var(--nw-teal) 100%);
+  border: 1px solid transparent;
+  color: #ffffff;
+  font-weight: 700;
+  border-radius: 999px;
+  padding: 0.72rem 1.65rem;
+  box-shadow: 0 8px 22px rgba(14, 140, 129, 0.26);
+  transition: transform 0.16s ease, box-shadow 0.16s ease, filter 0.16s ease;
+}
+
+.btn-news-gradient:hover,
+.btn-news-gradient:focus {
+  color: #ffffff;
+  filter: brightness(1.07);
+  transform: translateY(-1px);
+  box-shadow: 0 12px 26px rgba(14, 140, 129, 0.34);
+}
+
+.btn-news-teal {
+  background: linear-gradient(135deg, var(--nw-teal) 0%, var(--nw-mint) 100%);
+  border: 1px solid var(--nw-teal);
+  color: #ffffff;
+  font-weight: 600;
+  border-radius: 0.6rem;
+  padding: 0.52rem 1.2rem;
+  transition: transform 0.16s ease, box-shadow 0.16s ease, filter 0.16s ease;
+}
+
+.btn-news-teal:hover,
+.btn-news-teal:focus {
+  color: #ffffff;
+  filter: brightness(1.06);
+  transform: translateY(-1px);
+  box-shadow: 0 8px 20px rgba(14, 140, 129, 0.28);
+}
+
+.btn-news-outline {
+  background: #ffffff;
+  border: 1.5px solid var(--nw-teal);
+  color: var(--nw-teal-dark);
+  font-weight: 600;
+  border-radius: 999px;
+  padding: 0.66rem 1.4rem;
+  transition: background-color 0.16s ease, color 0.16s ease;
+}
+
+.btn-news-outline:hover,
+.btn-news-outline:focus {
+  background: var(--nw-teal);
+  color: #ffffff;
+}
+
+/* ---- Hero Section ---- */
+.cv-news-hero {
+  position: relative;
+  background:
+    radial-gradient(circle at 86% 16%, rgba(31, 181, 146, 0.12) 0%, transparent 45%),
+    radial-gradient(circle at 8% 88%, rgba(14, 140, 129, 0.10) 0%, transparent 42%),
+    linear-gradient(125deg, #f7fcfb 0%, #eff8f8 58%, #e9f6f4 100%);
+  border-bottom: 1px solid var(--nw-border);
+  padding-block: 3rem 3.25rem;
+}
+
+.cv-news-hero-title {
+  font-weight: 800;
+  font-size: clamp(2.2rem, 4.6vw, 3.6rem);
+  line-height: 1.04;
+  letter-spacing: -0.025em;
+  color: var(--nw-navy);
+}
+
+.cv-news-hero-title .cv-news-teal-word {
+  color: var(--nw-teal);
+}
+
+.cv-news-hero-sub {
+  font-size: clamp(1.02rem, 1.75vw, 1.24rem);
+  line-height: 1.5;
+  font-weight: 500;
+  color: var(--nw-text);
+  max-width: 34rem;
+}
+
+.cv-news-hero-feature {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding: 0.75rem 0.85rem;
+  border-radius: 0.85rem;
+  background: rgba(255, 255, 255, 0.8);
+  border: 1px solid rgba(14, 140, 129, 0.16);
+  height: 100%;
+  transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease, background-color 0.16s ease;
+}
+
+.cv-news-hero-feature:hover {
+  background: #ffffff;
+  border-color: var(--nw-teal);
+  transform: translateY(-2px);
+  box-shadow: var(--nw-shadow-sm);
+}
+
+.cv-news-hero-icon {
+  flex-shrink: 0;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.2rem;
+  color: #ffffff;
+  background: var(--nw-navy);
+  box-shadow: 0 6px 14px rgba(12, 35, 64, 0.16);
+}
+
+.cv-news-hero-icon--teal {
+  background: linear-gradient(135deg, var(--nw-teal) 0%, var(--nw-mint) 100%);
+  box-shadow: 0 6px 14px rgba(14, 140, 129, 0.22);
+}
+
+.cv-news-hero-feature-title {
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--nw-navy);
+  line-height: 1.25;
+  margin-bottom: 0.15rem;
+}
+
+.cv-news-hero-feature-sub {
+  font-size: 0.76rem;
+  line-height: 1.4;
+  color: var(--nw-text-muted);
+}
+
+.cv-news-hero-visual {
+  border-radius: 1.25rem;
+  background: #f2f9f9;
+  border: 1px solid rgba(14, 140, 129, 0.2);
+  padding: 0.5rem;
+  box-shadow: var(--nw-shadow-lg);
+  overflow: hidden;
+}
+
+.cv-news-hero-visual img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 0.9rem;
+  object-fit: cover;
+}
+
+/* ---- Accent Ribbon ---- */
+.cv-news-ribbon {
+  background: linear-gradient(90deg, var(--nw-navy) 0%, #104e68 52%, var(--nw-teal) 100%);
+  color: #ffffff;
+  padding-block: 0.8rem;
+}
+
+.cv-news-ribbon-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.83rem;
+  font-weight: 600;
+  color: rgba(242, 253, 252, 0.95);
+  text-decoration: none;
+  transition: color 0.15s ease;
+}
+
+.cv-news-ribbon-link:hover {
+  color: #79f2d8;
+}
+
+.cv-news-ribbon-link i {
+  color: #79f2d8;
+}
+
+/* ---- Filter Panel & Category Pills ---- */
+.cv-news-filter-panel {
+  background: var(--nw-aqua);
+  border: 1px solid var(--nw-border);
+  border-radius: 1rem;
+  padding: 1.25rem;
+  box-shadow: var(--nw-shadow-sm);
+}
+
+.cv-news-cat-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.34rem 0.9rem;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--nw-navy);
+  background: #ffffff;
+  border: 1px solid var(--nw-border-strong);
+  text-decoration: none;
+  transition: all 0.16s ease;
+}
+
+.cv-news-cat-pill:hover {
+  border-color: var(--nw-teal);
+  color: var(--nw-teal-dark);
+  background: var(--nw-mint-soft);
+}
+
+.cv-news-cat-pill.active {
+  background: linear-gradient(90deg, var(--nw-navy) 0%, var(--nw-teal) 100%);
+  border-color: transparent;
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(14, 140, 129, 0.22);
+}
+
+/* ---- News Cards ---- */
+.cv-news-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background: #ffffff;
+  border: 1px solid var(--nw-border);
+  border-radius: 1rem;
+  padding: 1.5rem;
+  box-shadow: var(--nw-shadow-sm);
+  overflow: hidden;
+  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+}
+
+.cv-news-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: linear-gradient(90deg, var(--nw-teal) 0%, var(--nw-mint) 100%);
+}
+
+.cv-news-card--featured::before {
+  background: linear-gradient(90deg, #eab308 0%, var(--nw-teal) 100%);
+}
+
+.cv-news-card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--nw-shadow);
+  border-color: var(--nw-teal);
+}
+
+.cv-news-badge-featured {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.22rem 0.65rem;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  background: #fef3c7;
+  color: #92400e;
+  border: 1px solid #fcd34d;
+}
+
+.cv-news-badge-cat {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.22rem 0.65rem;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  background: var(--nw-mint-soft);
+  color: var(--nw-teal-dark);
+  border: 1px solid rgba(14, 140, 129, 0.22);
+}
+
+.cv-news-card-title a {
+  color: var(--nw-navy);
+  text-decoration: none;
+  transition: color 0.15s ease;
+}
+
+.cv-news-card-title a:hover {
+  color: var(--nw-teal-dark);
+}
+
+.cv-news-card-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: auto;
+  padding-top: 0.85rem;
+  border-top: 1px solid var(--nw-border);
+  font-size: 0.8rem;
+}
+
+.cv-news-read-link {
+  font-weight: 700;
+  color: var(--nw-teal-dark);
+  text-decoration: none;
+}
+
+.cv-news-read-link:hover {
+  color: var(--nw-navy);
+}
+
+/* ---- Pagination Theme Override (scoped) ---- */
+.cv-news-page .pagination .page-link {
+  color: var(--nw-navy);
+  border-color: var(--nw-border);
+}
+
+.cv-news-page .pagination .page-item.active .page-link {
+  background: linear-gradient(90deg, var(--nw-navy) 0%, var(--nw-teal) 100%);
+  border-color: var(--nw-teal);
+  color: #ffffff;
+}
+
+/* ---- Empty State ---- */
+.cv-news-empty {
+  background: var(--nw-aqua);
+  border: 1px dashed var(--nw-border-strong);
+  border-radius: 1rem;
+  padding: 3.25rem 1.5rem;
+  text-align: center;
+}
+
+/* ---- eNews Subscription Banner ---- */
+.cv-news-cta {
+  border-radius: 1.25rem;
+  background:
+    radial-gradient(circle at 86% 20%, rgba(31, 181, 146, 0.25) 0%, transparent 46%),
+    linear-gradient(125deg, var(--nw-navy-deep) 0%, var(--nw-navy) 52%, var(--nw-teal-dark) 100%);
+  color: #ffffff;
+  padding: 2.5rem 2.25rem;
+  box-shadow: var(--nw-shadow-lg);
+}
+
+@media (max-width: 991.98px) {
+  .cv-news-section {
+    padding-block: 2.5rem;
+  }
+}
+
+@media (max-width: 575.98px) {
+  .cv-news-hero {
+    padding-block: 2.25rem;
+  }
+  .cv-news-cta {
+    padding: 1.75rem 1.25rem;
+  }
+}

@@ -15,7 +15,7 @@
   <div class="container-xl cv-footer-inner">
     <div class="row g-4">
       <!-- Brand Column -->
-      <div class="col-12 col-md-6 col-lg-3">
+      <div class="col-12 col-md-6 col-lg-4">
         <a href="/" class="d-inline-flex align-items-center gap-2 text-decoration-none mb-3">
           {{ brand.crest(46, '#ffffff') }}
           <span class="cv-brand-wordmark">
@@ -52,20 +52,13 @@
         </ul>
       </div>
 
-      <!-- Resources / Journals Column -->
-      <div class="col-6 col-md-3 col-lg-4">
-        <h3 class="cv-footer-heading">Journals &amp; Resources</h3>
+      <!-- Resources Column -->
+      <div class="col-6 col-md-3 col-lg-3">
+        <h3 class="cv-footer-heading">Resources</h3>
         <ul class="list-unstyled small d-grid gap-2 mb-0">
-          {% for journal in footer_journals %}
-            <li>
-              <a href="{{ journal.url }}" target="_blank" rel="noopener noreferrer">
-                <strong>{{ journal.code }}</strong> &ndash; {{ journal.name }}
-                <i class="bi bi-box-arrow-up-right ms-1 opacity-75" style="font-size: 0.7rem;"></i>
-              </a>
-            </li>
-          {% endfor %}
-          <li><a href="/certificates/verify"><i class="bi bi-patch-check me-1"></i>Verify Certificate</a></li>
-          <li><a href="/shop"><i class="bi bi-bag me-1"></i>Shop Books &amp; Journals</a></li>
+          <li><a href="/curevitahelp"><i class="bi bi-briefcase me-1"></i>CurevitaHelp</a></li>
+          <li><a href="/testimonials"><i class="bi bi-chat-quote me-1"></i>Testimonials</a></li>
+          <li><a href="/shop"><i class="bi bi-bag me-1"></i>Shop with Curevita</a></li>
         </ul>
       </div>
 

@@ -43,7 +43,7 @@
     </div>
     <div class="row g-3 g-md-4">
       {% for svc in services %}
-        <div class="col-12 col-md-6 col-lg-3">
+        <div class="col-12 col-md-6 col-lg-4">
           {{ cards.info_card(svc.title, svc.summary, svc.url, "View Details", svc.category_label) }}
         </div>
       {% else %}
@@ -97,6 +97,53 @@
             <h3 class="h6 fw-bold mb-1">{{ author.full_name }}</h3>
             <div class="small text-muted mb-2">{{ author.designation }}{% if author.organization %} &middot; {{ author.organization }}{% endif %}</div>
             <p class="small text-body-secondary mb-0">{{ author.bio }}</p>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="cv-section bg-white border-top">
+  <div class="container-xl">
+    <!-- Author Contribution & Recognition Note -->
+    <div class="rounded-4 p-4 p-md-5 text-white mb-5" style="background: linear-gradient(135deg, #0f172a 0%, #0f766e 100%);">
+      <div class="row align-items-center g-4">
+        <div class="col-12">
+          <div class="d-inline-flex align-items-center gap-2 px-3 py-1 rounded-pill small fw-semibold mb-3" style="background: rgba(255,255,255,0.14);">
+            <i class="bi bi-award-fill text-warning" aria-hidden="true"></i>
+            <span>Author Contribution &amp; Recognition Note</span>
+          </div>
+          <h2 class="h3 fw-bold mb-3">Celebrate Your Academic Impact &amp; Authorship</h2>
+          <p class="mb-0 opacity-90">
+            Our ideas, research, and chapters shape lasting scholarship. Publish your book with Curevita and earn rewards, awards, honor, and formal recognition celebrating your academic impact and authorship.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Global Indexing -->
+    <div class="text-center mb-4">
+      <h2 class="h4 fw-bold mb-1">Curevita Book Publisher Global Indexing</h2>
+      <p class="text-body-secondary small mb-0">Enhancing global visibility, discoverability, and permanent citation across leading scholarly and retail platforms.</p>
+    </div>
+    {% set indexing_platforms = [
+      ("Google Scholar", "bi-mortarboard-fill", "Scholarly discovery"),
+      ("Amazon", "bi-book-half", "Global book retail"),
+      ("Zenodo", "bi-archive-fill", "Open repository"),
+      ("DOI", "bi-link-45deg", "Persistent identifier"),
+      ("ResearchGate", "bi-people-fill", "Research network"),
+      ("OpenAIRE", "bi-globe2", "Open science index")
+    ] %}
+    <div class="row row-cols-2 row-cols-md-3 row-cols-lg-6 g-3">
+      {% for name, icon, subtitle in indexing_platforms %}
+        <div class="col">
+          <div class="cv-card cv-card-hover p-3 h-100 text-center d-flex flex-column align-items-center justify-content-center">
+            <div class="d-inline-flex align-items-center justify-content-center rounded-circle mb-2" style="width: 44px; height: 44px; background: rgba(15, 118, 110, 0.1); color: #0f766e;">
+              <i class="bi {{ icon }} fs-5" aria-hidden="true"></i>
+            </div>
+            <div class="fw-bold small text-cv-navy">{{ name }}</div>
+            <div class="text-body-secondary" style="font-size: 0.72rem;">{{ subtitle }}</div>
           </div>
         </div>
       {% endfor %}

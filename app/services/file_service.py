@@ -44,6 +44,12 @@ _SIGNATURES: dict[str, tuple[tuple[bytes, ...], str]] = {
 }
 
 _SAFE_NAME_RE = re.compile(r"[^A-Za-z0-9._ -]+")
+_UPLOAD_CHUNK_BYTES = 1024 * 1024  # 1 MB streaming chunks
+
+
+def _format_limit_mb(limit_bytes: int) -> str:
+    mb = limit_bytes / (1024 * 1024)
+    return f"{int(mb)} MB" if mb >= 1 and mb.is_integer() else f"{mb:.1f} MB"
 
 
 def sanitize_original_filename(filename: str | None) -> str:
@@ -126,31 +132,52 @@ class FileService:
             )
 
         limit = max_bytes if max_bytes is not None else self.settings.max_upload_size_bytes
-        content = await upload.read(limit + 1)
-        if len(content) == 0:
-            raise BadRequestError("Uploaded file is empty.", code="empty_file")
-        if len(content) > limit:
-            raise AppError(
-                f"File exceeds the maximum allowed size ({self.settings.max_upload_size_mb} MB).",
-                code="file_too_large",
-                status_code=status.HTTP_413_CONTENT_TOO_LARGE,
-            )
-
-        mime_type = _detect_verified_mime(ext, content)
-        digest = hashlib.sha256(content).hexdigest()
         file_uuid = str(uuid.uuid4())
         now = datetime.now(UTC)
         relative_path = f"{now:%Y}/{now:%m}/{file_uuid}.{ext}"
         destination = self._safe_resolve(relative_path)
         destination.parent.mkdir(parents=True, exist_ok=True)
-        destination.write_bytes(content)
 
+        hasher = hashlib.sha256()
+        total_bytes = 0
+        header = b""
+        mime_type: str | None = None
+        try:
+            with destination.open("wb") as out:
+                while True:
+                    chunk = await upload.read(_UPLOAD_CHUNK_BYTES)
+                    if not chunk:
+                        break
+                    total_bytes += len(chunk)
+                    if total_bytes > limit:
+                        raise AppError(
+                            f"File exceeds the maximum allowed size ({_format_limit_mb(limit)}).",
+                            code="file_too_large",
+                            status_code=status.HTTP_413_CONTENT_TOO_LARGE,
+                        )
+                    if mime_type is None:
+                        header += chunk[: 16 - len(header)]
+                        if len(header) >= 8 or len(chunk) < _UPLOAD_CHUNK_BYTES:
+                            mime_type = _detect_verified_mime(ext, header)
+                    hasher.update(chunk)
+                    out.write(chunk)
+
+            if total_bytes == 0:
+                raise BadRequestError("Uploaded file is empty.", code="empty_file")
+            if mime_type is None:
+                mime_type = _detect_verified_mime(ext, header)
+        except Exception:
+            if destination.exists():
+                destination.unlink(missing_ok=True)
+            raise
+
+        digest = hasher.hexdigest()
         record = UploadedFile(
             uuid=file_uuid,
             original_name=original_name,
             stored_path=relative_path,
             mime_type=mime_type,
-            size_bytes=len(content),
+            size_bytes=total_bytes,
             sha256=digest,
             purpose=normalized_purpose,
             uploaded_by=uploaded_by,

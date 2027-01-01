@@ -9,6 +9,7 @@ from sqlalchemy.orm import Session
 
 from app.core.exceptions import BadRequestError, ConflictError, NotFoundError
 from app.models.identity import User
+from app.models.platform import UploadedFile
 from app.models.publishing import BookRegistration, PublicationPackage, PublishingEnquiry
 from app.services.admin_crud import (
     PaginatedResult,
@@ -56,6 +57,33 @@ def _parse_features(raw: str | list[str]) -> list[str]:
     if isinstance(raw, list):
         return [str(x).strip() for x in raw if str(x).strip()]
     return [line.strip() for line in (raw or "").splitlines() if line.strip()]
+
+
+def _fmt_dt(dt: Any) -> str:
+    if dt is None:
+        return "—"
+    return dt.strftime("%d %b %Y, %H:%M")
+
+
+def _fmt_size(num_bytes: int | None) -> str:
+    if not num_bytes or num_bytes <= 0:
+        return "0 B"
+    if num_bytes < 1024:
+        return f"{num_bytes} B"
+    if num_bytes < 1024 * 1024:
+        return f"{num_bytes / 1024:.1f} KB"
+    return f"{num_bytes / (1024 * 1024):.2f} MB"
+
+
+def _serialize_admin_file(rec: UploadedFile, label: str) -> dict[str, Any]:
+    return {
+        "id": rec.id,
+        "label": label,
+        "original_name": rec.original_name,
+        "mime_type": rec.mime_type,
+        "size_label": _fmt_size(rec.size_bytes),
+        "download_url": f"/admin/publications/files/{rec.id}/download",
+    }
 
 
 class AdminPublicationsService:
@@ -248,6 +276,208 @@ class AdminPublicationsService:
             extra_summary={"reference_no": row.reference_no},
         )
         return row
+
+    def build_rich_view_context(
+        self,
+        *,
+        enquiries: list[PublishingEnquiry],
+        book_registrations: list[BookRegistration],
+        packages: list[PublicationPackage],
+    ) -> dict[str, Any]:
+        file_ids: set[int] = set()
+        for e in enquiries:
+            for fid in e.file_ids_json or []:
+                if isinstance(fid, int):
+                    file_ids.add(fid)
+        for r in book_registrations:
+            if r.proposal_file_id is not None:
+                file_ids.add(r.proposal_file_id)
+            if r.payment_proof_file_id is not None:
+                file_ids.add(r.payment_proof_file_id)
+            for fid in r.attachment_ids_json or []:
+                if isinstance(fid, int):
+                    file_ids.add(fid)
+
+        files_by_id: dict[int, UploadedFile] = {}
+        if file_ids:
+            for rec in self.db.scalars(
+                select(UploadedFile).where(
+                    UploadedFile.id.in_(file_ids),
+                    UploadedFile.deleted_at.is_(None),
+                )
+            ).all():
+                files_by_id[rec.id] = rec
+
+        # Count references per package slug (across all active records in view)
+        pkg_enq_counts: dict[str, int] = {}
+        for e in enquiries:
+            slug = str((e.services_json or {}).get("preferred_package") or "").strip().lower()
+            if slug:
+                pkg_enq_counts[slug] = pkg_enq_counts.get(slug, 0) + 1
+        pkg_reg_counts: dict[str, int] = {}
+        for r in book_registrations:
+            slug = (r.package_slug or "").strip().lower()
+            if slug:
+                pkg_reg_counts[slug] = pkg_reg_counts.get(slug, 0) + 1
+
+        enquiry_items: list[dict[str, Any]] = []
+        for e in enquiries:
+            applicant = dict(e.applicant_json or {})
+            services_meta = dict(e.services_json or {})
+            research = dict(e.research_json or {})
+            additional = dict(e.additional_json or {})
+            declaration = dict(e.declaration_json or {})
+            raw_services = [
+                str(s).strip()
+                for s in (services_meta.get("selected_services") or [])
+                if str(s).strip()
+            ]
+            docs: list[dict[str, Any]] = []
+            seen: set[int] = set()
+            for idx, fid in enumerate(e.file_ids_json or [], start=1):
+                if isinstance(fid, int) and fid not in seen and fid in files_by_id:
+                    seen.add(fid)
+                    docs.append(
+                        _serialize_admin_file(files_by_id[fid], f"Supporting Document #{idx}")
+                    )
+            enquiry_items.append(
+                {
+                    "id": e.id,
+                    "reference_no": e.reference_no,
+                    "title": str(research.get("working_title") or "Untitled Enquiry"),
+                    "contact_email": e.contact_email,
+                    "status": e.status,
+                    "application_id": e.application_id,
+                    "user_id": e.user_id,
+                    "created_at_label": _fmt_dt(e.created_at),
+                    "updated_at_label": _fmt_dt(e.updated_at),
+                    "applicant": {
+                        "full_name": str(applicant.get("full_name") or ""),
+                        "email": str(applicant.get("email") or e.contact_email or ""),
+                        "mobile": str(applicant.get("mobile") or ""),
+                        "designation": str(applicant.get("designation") or ""),
+                        "organization": str(applicant.get("organization") or ""),
+                        "country": str(applicant.get("country") or ""),
+                    },
+                    "services": {
+                        "selected_labels": [s.replace("-", " ").title() for s in raw_services],
+                        "preferred_package": str(services_meta.get("preferred_package") or "")
+                        .replace("-", " ")
+                        .title(),
+                    },
+                    "research": {
+                        "discipline": str(research.get("discipline") or ""),
+                        "word_count": research.get("word_count"),
+                        "target_timeline": str(research.get("target_timeline") or ""),
+                        "research_summary": str(research.get("research_summary") or ""),
+                    },
+                    "additional": {
+                        "formatting_style": str(additional.get("formatting_style") or ""),
+                        "target_audience": str(additional.get("target_audience") or ""),
+                        "special_requirements": str(additional.get("special_requirements") or ""),
+                    },
+                    "declaration": {
+                        "accepted": bool(declaration.get("accepted", False)),
+                        "accepted_at": str(declaration.get("accepted_at") or ""),
+                        "offline_fee_acknowledged": bool(
+                            declaration.get("offline_fee_acknowledged", False)
+                        ),
+                    },
+                    "documents": docs,
+                }
+            )
+
+        book_reg_items: list[dict[str, Any]] = []
+        for r in book_registrations:
+            docs = []
+            seen = set()
+            if r.proposal_file_id is not None and r.proposal_file_id in files_by_id:
+                seen.add(r.proposal_file_id)
+                docs.append(
+                    _serialize_admin_file(
+                        files_by_id[r.proposal_file_id], "Proposal / Sample Chapter"
+                    )
+                )
+            if r.payment_proof_file_id is not None and r.payment_proof_file_id in files_by_id:
+                seen.add(r.payment_proof_file_id)
+                docs.append(
+                    _serialize_admin_file(files_by_id[r.payment_proof_file_id], "Payment Proof")
+                )
+            for idx, fid in enumerate(r.attachment_ids_json or [], start=1):
+                if isinstance(fid, int) and fid not in seen and fid in files_by_id:
+                    seen.add(fid)
+                    docs.append(_serialize_admin_file(files_by_id[fid], f"Attachment #{idx}"))
+            authors = [
+                {
+                    "name": str(a.get("name") or ""),
+                    "organization": str(a.get("organization") or ""),
+                    "orcid": str(a.get("orcid") or ""),
+                    "email": str(a.get("email") or ""),
+                    "whatsapp": str(a.get("whatsapp") or ""),
+                    "mailing_address": str(a.get("mailing_address") or ""),
+                    "short_profile": str(a.get("short_profile") or ""),
+                    "is_corresponding": bool(a.get("is_corresponding", False)),
+                }
+                for a in (r.authors_json or [])
+                if isinstance(a, dict)
+            ]
+            book_reg_items.append(
+                {
+                    "id": r.id,
+                    "reference_no": r.reference_no,
+                    "working_title": r.working_title,
+                    "subtitle": r.subtitle,
+                    "genre_subject": r.genre_subject,
+                    "format": r.format.title(),
+                    "estimated_pages": r.estimated_pages,
+                    "language": r.language,
+                    "package_label": r.package_slug.replace("-", " ").title()
+                    if r.package_slug
+                    else "",
+                    "package_slug": r.package_slug,
+                    "synopsis": r.synopsis,
+                    "co_authors": r.co_authors,
+                    "authors": authors,
+                    "contact_email": r.contact_email,
+                    "status": r.status,
+                    "user_id": r.user_id,
+                    "application_id": r.application_id,
+                    "created_at_label": _fmt_dt(r.created_at),
+                    "updated_at_label": _fmt_dt(r.updated_at),
+                    "documents": docs,
+                }
+            )
+
+        package_items = [
+            {
+                "id": p.id,
+                "name": p.name,
+                "slug": p.slug,
+                "tagline": p.tagline,
+                "price_amount": p.price_amount,
+                "currency": p.currency,
+                "price_display": (
+                    f"{p.currency} {float(p.price_amount):,.2f}"
+                    if p.price_amount is not None
+                    else "Custom Quotation"
+                ),
+                "features": list(p.features_json or []),
+                "is_featured": p.is_featured,
+                "is_active": p.is_active,
+                "sort_order": p.sort_order,
+                "enquiries_count": pkg_enq_counts.get(p.slug.lower(), 0),
+                "registrations_count": pkg_reg_counts.get(p.slug.lower(), 0),
+                "created_at_label": _fmt_dt(p.created_at),
+                "updated_at_label": _fmt_dt(p.updated_at),
+            }
+            for p in packages
+        ]
+
+        return {
+            "enquiry_items": enquiry_items,
+            "book_reg_items": book_reg_items,
+            "package_items": package_items,
+        }
 
     @staticmethod
     def serialize_package(p: PublicationPackage) -> dict[str, Any]:

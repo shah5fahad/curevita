@@ -140,8 +140,19 @@ class BookRegistration(SoftDeleteBaseModel):
     estimated_pages: Mapped[int | None] = mapped_column(Integer, nullable=True)
     language: Mapped[str] = mapped_column(String(60), default="English", nullable=False)
     co_authors: Mapped[str] = mapped_column(Text, default="", nullable=False)
+    authors_json: Mapped[list[dict[str, str]]] = mapped_column(JSON, default=list, nullable=False)
     synopsis: Mapped[str] = mapped_column(Text, default="", nullable=False)
     package_slug: Mapped[str] = mapped_column(String(120), default="", nullable=False)
+    proposal_file_id: Mapped[int | None] = mapped_column(
+        Integer,
+        ForeignKey("files.id", ondelete="SET NULL"),
+        nullable=True,
+    )
+    payment_proof_file_id: Mapped[int | None] = mapped_column(
+        Integer,
+        ForeignKey("files.id", ondelete="SET NULL"),
+        nullable=True,
+    )
     attachment_ids_json: Mapped[list[int]] = mapped_column(JSON, default=list, nullable=False)
     contact_email: Mapped[str] = mapped_column(String(255), nullable=False, index=True)
     status: Mapped[str] = mapped_column(String(20), default="submitted", nullable=False, index=True)

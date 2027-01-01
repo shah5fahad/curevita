@@ -14,6 +14,7 @@ from app.core.middleware import CSRF_COOKIE_NAME, InMemoryRateLimiter
 from app.core.security import hash_password
 from app.main import create_app
 from app.models.identity import Role, User
+from app.models.platform import UploadedFile
 from app.models.publishing import BookRegistration, PublishingEnquiry
 from app.scripts.seed import run_seed
 
@@ -53,23 +54,94 @@ def _setup(tmp_path: Path):
         )
         db.add_all([author, editor])
         db.flush()
+        upload_dir = tmp_path / "uploads"
+        (upload_dir / "2026" / "12").mkdir(parents=True, exist_ok=True)
+        (upload_dir / "2026" / "12" / "adm-prop-1.docx").write_bytes(b"PK\x03\x04demo")
+        (upload_dir / "2026" / "12" / "adm-proof-1.png").write_bytes(b"\x89PNG\r\n\x1a\ndemo")
+        (upload_dir / "2026" / "12" / "adm-enq-1.pdf").write_bytes(b"%PDF-1.4\ndemo")
+
+        prop_file = UploadedFile(
+            uuid="adm-prop-1",
+            original_name="biodata_proposal.docx",
+            stored_path="2026/12/adm-prop-1.docx",
+            mime_type="application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+            size_bytes=204800,
+            sha256="1" * 64,
+            purpose="enquiry",
+            uploaded_by=author.id,
+            is_public=False,
+        )
+        proof_file = UploadedFile(
+            uuid="adm-proof-1",
+            original_name="bank_receipt.png",
+            stored_path="2026/12/adm-proof-1.png",
+            mime_type="image/png",
+            size_bytes=40960,
+            sha256="2" * 64,
+            purpose="receipt",
+            uploaded_by=author.id,
+            is_public=False,
+        )
+        enq_file = UploadedFile(
+            uuid="adm-enq-1",
+            original_name="enquiry_brief.pdf",
+            stored_path="2026/12/adm-enq-1.pdf",
+            mime_type="application/pdf",
+            size_bytes=12288,
+            sha256="3" * 64,
+            purpose="enquiry",
+            uploaded_by=author.id,
+            is_public=False,
+        )
+        db.add_all([prop_file, proof_file, enq_file])
+        db.flush()
+
         enq = PublishingEnquiry(
             reference_no="CRN-PUB-2027-00001",
             contact_email="author@example.org",
-            applicant_json={"full_name": "=Author"},
+            applicant_json={
+                "full_name": "=Author",
+                "email": "author@example.org",
+                "organization": "Example Univ",
+                "country": "India",
+            },
+            services_json={"selected_services": ["editing-proofreading"]},
+            research_json={"working_title": "Protein Folding Study", "discipline": "Biochemistry"},
+            file_ids_json=[enq_file.id],
+            declaration_json={"accepted": True, "offline_fee_acknowledged": True},
             status="new",
         )
         reg = BookRegistration(
             reference_no="CRN-BKR-2027-00001",
             user_id=author.id,
             working_title="Advances in BioData",
+            subtitle="Second Edition",
+            genre_subject="Bioinformatics",
             format="hardcover",
+            estimated_pages=340,
+            language="English",
+            synopsis="Comprehensive textbook on modern biodata pipelines.",
+            authors_json=[
+                {
+                    "name": "Author User",
+                    "organization": "Example Univ",
+                    "orcid": "0000-0001-2222-3333",
+                    "email": "author@example.org",
+                    "whatsapp": "+919999900011",
+                    "mailing_address": "1 Campus Way, Pune",
+                    "short_profile": "Researcher in bioinformatics.",
+                    "is_corresponding": True,
+                }
+            ],
+            proposal_file_id=prop_file.id,
+            payment_proof_file_id=proof_file.id,
+            attachment_ids_json=[prop_file.id, proof_file.id],
             contact_email="author@example.org",
             status="submitted",
         )
         db.add_all([enq, reg])
         db.commit()
-        ids = {"enq": enq.id, "reg": reg.id}
+        ids = {"enq": enq.id, "reg": reg.id, "prop_file": prop_file.id, "proof_file": proof_file.id, "enq_file": enq_file.id}
 
     cfg = Settings(
         app_env="development",
@@ -154,8 +226,29 @@ def test_adm10_packages_enquiries_book_regs_and_export(tmp_path: Path) -> None:
 
         html = ed.get("/admin/publications")
         assert html.status_code == 200
+        assert "Services Package" in html.text
+        assert "Book Registrations" in html.text
+        assert "Publishing Enquiries" in html.text
+        assert "Publishing Packages" in html.text
         assert "Premium Book Suite" in html.text
         assert "Advances in BioData" in html.text
+        assert "Second Edition" in html.text
+        assert "Corresponding Author" in html.text
+        assert "0000-0001-2222-3333" in html.text
+        assert "biodata_proposal.docx" in html.text
+        assert "bank_receipt.png" in html.text
+        assert "Protein Folding Study" in html.text
+        assert "enquiry_brief.pdf" in html.text
+        assert f"/admin/publications/files/{ids['prop_file']}/download" in html.text
+
+        dl = ed.get(f"/admin/publications/files/{ids['prop_file']}/download")
+        assert dl.status_code == 200
+        assert dl.headers["x-content-type-options"] == "nosniff"
+        assert usr.get(f"/admin/publications/files/{ids['prop_file']}/download").status_code == 403
+
+        tab_pkg = ed.get(f"/admin/publications?edit_package={pid}")
+        assert tab_pkg.status_code == 200
+        assert 'id="tab-packages-btn"' in tab_pkg.text
 
         assert (
             ed.delete(

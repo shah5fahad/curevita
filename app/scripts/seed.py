@@ -1016,68 +1016,59 @@ def seed_education_data(db: Session) -> dict[str, int]:
 
 
 def seed_publishing_data(db: Session) -> dict[str, int]:
-    """Seed canonical Writing & Publishing services (P32–P39), packages (P40), and authors."""
+    """Seed canonical Writing & Publishing services (6 active), packages (P40), and authors."""
     services_data: list[dict[str, object]] = [
         {
-            "slug": "writing-services",
-            "title": "Academic Writing Services",
+            "slug": "manuscript-writing",
+            "title": "Research Paper Writing",
             "category": "writing",
-            "summary": "Structured scientific and technical writing support across life sciences.",
+            "summary": (
+                "End-to-end IMRaD research paper writing and structuring tailored for "
+                "peer-reviewed journals."
+            ),
             "details_html": (
-                "<p>We assist researchers, clinicians, and doctoral scholars with clear, "
-                "publication-ready scientific documentation, technical reports, white papers, "
-                "and structured research summaries adhering to international ethics standards.</p>"
+                "<p>From experimental notes to submission-ready research papers, our editorial "
+                "team helps organize Introduction, Methods, Results, and Discussion sections with "
+                "accurate figures, tables, citations, and cover letters.</p>"
                 "<ul><li>Subject-matter aligned drafting &amp; formatting</li>"
                 "<li>Citation styling (APA, Vancouver, IEEE, Harvard)</li>"
                 "<li>Plagiarism-aware originality review</li></ul>"
-            ),
-            "turnaround_text": "7–14 business days",
-            "sort_order": 1,
-        },
-        {
-            "slug": "manuscript-writing",
-            "title": "Manuscript Preparation",
-            "category": "writing",
-            "summary": (
-                "End-to-end IMRaD manuscript structuring tailored for peer-reviewed journals."
-            ),
-            "details_html": (
-                "<p>From experimental notes to submission-ready drafts, our editorial team helps "
-                "organize Introduction, Methods, Results, and Discussion sections with accurate "
-                "figures, tables, and cover letters.</p>"
                 "<p>Note: Final journal submissions are performed externally on the respective "
                 "journal portal (e.g., <strong>curevitajournals.com</strong>).</p>"
             ),
             "turnaround_text": "10–21 business days",
-            "sort_order": 2,
+            "sort_order": 1,
         },
         {
             "slug": "literature-review",
-            "title": "Literature Review Support",
+            "title": "Review Paper Writing",
             "category": "writing",
             "summary": (
-                "Systematic, narrative, and scoping literature reviews with critical synthesis."
+                "Systematic, narrative, and scoping review paper writing with critical synthesis."
             ),
             "details_html": (
                 "<p>Comprehensive database search planning, screening matrices, PRISMA-aligned "
-                "flowcharts, and critical thematic synthesis to establish strong research gaps.</p>"
+                "flowcharts, and critical thematic synthesis to establish strong research gaps "
+                "and publishable review papers.</p>"
             ),
             "turnaround_text": "10–18 business days",
-            "sort_order": 3,
+            "sort_order": 2,
         },
         {
             "slug": "thesis-support",
-            "title": "Thesis & Dissertation Support",
+            "title": "Thesis & Dissertation Writing",
             "category": "writing",
             "summary": (
-                "Guidance, formatting, chapter structuring, and proofreading for PG/PhD theses."
+                "Guidance, formatting, chapter structuring, and writing support for PG/PhD "
+                "theses and dissertations."
             ),
             "details_html": (
-                "<p>University-compliant thesis formatting, synopsis preparation, bibliography "
-                "management, and language refinement for Master's and Doctoral scholars.</p>"
+                "<p>University-compliant thesis and dissertation writing support, synopsis "
+                "preparation, chapter structuring, bibliography management, and language "
+                "refinement for Master's and Doctoral scholars.</p>"
             ),
             "turnaround_text": "2–4 weeks",
-            "sort_order": 4,
+            "sort_order": 3,
         },
         {
             "slug": "editing-proofreading",
@@ -1091,7 +1082,7 @@ def seed_publishing_data(db: Session) -> dict[str, int]:
                 "consistency, reference accuracy, and target-template compliance.</p>"
             ),
             "turnaround_text": "3–7 business days",
-            "sort_order": 5,
+            "sort_order": 4,
         },
         {
             "slug": "book-publishing",
@@ -1104,46 +1095,50 @@ def seed_publishing_data(db: Session) -> dict[str, int]:
                 "listing with purchase links.</p>"
             ),
             "turnaround_text": "3–6 weeks",
-            "sort_order": 6,
-        },
-        {
-            "slug": "audio-books",
-            "title": "Audio Book Publishing",
-            "category": "publishing",
-            "summary": (
-                "Narration, studio mastering, and distribution preparation for research titles."
-            ),
-            "details_html": (
-                "<p>Convert academic books, lecture series, and reference guides into accessible, "
-                "high-clarity audiobooks with chapter markers and metadata packaging.</p>"
-            ),
-            "turnaround_text": "3–5 weeks",
-            "sort_order": 7,
+            "sort_order": 5,
         },
         {
             "slug": "multiformat",
-            "title": "Multiformat Publishing",
+            "title": "Multiformat Publishing (Video, Audiobook Publishing with ISBN / DOI)",
             "category": "publishing",
             "summary": (
-                "Unified release across paperback, hardcover, eBook, audio, and video briefs."
+                "Unified release across video, audiobook, eBook, and print editions with "
+                "ISBN/DOI support."
             ),
             "details_html": (
-                "<p>Reach students and institutions everywhere by packaging your work across "
-                "print, EPUB/PDF eBooks, narrated audio summaries, and visual companion decks.</p>"
+                "<p>Reach students, readers, and institutions everywhere by packaging your work "
+                "across video editions, narrated audiobooks with chapter markers, EPUB/PDF "
+                "eBooks, and print formats — supported with manual ISBN/DOI assignment and "
+                "metadata packaging.</p>"
             ),
             "turnaround_text": "4–8 weeks",
-            "sort_order": 8,
+            "sort_order": 6,
         },
     ]
 
+    active_slugs = {str(item["slug"]) for item in services_data}
+    retired_slugs = {"writing-services", "audio-books"}
     services_created = 0
     for item in services_data:
-        if (
-            db.scalar(select(PublicationService).where(PublicationService.slug == item["slug"]))
-            is None
-        ):
+        existing = db.scalar(
+            select(PublicationService).where(PublicationService.slug == item["slug"])
+        )
+        if existing is None:
             db.add(PublicationService(**item, is_active=True))
             services_created += 1
+        else:
+            existing.title = str(item["title"])
+            existing.category = str(item["category"])
+            existing.summary = str(item["summary"])
+            existing.details_html = str(item["details_html"])
+            existing.turnaround_text = str(item["turnaround_text"])
+            existing.sort_order = int(item["sort_order"])  # type: ignore[arg-type]
+            existing.is_active = True
+
+    for slug in retired_slugs - active_slugs:
+        retired = db.scalar(select(PublicationService).where(PublicationService.slug == slug))
+        if retired is not None and retired.is_active:
+            retired.is_active = False
 
     packages_data: list[dict[str, object]] = [
         {

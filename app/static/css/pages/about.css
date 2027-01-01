@@ -1,0 +1,581 @@
+/* ============================================================================
+   Curevita Research – About Us Page (CRIAO)
+   Scoped strictly to /about — does not affect header, footer, or global styles.
+   ========================================================================== */
+
+.cv-about-hero {
+  position: relative;
+  background-color: #06224e;
+  background-size: cover;
+  background-position: right center;
+  background-repeat: no-repeat;
+  overflow: hidden;
+  padding-top: 4.5rem;
+  padding-bottom: 6.25rem;
+}
+
+.cv-about-hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    95deg,
+    rgba(6, 34, 78, 0.92) 0%,
+    rgba(8, 47, 108, 0.78) 46%,
+    rgba(11, 65, 155, 0.18) 100%
+  );
+  z-index: 1;
+}
+
+.cv-about-hero-inner {
+  position: relative;
+  z-index: 2;
+}
+
+.cv-about-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #e0f2fe;
+}
+
+.cv-about-eyebrow::after {
+  content: "";
+  display: inline-block;
+  width: 2.75rem;
+  height: 2.5px;
+  border-radius: 999px;
+  background-color: #38bdf8;
+}
+
+.cv-about-hero-title {
+  font-family: var(--cv-font-sans);
+  font-weight: 800;
+  font-size: clamp(2.1rem, 4vw, 3.25rem);
+  line-height: 1.12;
+  letter-spacing: -0.02em;
+  color: #ffffff;
+}
+
+.cv-about-hero-highlight {
+  color: #7dd3fc;
+}
+
+.cv-about-hero-tagline {
+  font-size: 1.12rem;
+  font-style: italic;
+  font-weight: 500;
+  color: rgba(235, 245, 255, 0.92);
+  max-width: 36rem;
+}
+
+.cv-about-hero-wave {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  width: 100%;
+  height: 58px;
+  z-index: 2;
+  pointer-events: none;
+}
+
+/* Section Heading Icon Badge */
+.cv-about-heading-row {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+}
+
+.cv-about-heading-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #0b419b 0%, #1d6fe2 100%);
+  color: #fff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.25rem;
+  flex-shrink: 0;
+  box-shadow: 0 6px 14px rgba(11, 65, 155, 0.22);
+}
+
+.cv-about-section-heading {
+  font-family: var(--cv-font-sans);
+  font-weight: 800;
+  color: #0b2d5b;
+  letter-spacing: -0.015em;
+  margin-bottom: 0;
+}
+
+/* Mission Pillar Tiles */
+.cv-about-pillar {
+  background-color: #ebf3fc;
+  border: 1px solid #d7e6f9;
+  border-radius: 0.85rem;
+  padding: 1.25rem 0.9rem;
+  text-align: center;
+  height: 100%;
+  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+}
+
+.cv-about-pillar:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 10px 24px rgba(11, 65, 155, 0.1);
+  border-color: #9cc4f5;
+}
+
+.cv-about-pillar i {
+  font-size: 1.85rem;
+  color: #0b5bd3;
+  display: block;
+  margin-bottom: 0.55rem;
+}
+
+.cv-about-pillar-label {
+  font-weight: 700;
+  font-size: 0.88rem;
+  line-height: 1.3;
+  color: #0b2d5b;
+}
+
+/* Vision Card with Globe Visual */
+.cv-about-vision-card {
+  position: relative;
+  border-radius: 1.15rem;
+  overflow: hidden;
+  background-color: #e4f1fd;
+  background-size: cover;
+  background-position: center bottom;
+  background-repeat: no-repeat;
+  border: 1px solid #cfe3f8;
+  min-height: 410px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  padding: 2rem;
+  box-shadow: 0 12px 30px rgba(8, 33, 74, 0.08);
+}
+
+.cv-about-vision-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(228, 241, 253, 0.96) 0%,
+    rgba(228, 241, 253, 0.88) 44%,
+    rgba(228, 241, 253, 0.08) 78%,
+    rgba(228, 241, 253, 0) 100%
+  );
+  z-index: 1;
+}
+
+.cv-about-vision-content {
+  position: relative;
+  z-index: 2;
+}
+
+/* Leadership Section */
+.cv-about-founder-card {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+@media (min-width: 576px) {
+  .cv-about-founder-card {
+    flex-direction: row;
+    align-items: center;
+  }
+}
+
+.cv-about-founder-avatar {
+  width: 170px;
+  min-width: 170px;
+  height: 196px;
+  border-radius: 1rem;
+  background: linear-gradient(150deg, #0b419b 0%, #0f2c5f 55%, #1d6fe2 100%);
+  color: #fff;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 12px 26px rgba(8, 33, 74, 0.16);
+  position: relative;
+  overflow: hidden;
+}
+
+.cv-about-founder-avatar::after {
+  content: "";
+  position: absolute;
+  width: 150px;
+  height: 150px;
+  border-radius: 50%;
+  background: rgba(125, 211, 252, 0.16);
+  right: -45px;
+  bottom: -45px;
+}
+
+.cv-about-founder-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  position: relative;
+  z-index: 1;
+}
+
+.cv-about-founder-initials {
+  font-family: var(--cv-font-serif);
+  font-size: 2.75rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  position: relative;
+  z-index: 1;
+}
+
+.cv-about-founder-badge {
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: #bae6fd;
+  margin-top: 0.35rem;
+  position: relative;
+  z-index: 1;
+}
+
+.cv-about-council-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+  padding-block: 1.15rem;
+}
+
+.cv-about-council-row:not(:last-child) {
+  border-bottom: 1px solid #e2ebf6;
+}
+
+.cv-about-council-icon {
+  width: 48px;
+  height: 48px;
+  min-width: 48px;
+  border-radius: 50%;
+  background: #0b419b;
+  color: #fff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.3rem;
+}
+
+.cv-about-advisor-chip {
+  background-color: #f8fbff;
+  border: 1px solid #dde8f6;
+  border-radius: 0.65rem;
+  padding: 0.6rem 0.78rem;
+  height: 100%;
+}
+
+/* Global Partnerships Band */
+.cv-about-partners-band {
+  position: relative;
+  background-color: #f1f6fc;
+  background-size: contain;
+  background-position: right top;
+  background-repeat: no-repeat;
+  overflow: hidden;
+  border-top: 1px solid #e2ebf6;
+  border-bottom: 1px solid #e2ebf6;
+}
+
+@media (max-width: 991.98px) {
+  .cv-about-partners-band {
+    background-size: cover;
+    background-position: center;
+  }
+}
+
+.cv-about-partners-overlay {
+  position: relative;
+  z-index: 2;
+}
+
+.cv-about-partners-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    rgba(241, 246, 252, 0.96) 0%,
+    rgba(241, 246, 252, 0.85) 52%,
+    rgba(241, 246, 252, 0.42) 100%
+  );
+  z-index: 1;
+}
+
+.cv-about-partner-card {
+  background: #ffffff;
+  border: 1px solid #e2ebf6;
+  border-radius: 0.85rem;
+  padding: 1.05rem 0.8rem;
+  text-align: center;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 12px rgba(8, 33, 74, 0.04);
+  transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+}
+
+.cv-about-partner-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 22px rgba(11, 65, 155, 0.08);
+  border-color: #b6d2f5;
+}
+
+.cv-about-partner-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 0.65rem;
+  background: #e6f0fc;
+  color: #0b419b;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.2rem;
+  margin-bottom: 0.5rem;
+}
+
+.cv-about-partner-name {
+  font-weight: 700;
+  font-size: 0.86rem;
+  line-height: 1.25;
+  color: #0b2d5b;
+}
+
+.cv-about-partner-sub {
+  font-size: 0.72rem;
+  color: #52637a;
+  margin-top: 0.2rem;
+}
+
+/* The 'National & International' Edge Expanded Module */
+.cv-about-edge-tagline {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.3rem 0.85rem;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #0b419b;
+  background: rgba(11, 91, 211, 0.1);
+  border: 1px solid rgba(11, 91, 211, 0.2);
+}
+
+.cv-about-edge-banner-frame {
+  border-radius: 1.05rem;
+  overflow: hidden;
+  background: #0a2038;
+  border: 1px solid #cbdcf2;
+  box-shadow: 0 14px 34px rgba(6, 27, 62, 0.16);
+}
+
+.cv-about-edge-banner-frame img {
+  display: block;
+  width: 100%;
+  height: auto;
+  object-fit: cover;
+}
+
+.cv-about-edge-pillar {
+  background: #ffffff;
+  border: 1px solid #d7e5f7;
+  border-top: 4px solid #0b419b;
+  border-radius: 0.9rem;
+  padding: 1.25rem 1.35rem;
+  height: 100%;
+  box-shadow: 0 6px 18px rgba(8, 33, 74, 0.05);
+  transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+}
+
+.cv-about-edge-pillar:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 26px rgba(11, 65, 155, 0.1);
+  border-color: #9ec0ef;
+}
+
+.cv-about-edge-pillar--gold {
+  border-top-color: #d4a12a;
+}
+
+.cv-about-edge-pillar--cyan {
+  border-top-color: #0e8db8;
+}
+
+.cv-about-edge-pillar-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 0.65rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.2rem;
+  background: #e6f0fc;
+  color: #0b419b;
+  flex-shrink: 0;
+}
+
+.cv-about-edge-pillar--gold .cv-about-edge-pillar-icon {
+  background: #fef6dc;
+  color: #a67810;
+}
+
+.cv-about-edge-pillar--cyan .cv-about-edge-pillar-icon {
+  background: #e0f5fc;
+  color: #087296;
+}
+
+.cv-about-edge-benefit {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.85rem;
+  background: #ffffff;
+  border: 1px solid #d7e5f7;
+  border-radius: 0.85rem;
+  padding: 1rem 1.15rem;
+  box-shadow: 0 4px 12px rgba(8, 33, 74, 0.04);
+}
+
+.cv-about-edge-num {
+  width: 32px;
+  height: 32px;
+  min-width: 32px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.84rem;
+  font-weight: 800;
+  color: #ffffff;
+  background: linear-gradient(135deg, #0b419b 0%, #1d6fe2 100%);
+  box-shadow: 0 4px 10px rgba(11, 65, 155, 0.22);
+}
+
+.cv-about-edge-quote {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.7rem 1.15rem;
+  border-radius: 0.75rem;
+  background: linear-gradient(90deg, rgba(11, 65, 155, 0.08) 0%, rgba(14, 141, 184, 0.08) 100%);
+  border-left: 4px solid #d4a12a;
+  font-style: italic;
+  font-weight: 600;
+  color: #0b2d5b;
+}
+
+.cv-about-edge-diagram-card {
+  display: block;
+  border-radius: 1.05rem;
+  overflow: hidden;
+  background: #0a2038;
+  border: 1px solid #cbdcf2;
+  box-shadow: 0 14px 34px rgba(6, 27, 62, 0.14);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.cv-about-edge-diagram-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 18px 40px rgba(6, 27, 62, 0.2);
+}
+
+.cv-about-edge-diagram-card img {
+  display: block;
+  width: 100%;
+  height: auto;
+  object-fit: cover;
+}
+
+/* About CRIAO Navy History & Commitment Card */
+.cv-about-criao-card {
+  background: linear-gradient(135deg, #06224e 0%, #0b336b 60%, #0f2c5f 100%);
+  border-radius: 1.15rem;
+  color: #e6f0fc;
+  box-shadow: 0 16px 36px rgba(6, 27, 62, 0.2);
+}
+
+.cv-about-criao-divider {
+  border-color: rgba(186, 230, 253, 0.25) !important;
+}
+
+@media (min-width: 992px) {
+  .cv-about-leadership-right {
+    border-left: 1px solid #e2ebf6;
+  }
+  .cv-about-criao-right {
+    border-left: 1px solid rgba(186, 230, 253, 0.25);
+  }
+}
+
+.cv-about-commitment-list li {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: 0.94rem;
+  font-weight: 500;
+  color: #f1f7ff;
+}
+
+.cv-about-commitment-list i {
+  color: #38bdf8;
+  font-size: 1.05rem;
+  flex-shrink: 0;
+}
+
+.cv-about-learn-btn {
+  border: 1.5px solid #7dd3fc;
+  color: #e0f2fe;
+  background: rgba(125, 211, 252, 0.08);
+  border-radius: 999px;
+  padding: 0.5rem 1.35rem;
+  font-weight: 600;
+  font-size: 0.9rem;
+  transition: background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+}
+
+.cv-about-learn-btn:hover,
+.cv-about-learn-btn:focus {
+  background-color: #7dd3fc;
+  border-color: #7dd3fc;
+  color: #06224e;
+}
+
+@media (max-width: 991.98px) {
+  .cv-about-hero {
+    background-position: 70% center;
+    padding-top: 3.25rem;
+    padding-bottom: 5.25rem;
+  }
+  .cv-about-vision-card {
+    min-height: 360px;
+  }
+}
+
+@media (max-width: 575.98px) {
+  .cv-about-founder-avatar {
+    width: 120px;
+    min-width: 120px;
+    height: 136px;
+  }
+  .cv-about-founder-initials {
+    font-size: 2rem;
+  }
+}

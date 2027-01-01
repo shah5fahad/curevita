@@ -1,0 +1,926 @@
+/* ============================================================================
+   Curevita Research – Collaboration & MoU (/collaboration)
+   Scoped strictly to .cv-collab-page — does not modify header, footer, or globals.
+   Theme inspired by the Strategic Partnerships visual: crisp ice-white canvas,
+   deep brand navy (#0d2a42), research teal (#1b8a82), emerald-mint (#2da98d),
+   and angled geometric divider ribbons (no full-page background image).
+   ========================================================================== */
+
+.cv-collab-page {
+  --col-navy: #0d2a42;
+  --col-navy-deep: #091e30;
+  --col-navy-mid: #133b5c;
+  --col-teal: #1b8a82;
+  --col-teal-dark: #146f68;
+  --col-mint: #2da98d;
+  --col-cyan: #5fd4d8;
+  --col-ice: #f3f8fa;
+  --col-ice-alt: #eaf2f5;
+  --col-surface: #ffffff;
+  --col-border: #d5e3e9;
+  --col-border-strong: #b8d0d9;
+  --col-text: #102536;
+  --col-text-muted: #466072;
+  --col-shadow-sm: 0 4px 14px rgba(13, 42, 66, 0.06);
+  --col-shadow: 0 12px 32px rgba(13, 42, 66, 0.09);
+  --col-shadow-lg: 0 20px 48px rgba(9, 30, 48, 0.16);
+
+  background: linear-gradient(180deg, #f6fafb 0%, #f1f6f8 50%, #f6fafb 100%);
+  color: var(--col-text);
+  overflow-x: hidden;
+}
+
+/* ---- Shared Typography & Eyebrows ---- */
+.cv-collab-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  color: var(--col-teal-dark);
+}
+
+.cv-collab-eyebrow-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.36rem 1.05rem;
+  border-radius: 999px;
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: #ffffff;
+  background: linear-gradient(90deg, var(--col-navy) 0%, var(--col-teal) 100%);
+  box-shadow: 0 4px 14px rgba(27, 138, 130, 0.24);
+}
+
+.cv-collab-section {
+  padding-block: 3.75rem;
+}
+
+.cv-collab-section--white {
+  background-color: var(--col-surface);
+  border-top: 1px solid rgba(13, 42, 66, 0.06);
+  border-bottom: 1px solid rgba(13, 42, 66, 0.06);
+}
+
+.cv-collab-section--tint {
+  background: linear-gradient(180deg, #edf4f7 0%, #f4f9fa 100%);
+  border-top: 1px solid rgba(13, 42, 66, 0.06);
+  border-bottom: 1px solid rgba(13, 42, 66, 0.06);
+}
+
+.cv-collab-heading {
+  font-weight: 800;
+  font-size: clamp(1.65rem, 3vw, 2.25rem);
+  letter-spacing: -0.02em;
+  color: var(--col-navy);
+  line-height: 1.18;
+}
+
+.cv-collab-accent-bar {
+  width: 3.25rem;
+  height: 4px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--col-teal) 0%, var(--col-mint) 100%);
+}
+
+/* ---- Buttons ---- */
+.btn-col-navy {
+  background: linear-gradient(135deg, var(--col-navy) 0%, var(--col-navy-mid) 100%);
+  border: 1px solid var(--col-navy);
+  color: #ffffff;
+  font-weight: 600;
+  border-radius: 0.55rem;
+  padding: 0.64rem 1.35rem;
+  transition: transform 0.16s ease, box-shadow 0.16s ease, filter 0.16s ease;
+}
+
+.btn-col-navy:hover,
+.btn-col-navy:focus {
+  color: #ffffff;
+  filter: brightness(1.08);
+  transform: translateY(-1px);
+  box-shadow: 0 8px 20px rgba(13, 42, 66, 0.25);
+}
+
+.btn-col-teal {
+  background: linear-gradient(135deg, var(--col-teal) 0%, var(--col-mint) 100%);
+  border: 1px solid var(--col-teal);
+  color: #ffffff;
+  font-weight: 600;
+  border-radius: 0.55rem;
+  padding: 0.64rem 1.35rem;
+  transition: transform 0.16s ease, box-shadow 0.16s ease, filter 0.16s ease;
+}
+
+.btn-col-teal:hover,
+.btn-col-teal:focus {
+  color: #ffffff;
+  filter: brightness(1.06);
+  transform: translateY(-1px);
+  box-shadow: 0 8px 22px rgba(27, 138, 130, 0.3);
+}
+
+.btn-col-outline {
+  background-color: #ffffff;
+  border: 1.5px solid var(--col-teal);
+  color: var(--col-teal-dark);
+  font-weight: 600;
+  border-radius: 0.55rem;
+  padding: 0.6rem 1.25rem;
+  transition: background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+}
+
+.btn-col-outline:hover,
+.btn-col-outline:focus {
+  background-color: var(--col-teal);
+  border-color: var(--col-teal);
+  color: #ffffff;
+}
+
+.btn-col-outline-navy {
+  background-color: transparent;
+  border: 1.5px solid var(--col-navy);
+  color: var(--col-navy);
+  font-weight: 600;
+  border-radius: 0.55rem;
+  padding: 0.55rem 1.15rem;
+  transition: background-color 0.16s ease, color 0.16s ease;
+}
+
+.btn-col-outline-navy:hover,
+.btn-col-outline-navy:focus {
+  background-color: var(--col-navy);
+  color: #ffffff;
+}
+
+/* ---- Hero Section (mirrors reference poster composition) ---- */
+.cv-collab-hero {
+  position: relative;
+  background: linear-gradient(120deg, #f8fbfc 0%, #f1f7f9 58%, #e8f3f4 100%);
+  border-bottom: 1px solid var(--col-border);
+  overflow: hidden;
+}
+
+.cv-collab-hero-stripe {
+  position: relative;
+  padding-left: 1.35rem;
+}
+
+.cv-collab-hero-stripe::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.25rem;
+  bottom: 0.25rem;
+  width: 6px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, var(--col-teal) 0%, var(--col-mint) 100%);
+}
+
+.cv-collab-hero-title {
+  font-weight: 800;
+  font-size: clamp(2.15rem, 4.4vw, 3.55rem);
+  line-height: 1.06;
+  letter-spacing: -0.025em;
+  color: var(--col-navy);
+}
+
+.cv-collab-hero-title .cv-collab-amp {
+  color: var(--col-teal);
+}
+
+.cv-collab-hero-subtitle {
+  font-size: clamp(1.08rem, 1.9vw, 1.35rem);
+  font-weight: 700;
+  line-height: 1.35;
+  color: #0b1f30;
+}
+
+.cv-collab-hero-desc {
+  font-size: 0.99rem;
+  line-height: 1.65;
+  color: var(--col-text-muted);
+  max-width: 38rem;
+}
+
+.cv-collab-hero-sectors {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.7rem;
+  padding-top: 1.1rem;
+  border-top: 1px solid var(--col-border-strong);
+}
+
+.cv-collab-sector-chip {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.5rem 0.6rem;
+  border-radius: 0.6rem;
+  background: rgba(255, 255, 255, 0.78);
+  border: 1px solid rgba(13, 42, 66, 0.08);
+  color: var(--col-navy);
+  font-size: 0.74rem;
+  font-weight: 700;
+  line-height: 1.25;
+  text-decoration: none;
+  transition: border-color 0.16s ease, background-color 0.16s ease, transform 0.16s ease, box-shadow 0.16s ease;
+}
+
+.cv-collab-sector-chip:hover,
+.cv-collab-sector-chip:focus-visible {
+  background: #ffffff;
+  border-color: var(--col-teal);
+  color: var(--col-teal-dark);
+  transform: translateY(-2px);
+  box-shadow: var(--col-shadow-sm);
+}
+
+.cv-collab-sector-chip i {
+  font-size: 1.25rem;
+  color: var(--col-teal);
+  flex-shrink: 0;
+}
+
+/* Inline Hero Image Column */
+.cv-collab-hero-media {
+  position: relative;
+  height: 100%;
+  display: flex;
+  align-items: stretch;
+  justify-content: flex-end;
+}
+
+.cv-collab-hero-img-frame {
+  position: relative;
+  width: 100%;
+  border-radius: 1rem;
+  overflow: hidden;
+  background: var(--col-navy);
+  box-shadow: var(--col-shadow-lg);
+}
+
+.cv-collab-hero-img-frame img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+
+@media (min-width: 992px) {
+  .cv-collab-hero-img-frame {
+    border-radius: 0;
+    min-height: 520px;
+    max-height: 600px;
+    box-shadow: none;
+    background: transparent;
+  }
+}
+
+/* ---- Signature Geometric Divider Ribbon (echoes brochure bar) ---- */
+.cv-collab-ribbon-wrap {
+  background: #ffffff;
+  border-bottom: 1px solid var(--col-border);
+}
+
+.cv-collab-ribbon-bar {
+  display: flex;
+  height: 10px;
+  width: 100%;
+  overflow: hidden;
+}
+
+.cv-collab-ribbon-navy {
+  flex: 0 0 42%;
+  background: var(--col-navy);
+  clip-path: polygon(0 0, 100% 0, calc(100% - 14px) 100%, 0 100%);
+}
+
+.cv-collab-ribbon-slate {
+  flex: 0 0 10%;
+  margin-left: -4px;
+  background: #c7d9e1;
+  clip-path: polygon(14px 0, 100% 0, calc(100% - 14px) 100%, 0 100%);
+}
+
+.cv-collab-ribbon-teal {
+  flex: 1 1 auto;
+  margin-left: -4px;
+  background: linear-gradient(90deg, var(--col-teal) 0%, var(--col-mint) 100%);
+  clip-path: polygon(14px 0, 100% 0, 100% 100%, 0 100%);
+}
+
+.cv-collab-trust-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1.5rem;
+  padding-block: 1rem;
+}
+
+.cv-collab-trust-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--col-navy);
+}
+
+.cv-collab-trust-item i {
+  width: 2rem;
+  height: 2rem;
+  border-radius: 0.5rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(27, 138, 130, 0.11);
+  color: var(--col-teal-dark);
+  font-size: 1rem;
+}
+
+/* ---- Overview Card ---- */
+.cv-collab-overview-card {
+  position: relative;
+  background: #ffffff;
+  border: 1px solid var(--col-border);
+  border-radius: 1.1rem;
+  padding: 2.25rem;
+  box-shadow: var(--col-shadow);
+  overflow: hidden;
+}
+
+.cv-collab-overview-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 5px;
+  background: linear-gradient(90deg, var(--col-navy) 0%, var(--col-navy) 45%, var(--col-teal) 45%, var(--col-mint) 100%);
+}
+
+.cv-collab-emblem-box {
+  width: 152px;
+  height: 152px;
+  margin-inline: auto;
+  border-radius: 1rem;
+  padding: 0.65rem;
+  background: #f5f9fa;
+  border: 1px solid var(--col-border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: var(--col-shadow-sm);
+}
+
+.cv-collab-emblem-box img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.cv-collab-stat-tile {
+  background: var(--col-ice);
+  border: 1px solid var(--col-border);
+  border-radius: 0.75rem;
+  padding: 0.9rem 1rem;
+  text-align: center;
+  height: 100%;
+}
+
+.cv-collab-stat-value {
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: var(--col-navy);
+  line-height: 1.2;
+}
+
+.cv-collab-stat-label {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--col-teal-dark);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-top: 0.2rem;
+}
+
+/* ---- Core Pillar Cards (1–3: Service Pillars) ---- */
+.cv-collab-pillar-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background: #ffffff;
+  border: 1px solid var(--col-border);
+  border-radius: 1rem;
+  padding: 1.75rem;
+  box-shadow: var(--col-shadow-sm);
+  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+  overflow: hidden;
+}
+
+.cv-collab-pillar-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: linear-gradient(90deg, var(--col-teal) 0%, var(--col-mint) 100%);
+}
+
+.cv-collab-pillar-card--navy::before {
+  background: linear-gradient(90deg, var(--col-navy) 0%, var(--col-teal) 100%);
+}
+
+.cv-collab-pillar-card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--col-shadow);
+  border-color: var(--col-teal);
+}
+
+.cv-collab-pillar-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2.25rem;
+  height: 1.75rem;
+  padding-inline: 0.55rem;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: #ffffff;
+  background: var(--col-navy);
+}
+
+.cv-collab-pillar-icon {
+  width: 2.9rem;
+  height: 2.9rem;
+  border-radius: 0.75rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.35rem;
+  background: rgba(27, 138, 130, 0.11);
+  color: var(--col-teal-dark);
+  border: 1px solid rgba(27, 138, 130, 0.2);
+}
+
+.cv-collab-pillar-tagline {
+  font-style: italic;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--col-teal-dark);
+}
+
+/* ---- Institutional Partner Tracks (4–6: Rich Full-Width Cards) ---- */
+.cv-collab-track-card {
+  background: #ffffff;
+  border: 1px solid var(--col-border);
+  border-radius: 1.1rem;
+  overflow: hidden;
+  box-shadow: var(--col-shadow-sm);
+  transition: box-shadow 0.18s ease, border-color 0.18s ease;
+}
+
+.cv-collab-track-card:hover {
+  box-shadow: var(--col-shadow);
+  border-color: rgba(27, 138, 130, 0.45);
+}
+
+.cv-collab-track-header {
+  position: relative;
+  background: linear-gradient(120deg, var(--col-navy) 0%, var(--col-navy-mid) 72%, var(--col-teal-dark) 100%);
+  color: #ffffff;
+  padding: 1.4rem 1.75rem;
+}
+
+.cv-collab-track-header::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--col-cyan) 0%, var(--col-mint) 60%, transparent 100%);
+}
+
+.cv-collab-track-header--teal {
+  background: linear-gradient(120deg, #0d3f4d 0%, var(--col-teal-dark) 62%, var(--col-teal) 100%);
+}
+
+.cv-collab-track-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.26rem 0.7rem;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(95, 212, 216, 0.35);
+  color: #dffaf8;
+}
+
+.cv-collab-track-body {
+  padding: 1.75rem;
+}
+
+.cv-collab-feature-tile {
+  background: var(--col-ice);
+  border: 1px solid var(--col-border);
+  border-left: 3.5px solid var(--col-teal);
+  border-radius: 0.7rem;
+  padding: 1.1rem 1.2rem;
+  height: 100%;
+  transition: background-color 0.16s ease, border-color 0.16s ease;
+}
+
+.cv-collab-feature-tile:hover {
+  background: #ffffff;
+  border-color: var(--col-teal);
+}
+
+.cv-collab-feature-tile h4 {
+  font-size: 0.94rem;
+  font-weight: 700;
+  color: var(--col-navy);
+  margin-bottom: 0.4rem;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.45rem;
+}
+
+.cv-collab-feature-tile h4 i {
+  color: var(--col-teal);
+  margin-top: 0.1rem;
+  flex-shrink: 0;
+}
+
+.cv-collab-feature-tile p {
+  font-size: 0.86rem;
+  line-height: 1.6;
+  color: var(--col-text-muted);
+  margin-bottom: 0;
+}
+
+.cv-collab-sublist {
+  list-style: none;
+  padding: 0;
+  margin: 0.65rem 0 0;
+  display: grid;
+  gap: 0.35rem;
+}
+
+.cv-collab-sublist li {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.83rem;
+  font-weight: 600;
+  color: var(--col-navy);
+}
+
+.cv-collab-sublist li i {
+  color: var(--col-mint);
+  font-size: 0.82rem;
+}
+
+/* ---- MoU Collaboration Tiers ---- */
+.cv-collab-tier-card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background: #ffffff;
+  border: 1px solid var(--col-border);
+  border-radius: 1rem;
+  overflow: hidden;
+  box-shadow: var(--col-shadow-sm);
+  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+}
+
+.cv-collab-tier-card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--col-shadow);
+  border-color: var(--col-teal);
+}
+
+.cv-collab-tier-card--flagship {
+  border: 1.5px solid var(--col-teal);
+  box-shadow: 0 14px 36px rgba(13, 42, 66, 0.13);
+}
+
+.cv-collab-tier-head {
+  padding: 1.35rem 1.5rem 1.2rem;
+  background: var(--col-ice);
+  border-bottom: 1px solid var(--col-border);
+}
+
+.cv-collab-tier-card--flagship .cv-collab-tier-head {
+  background: linear-gradient(135deg, var(--col-navy) 0%, var(--col-teal-dark) 100%);
+  color: #ffffff;
+  border-bottom-color: rgba(95, 212, 216, 0.35);
+}
+
+.cv-collab-tier-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.24rem 0.7rem;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  background: rgba(27, 138, 130, 0.13);
+  color: var(--col-teal-dark);
+}
+
+.cv-collab-tier-card--flagship .cv-collab-tier-pill {
+  background: rgba(95, 212, 216, 0.2);
+  color: #dcfffe;
+  border: 1px solid rgba(95, 212, 216, 0.4);
+}
+
+.cv-collab-tier-cost {
+  display: inline-block;
+  margin-top: 0.7rem;
+  padding: 0.32rem 0.75rem;
+  border-radius: 0.45rem;
+  font-size: 0.82rem;
+  font-weight: 700;
+  background: #ffffff;
+  color: var(--col-navy);
+  border: 1px solid var(--col-border-strong);
+}
+
+.cv-collab-tier-card--flagship .cv-collab-tier-cost {
+  background: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+  border-color: rgba(255, 255, 255, 0.3);
+}
+
+.cv-collab-tier-body {
+  padding: 1.4rem 1.5rem;
+  display: flex;
+  flex-direction: column;
+  flex-grow: 1;
+}
+
+.cv-collab-tier-label {
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--col-teal-dark);
+  margin-bottom: 0.3rem;
+}
+
+/* Comparison Table */
+.cv-collab-table-wrap {
+  background: #ffffff;
+  border: 1px solid var(--col-border);
+  border-radius: 1rem;
+  overflow: hidden;
+  box-shadow: var(--col-shadow-sm);
+}
+
+.cv-collab-table {
+  margin-bottom: 0;
+  font-size: 0.9rem;
+}
+
+.cv-collab-table thead th {
+  background: var(--col-navy);
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  padding: 1rem 1.15rem;
+  border-bottom: 3px solid var(--col-mint);
+  white-space: nowrap;
+}
+
+.cv-collab-table tbody td {
+  padding: 1.05rem 1.15rem;
+  vertical-align: top;
+  border-color: var(--col-border);
+  color: var(--col-text-muted);
+  line-height: 1.55;
+}
+
+.cv-collab-table tbody tr:hover td {
+  background-color: #f4f9fa;
+}
+
+.cv-collab-table tbody td:first-child {
+  color: var(--col-navy);
+  font-weight: 700;
+  min-width: 195px;
+}
+
+.cv-collab-cost-chip {
+  display: inline-block;
+  padding: 0.25rem 0.65rem;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--col-teal-dark);
+  background: rgba(27, 138, 130, 0.11);
+  border: 1px solid rgba(27, 138, 130, 0.22);
+  white-space: nowrap;
+}
+
+/* ---- Brochure Showcase Cards ---- */
+.cv-collab-brochure-card {
+  background: #ffffff;
+  border: 1px solid var(--col-border);
+  border-radius: 1rem;
+  overflow: hidden;
+  box-shadow: var(--col-shadow-sm);
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+}
+
+.cv-collab-brochure-card:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--col-shadow);
+  border-color: var(--col-teal);
+}
+
+.cv-collab-brochure-media {
+  display: block;
+  background: var(--col-ice);
+  overflow: hidden;
+}
+
+.cv-collab-brochure-media img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 3 / 4;
+  object-fit: cover;
+  transition: transform 0.3s ease;
+}
+
+.cv-collab-brochure-card:hover .cv-collab-brochure-media img {
+  transform: scale(1.02);
+}
+
+/* ---- Directory Tiles (preserving links to all sub-routes) ---- */
+.cv-collab-dir-card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background: #ffffff;
+  border: 1px solid var(--col-border);
+  border-radius: 0.85rem;
+  padding: 1.15rem 1.25rem;
+  text-decoration: none;
+  color: var(--col-text);
+  transition: border-color 0.16s ease, box-shadow 0.16s ease, transform 0.16s ease;
+}
+
+.cv-collab-dir-card:hover,
+.cv-collab-dir-card:focus-visible {
+  border-color: var(--col-teal);
+  box-shadow: var(--col-shadow-sm);
+  transform: translateY(-2px);
+  color: var(--col-text);
+}
+
+/* ---- Closing CTA Banner (inspired by Page 6 of docx) ---- */
+.cv-collab-cta {
+  position: relative;
+  border-radius: 1.25rem;
+  background:
+    radial-gradient(circle at 86% 18%, rgba(45, 169, 141, 0.28) 0%, transparent 46%),
+    radial-gradient(circle at 12% 85%, rgba(95, 212, 216, 0.16) 0%, transparent 44%),
+    linear-gradient(135deg, var(--col-navy-deep) 0%, var(--col-navy) 52%, #134a57 100%);
+  color: #ffffff;
+  padding: 3rem 2.25rem 0;
+  overflow: hidden;
+  box-shadow: var(--col-shadow-lg);
+}
+
+.cv-collab-cta-title {
+  font-family: var(--cv-font-serif);
+  font-weight: 700;
+  font-size: clamp(1.75rem, 3.3vw, 2.5rem);
+  line-height: 1.18;
+  color: #ffffff;
+}
+
+.cv-collab-cta-box {
+  position: relative;
+  max-width: 44rem;
+  margin-inline: auto;
+  padding: 1.75rem 2rem;
+  border-radius: 0.95rem;
+  background: rgba(9, 30, 48, 0.56);
+  border: 1.5px solid rgba(95, 212, 216, 0.45);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+}
+
+.cv-collab-cta-box::before,
+.cv-collab-cta-box::after {
+  content: "";
+  position: absolute;
+  width: 24px;
+  height: 24px;
+  border-color: var(--col-mint);
+  border-style: solid;
+}
+
+.cv-collab-cta-box::before {
+  top: -2px;
+  left: -2px;
+  border-width: 4px 0 0 4px;
+  border-top-left-radius: 0.5rem;
+}
+
+.cv-collab-cta-box::after {
+  bottom: -2px;
+  right: -2px;
+  border-width: 0 4px 4px 0;
+  border-bottom-right-radius: 0.5rem;
+}
+
+.cv-collab-cta-email {
+  color: #dffaf8;
+  font-weight: 700;
+  font-size: clamp(1.05rem, 2vw, 1.3rem);
+  text-decoration: none;
+  border-bottom: 1.5px dashed rgba(95, 212, 216, 0.6);
+  padding-bottom: 2px;
+  transition: color 0.16s ease, border-color 0.16s ease;
+}
+
+.cv-collab-cta-email:hover,
+.cv-collab-cta-email:focus {
+  color: #ffffff;
+  border-bottom-color: #ffffff;
+}
+
+.cv-collab-cta-footer-pill {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  margin-top: 2.25rem;
+  padding: 0.72rem 2rem;
+  background: linear-gradient(90deg, var(--col-teal) 0%, var(--col-mint) 100%);
+  color: #ffffff;
+  font-size: 0.9rem;
+  font-weight: 700;
+  border-radius: 0.85rem 0.85rem 0 0;
+  text-decoration: none;
+  box-shadow: 0 -4px 18px rgba(27, 138, 130, 0.25);
+}
+
+.cv-collab-cta-footer-pill:hover,
+.cv-collab-cta-footer-pill:focus {
+  color: #ffffff;
+  filter: brightness(1.06);
+}
+
+/* ---- Responsive Tweaks ---- */
+@media (max-width: 991.98px) {
+  .cv-collab-hero-sectors {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .cv-collab-section {
+    padding-block: 2.75rem;
+  }
+}
+
+@media (max-width: 575.98px) {
+  .cv-collab-overview-card,
+  .cv-collab-track-body,
+  .cv-collab-pillar-card {
+    padding: 1.35rem;
+  }
+  .cv-collab-cta {
+    padding: 2.25rem 1.25rem 0;
+  }
+  .cv-collab-cta-box {
+    padding: 1.35rem 1.15rem;
+  }
+  .cv-collab-hero-sectors {
+    grid-template-columns: 1fr;
+  }
+}

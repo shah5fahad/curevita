@@ -124,6 +124,26 @@ def about_page(
     )
 
 
+@router.get("/about/founder-photo/{file_id}")
+def founder_photo_serve(
+    file_id: int,
+    db: Session = Depends(get_db),
+    cfg: Settings = Depends(get_app_settings),
+) -> FileResponse:
+    file_rec, disk_path = FileService(db, app_settings=cfg).get_download_target(file_id, None)
+    if not file_rec.is_public or file_rec.purpose != "profile_photo":
+        raise NotFoundError("Photo not found.")
+    return FileResponse(
+        path=disk_path,
+        media_type=file_rec.mime_type,
+        headers={
+            "Content-Disposition": "inline",
+            "X-Content-Type-Options": "nosniff",
+            "Cache-Control": "public, max-age=86400",
+        },
+    )
+
+
 @router.get("/news", response_class=HTMLResponse)
 def news_list_page(
     request: Request,

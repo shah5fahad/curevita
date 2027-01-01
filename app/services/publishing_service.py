@@ -1,12 +1,13 @@
 """Business logic for Writing & Publishing services, packages, authors, enquiries & books."""
 
+from pathlib import Path
 from typing import Any
 
 from fastapi import UploadFile
 from sqlalchemy.orm import Session
 
 from app.core.config import Settings, settings
-from app.core.exceptions import BadRequestError
+from app.core.exceptions import AppError, BadRequestError
 from app.core.sanitize import sanitize_html
 from app.models.base import utcnow
 from app.models.identity import User
@@ -21,6 +22,11 @@ from app.models.publishing import (
 from app.repositories.publishing import PublishingRepository
 from app.schemas.publishing import BookRegistrationCreate, PublishingEnquiryCreate
 from app.services.file_service import FileService
+
+BOOK_PROPOSAL_ALLOWED_EXTENSIONS: frozenset[str] = frozenset({"doc", "docx"})
+BOOK_PROPOSAL_MAX_BYTES: int = 400 * 1024 * 1024  # 400 MB
+PAYMENT_PROOF_ALLOWED_EXTENSIONS: frozenset[str] = frozenset({"pdf", "jpg", "jpeg", "png"})
+PAYMENT_PROOF_MAX_BYTES: int = 5 * 1024 * 1024  # 5 MB
 
 BOOK_FORMAT_OPTIONS: list[dict[str, str]] = [
     {"value": "paperback", "label": "Paperback (Print)"},
@@ -205,23 +211,86 @@ class PublishingService:
         payload: BookRegistrationCreate,
         *,
         user: User,
+        proposal_file: UploadFile | None = None,
+        payment_proof_file: UploadFile | None = None,
         uploads: list[UploadFile] | None = None,
+        require_documents: bool = False,
     ) -> BookRegistration | None:
         if payload.website.strip():
             return None
 
-        file_ids: list[int] = []
-        if uploads:
-            fs = FileService(self.db, app_settings=self.settings)
-            for upload in uploads[:2]:
-                if upload and upload.filename:
-                    rec = await fs.save_upload(
-                        upload,
-                        purpose="enquiry",
-                        uploaded_by=user.id,
-                        is_public=False,
-                    )
-                    file_ids.append(rec.id)
+        if proposal_file is None and uploads:
+            proposal_file = uploads[0]
+
+        has_proposal = bool(proposal_file is not None and proposal_file.filename)
+        has_payment_proof = bool(payment_proof_file is not None and payment_proof_file.filename)
+
+        if require_documents:
+            if not has_proposal:
+                raise BadRequestError(
+                    "Please upload your Proposal / Table of Contents / Sample Chapter (DOC or DOCX)."
+                )
+            if not has_payment_proof:
+                raise BadRequestError(
+                    "Please upload your Payment Proof (PDF, JPG, or PNG)."
+                )
+
+        if has_proposal and proposal_file is not None:
+            prop_ext = Path(proposal_file.filename or "").suffix.lower().lstrip(".")
+            if prop_ext not in BOOK_PROPOSAL_ALLOWED_EXTENSIONS:
+                raise AppError(
+                    "Proposal / Sample Chapter must be a DOC or DOCX file.",
+                    code="unsupported_media_type",
+                    status_code=415,
+                )
+
+        if has_payment_proof and payment_proof_file is not None:
+            proof_ext = Path(payment_proof_file.filename or "").suffix.lower().lstrip(".")
+            if proof_ext not in PAYMENT_PROOF_ALLOWED_EXTENSIONS:
+                raise AppError(
+                    "Payment Proof must be a PDF, JPG, or PNG file.",
+                    code="unsupported_media_type",
+                    status_code=415,
+                )
+
+        fs = FileService(self.db, app_settings=self.settings)
+        proposal_rec = None
+        proof_rec = None
+        if has_proposal and proposal_file is not None:
+            proposal_rec = await fs.save_upload(
+                proposal_file,
+                purpose="enquiry",
+                uploaded_by=user.id,
+                allowed_extensions=set(BOOK_PROPOSAL_ALLOWED_EXTENSIONS),
+                max_bytes=BOOK_PROPOSAL_MAX_BYTES,
+                is_public=False,
+            )
+
+        if has_payment_proof and payment_proof_file is not None:
+            try:
+                proof_rec = await fs.save_upload(
+                    payment_proof_file,
+                    purpose="receipt",
+                    uploaded_by=user.id,
+                    allowed_extensions=set(PAYMENT_PROOF_ALLOWED_EXTENSIONS),
+                    max_bytes=PAYMENT_PROOF_MAX_BYTES,
+                    is_public=False,
+                )
+            except Exception:
+                if proposal_rec is not None:
+                    fs.soft_delete(proposal_rec.id, user)
+                raise
+
+        proposal_file_id = proposal_rec.id if proposal_rec is not None else None
+        payment_proof_file_id = proof_rec.id if proof_rec is not None else None
+        file_ids = [fid for fid in (proposal_file_id, payment_proof_file_id) if fid is not None]
+
+        authors_list = [a.model_dump(mode="json") for a in payload.authors]
+        co_authors_text = (
+            ", ".join(a["name"].strip() for a in authors_list if a.get("name", "").strip())
+            if authors_list
+            else payload.co_authors.strip()
+        )
 
         year = utcnow().year
         seq = self.repo.next_registration_sequence(year)
@@ -236,9 +305,12 @@ class PublishingService:
             format=payload.format,
             estimated_pages=payload.estimated_pages,
             language=payload.language.strip() or "English",
-            co_authors=payload.co_authors.strip(),
+            co_authors=co_authors_text,
+            authors_json=authors_list,
             synopsis=payload.synopsis.strip(),
             package_slug=payload.package_slug.strip(),
+            proposal_file_id=proposal_file_id,
+            payment_proof_file_id=payment_proof_file_id,
             attachment_ids_json=file_ids,
             contact_email=user.email.strip().lower(),
             status="submitted",
@@ -246,6 +318,12 @@ class PublishingService:
         self.repo.add_book_registration(reg)
 
         from app.services.application_service import ApplicationService
+
+        doc_links: list[tuple[str, int]] = []
+        if proposal_file_id is not None:
+            doc_links.append(("book_proposal", proposal_file_id))
+        if payment_proof_file_id is not None:
+            doc_links.append(("payment_proof", payment_proof_file_id))
 
         unified = ApplicationService(self.db).create_application(
             form_key="book_registration",
@@ -258,11 +336,12 @@ class PublishingService:
                 "estimated_pages": reg.estimated_pages,
                 "language": reg.language,
                 "co_authors": reg.co_authors,
+                "authors": authors_list,
                 "package_slug": reg.package_slug,
             },
             entity_type="book_registration",
             entity_id=reg.id,
-            document_file_ids=[("book_proposal", fid) for fid in file_ids],
+            document_file_ids=doc_links,
             status="submitted",
             note=f"Book registration {reg.reference_no} submitted.",
             commit=False,
